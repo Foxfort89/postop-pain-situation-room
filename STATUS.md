@@ -10,7 +10,7 @@
 
 - ✅ 2026-10-10 開案:族群定位、單位卡、大分類、詞條、簡寫、趨勢/KPI、資訊分頁、表單、病人端 第一輪討論完成,結論與待答問題見 `docs/DISCUSSION-LOG.zh-TW.md`
 - ✅ 骨架文件:CLAUDE / README / STATUS / DECISIONS / PROFILE 草稿 / DISCUSSION-LOG / GLOSSARY / 框架原文 / 提示語範本
-- ⏸ **repo 建立**:Claude 的 GitHub App 權限無法新建 repo,需使用者在 GitHub 手動建立 `postop-pain-situation-room`(私有),之後 Claude 以 add_repo 接上並把本骨架整包搬入
+- ✅ **repo 建立**:使用者於 2026-10-10 手動建立 `Foxfort89/postop-pain-situation-room`(私有),骨架已搬入 `main`;母專案暫存副本已移除
 - 🔜 下一步(卡在使用者 side,任一項到手即可推進):
   1. 貼**紙本 APS 訪視表**的欄位結構(對應 2.5 / 2.7,決定表單與幫浦抄錄欄位)
   2. 提供 **PCA 配方實際濃度**(Fentanyl / Morphine)與**常用參數組套全清單**(含適用情境)
