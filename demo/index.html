@@ -665,6 +665,24 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .ackmiss{font-size:13px;font-weight:800;color:#b42318;text-align:center;min-height:18px}
 .ackmiss.ok{color:#1f7a45}
 .ackbody .miss{outline:2.5px solid #e03a2f;outline-offset:2px;border-radius:10px;background-color:#fff3f2}
+
+/* ===== v2.23 Logo:「疼痛」在上、「戰情室」在下;中間一條由紅轉綠、向下收的「疼痛緩解曲線」 ===== */
+.lg{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;--w:2.35em}
+.lg .lg1{display:flex;justify-content:space-between;width:var(--w);font-weight:900;font-size:1em;letter-spacing:0;background:linear-gradient(160deg,#ff7a45 0%,#e8352b 48%,#a5163f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 1.5px 1.5px rgba(140,20,40,.28))}
+.lg .lg1 b,.lg .lg2 b{font-weight:900}
+.lg .lgr{display:block;width:var(--w);height:.3em;margin:.08em 0 .1em;overflow:visible}
+.lg .lg2{display:flex;justify-content:space-between;width:var(--w);font-size:.5em;width:calc(var(--w) * 2);font-weight:900;background:linear-gradient(180deg,#1f6fa8,#0b4a6e);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.85))}
+.logo{gap:0}
+.logo .lg.lg-s{font-size:clamp(19px,5.6vw,22px)}
+.login-card h1.h1logo{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:inherit;display:flex;justify-content:center;margin:2px 0 4px}
+.login-card h1.h1logo .lg.big{font-size:46px}
+.login-card h1.h1logo .lg.big .lgr{height:.26em}
+.lg .lg1,.lg .lg2{filter:none}
+.lg{filter:drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1.2px rgba(120,20,40,.22))}
+.lg .lg1,.lg .lg2{line-height:.95}
+.lg .lgr{height:.2em;margin:.1em 0 .12em}
+.logo .lg.lg-s{font-size:clamp(17px,4.9vw,19px)}
+.logo{background:none!important;box-shadow:none!important}
 </style>
 
 <div class="phone">
@@ -674,7 +692,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 <section class="screen on" id="scr-login">
   <div class="login-wrap">
     <div class="login-card">
-      <h1>疼痛戰情室</h1>
+      <h1 class="h1logo"><span class="lg big" aria-label="疼痛戰情室"><span class="lg1" aria-hidden="true"><b>疼</b><b>痛</b></span><svg class="lgr" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgg-big" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#f2a33a"/><stop offset="1" stop-color="#1fae8a"/></linearGradient></defs><path d="M1 2.2C14 2.2 18 2.4 26 4.2S44 6.4 55 6.2" fill="none" stroke="url(#lgg-big)" stroke-width="1.6" stroke-linecap="round"/><circle cx="56.6" cy="6.1" r="1.9" fill="#1fae8a"/></svg><span class="lg2" aria-hidden="true"><b>戰</b><b>情</b><b>室</b></span></span></h1>
       <div class="en">Pain Service Dashboard · APS</div>
       <div class="login-fields">
         <label for="f-role">登入身分(示範分層權限)</label>
@@ -700,7 +718,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 <section class="screen" id="scr-dash">
   <div class="topbar">
     <div class="hdr">
-      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}"><span>疼痛戰情室</span>
+      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}"><span class="lg lg-s" aria-label="疼痛戰情室"><span class="lg1" aria-hidden="true"><b>疼</b><b>痛</b></span><svg class="lgr" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgg-s" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#f2a33a"/><stop offset="1" stop-color="#1fae8a"/></linearGradient></defs><path d="M1 2.2C14 2.2 18 2.4 26 4.2S44 6.4 55 6.2" fill="none" stroke="url(#lgg-s)" stroke-width="1.6" stroke-linecap="round"/><circle cx="56.6" cy="6.1" r="1.9" fill="#1fae8a"/></svg><span class="lg2" aria-hidden="true"><b>戰</b><b>情</b><b>室</b></span></span>
       </div>
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
         <div class="tl" title="紅 / 黃 / 綠 = 最新休息痛 NRS(≥7 / 4–6 / ≤3),不是 KPI">
