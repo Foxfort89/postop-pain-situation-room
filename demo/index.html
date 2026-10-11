@@ -1010,24 +1010,17 @@ const P=[
    rd(23,0,0,0,100),rd(15,10,26,10,90),rd(7,20,50,20,80),rd(3.5,26,66,26,74),rd(1,36,92,36,64),
    ev(23,'F','裝機衛教','PCA 裝機,衛教'),ev(15,'F','訪視','APS 訪視'),ev(7,'F','訪視','APS 訪視,衛教勿頻繁按壓'),ev(3.3,'M','RB2','rescue bolus 2 mL(APS)'),ev(3.25,'F','訪視','APS 訪視;近 4 h 命中上限,評估降階 / 加口服')]},
 ];
-/* ── 補足 30 位示範病人:精簡規格 + 固定種子亂數展開事件(全部虛構) ── */
+/* ── 補足 20 位示範病人(第 19 輪由 30 減為 20,14 科各至少 1 位):精簡規格 + 固定種子亂數展開事件(全部虛構) ── */
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const DOC_OF=Object.fromEntries(Object.entries(DOCS).map(([d,k])=>[k,d]));
 const SITE_OF={1:'neck',2:'chest_R',3:'abd_U',4:'abd_L',5:'lback'};
 /* [code,name,age,sex,dept,surg,scat,opH,mod(F/M/E=PCEA/N=F+cNB/B=只阻斷),blk,base,trend,lastH,sfx,equip] */
 const GEN=[
- ['7C-103','林志豪',58,'男','骨科','左側全髖關節置換 THR',6,20,'M',['FICB','L'],3,'flat',1.5,[],null],
  ['7C-108','陳怡君',42,'女','減重外科','腹腔鏡胃袖狀切除',3,16,'F',['TAP','Bil'],2,'flat',0.8,[['噁心',1,6]],null],
- ['8C-112','張雅婷',35,'女','婦產科','剖腹產 C/S',4,14,'M',['TAP','Bil'],4,'flat',1.0,[['搔癢',1,5]],null],
- ['8C-120','黃俊傑',67,'男','泌尿科','達文西攝護腺根除',4,30,'F',null,2,'down',2.0,[],null],
  ['6H-110','李佳穎',50,'女','乳房外科','乳房全切除 + 腋下淋巴廓清',2,22,'F',['SAPB','L'],3,'flat',1.4,[],null],
- ['5H-102','吳建志',61,'男','胸腔外科','VATS 左下葉切除',2,26,'N',null,3,'flat',0.9,[['噁心',2,8],['嘔吐',1,8]],null],
- ['5H-115','劉淑惠',73,'女','骨科','右側全膝關節置換 TKR',6,44,'M',['ACB','R'],5,'up',1.1,[],null],
  ['9K-105','蔡明宏',46,'男','神經外科','腰椎椎間盤切除',5,18,'F',['ESP-L','Bil'],7,'up',0.6,[],null],
- ['9K-111','楊麗華',55,'女','大腸直腸外科','腹腔鏡乙狀結腸切除',4,38,'E',null,4,'flat',2.5,[['尿滯留',2,10]],null],
  ['10K-107','許家銘',29,'男','創傷外科','右脛骨骨折 ORIF(車禍)',6,12,'F',['PopB','R'],2,'flat',0.7,[],null],
  ['10K-118','鄭秀珍',64,'女','婦產科','開腹子宮肌瘤切除',4,28,'E',null,3,'flat',7.5,[],null],
- ['6A-102','謝文傑',70,'男','泌尿科','經皮腎造廔取石 PCNL',3,15,'F',null,3,'flat',1.3,[],null],
  ['6A-114','郭美玲',48,'女','一般外科','甲狀腺全切除',1,10,'B',['SCPB','Bil'],2,'flat',3.0,[],null],
  ['7A-109','洪志明',59,'男','骨科','右肩關節鏡旋轉肌修補',6,9,'F',['ISB','R'],1,'flat',1.0,[],null],
  ['3I-105','邱小安',9,'男','兒童外科','腹腔鏡闌尾切除(穿孔性)',3,20,'F',null,4,'down',1.6,[],null],
@@ -1035,11 +1028,10 @@ const GEN=[
  ['4I-121','廖淑芬',62,'女','心血管外科','左下肢股膕動脈繞道 Fem-pop bypass',6,19,'F',null,2,'flat',1.2,[],null],
  ['9B-103','賴建宏',58,'男','移植外科','活體腎移植(受贈者)',3,40,'F',null,8,'up',0.4,[['噁心',2,3]],['幫浦阻塞',2]],
  ['9B-116','徐佩君',41,'女','整形外科','DIEP 皮瓣乳房重建',2,18,'F',['TAP','Bil'],3,'flat',2.2,[],null],
- ['8B-107','周志偉',57,'男','神經外科','開顱腫瘤切除',1,24,'F',null,7,'flat',0.9,[['頭暈',1,2]],null],
- ['8C-125','葉美惠',63,'女','骨科','左側全膝關節置換 TKR',6,60,'M',['ACB','L'],3,'flat',9.0,[],null],
- ['5H-122','蘇俊宏',44,'男','胸腔外科','胸腔鏡肺葉楔狀切除',2,13,'N',null,4,'flat',1.0,[],null],
 ];
-GEN.forEach((g,gi)=>{const [code,name,age,sex,dept,surg,scat,opH,mod,blk,base,trend,lastH,sfx,eq]=g;const rnd=mulberry(1000+gi);const cm=code.match(/^(\d+)([A-Z])-(\d+)$/);const floor=cm[1],bld=cm[2],bed=cm[3],ward=floor+bld;
+/* 保留原序號作亂數種子,刪減後其餘病人資料不變 */
+const GEN_SEED={'7C-108':1,'6H-110':4,'9K-105':7,'10K-107':9,'10K-118':10,'6A-114':12,'7A-109':13,'3I-105':14,'3I-112':15,'4I-121':16,'9B-103':17,'9B-116':18};
+GEN.forEach((g,gj)=>{const gi=GEN_SEED[g[0]]??gj;const [code,name,age,sex,dept,surg,scat,opH,mod,blk,base,trend,lastH,sfx,eq]=g;const rnd=mulberry(1000+gi);const cm=code.match(/^(\d+)([A-Z])-(\d+)$/);const floor=cm[1],bld=cm[2],bed=cm[3],ward=floor+bld;
   const p={id:10+gi,code,bld,ward,floor,bed,name,mrn:String(2026110000+gi*37),age,sex,ht:age<16?135:sex==='男'?170:158,wt:age<16?30:sex==='男'?72:58,dept,doc:DOC_OF[dept],surgeon:DOC_OF[dept],surg,scat,opH,anes:mod==='B'?'GA + NB':mod==='E'?'GA + PCEA':'GA',asa:age>=70?3:2,allergy:'無',cr:0.9,egfr:age>=70?62:88,liver:'正常',osa:'無',anticoag:opH>24?'enoxaparin 40 mg SC,今日 06:00':'無',plt:220,inr:1.0,hb:12.0,
     vit:{rr:16,spo2:97,hr:80,bp:'124/78',temp:36.8,nurseNrs:base,urine:'自解',gas:'已排氣',amb:opH>24?'已下床':'未下床'},consent:true,oneDay:false,hand:'',fas:base<=3?'A':base<=5?'B':'C',poss:base>=6?1:0,mp:[5,5,5,5],sat:base<=3?'G':base<=5?'F':'P',qual:base>=5?['刺痛']:['悶脹'],site:{},mods:[],evs:[]};
   const startH=Math.max(2,opH-1);const side=/右/.test(surg)?'R':'L';
