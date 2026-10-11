@@ -24,7 +24,7 @@
 |---|---|
 | `docs/` | 規劃、決策、討論紀錄、框架、術語 |
 | `docs/verified/` | 臨床數字查核紀錄(待建立;建立前所有閾值 `[LP]`) |
-| `demo/` | HTML 互動示範版 v1(`index.html`,假資料);線上版 https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
+| `demo/` | HTML 互動示範版 v2(`index.html`,假資料);線上版 https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | `app/`、`flows/`、`data/`、`patient-form/` | App 建好後才出現(同母專案慣例) |
 
 ## 安全框架

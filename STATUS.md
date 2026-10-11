@@ -1,6 +1,6 @@
 # 專案狀態快照(STATUS)
 
-> 最後更新:2026-10-11(第 3 輪 + 示範版 v1 發布)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
+> 最後更新:2026-10-11(第 4 輪 + 示範版 v2)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
 
 ## 一句話
 
@@ -11,8 +11,9 @@
 - ✅ 2026-10-10 開案:第 1 輪討論(2.1–2.8)完成;repo 建立、骨架搬入
 - ✅ 2026-10-11 第 2 輪:八點回覆、紙本訪視表轉錄、Profile v0.2、決策 N13–N18
 - ✅ 2026-10-11 第 3 輪:權限分層與兩幫浦定案、AQS 授權擬定;**示範版 v1 發布**(Artifact:https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;原始碼 `demo/index.html`)
+- ✅ 2026-10-11 第 4 輪:儀表板依手機實測回饋改版(燈號多選鈕、篩選收合、精簡卡片一屏 8 張)→ **示範版 v2**(同網址);決策 N20
 - 🔜 下一步(卡在使用者 side):
-  1. 看示範版 v1,逐畫面回饋(DISCUSSION-LOG R3-5 列了要看的重點)→ 示範版 v2
+  1. 看示範版 v2:儀表板是否 OK;詳情卡、資訊分頁、病人端尚未回饋
   2. 晚點細作:NB 術式圈選、PCA 標準組套、PCEA 配方、紙本六個待確認(`docs/paper-forms.zh-TW.md` §五)
 - 🔜 之後:回頭檢視大分類 → Profile v0.3 → `docs/verified/` → Phase 0 票(SharePoint 清單 + Forms + Automate + Canvas)
 
@@ -21,7 +22,7 @@
 | 東西 | 位置 |
 |---|---|
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
-| HTML 示範版 v1(假資料) | `demo/index.html`;線上 Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
+| HTML 示範版 v2(假資料) | `demo/index.html`;線上 Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |

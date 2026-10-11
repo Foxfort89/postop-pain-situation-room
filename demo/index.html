@@ -18,6 +18,7 @@
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:#4b5056;color:var(--ink);font-family:var(--font);font-size:15px}
 .phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--canvas);display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.45)}
@@ -65,14 +66,18 @@ select:disabled{opacity:.75}
 
 /* ===== 儀表板 header + 篩選列 ===== */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:7px 10px 6px 12px;display:flex;align-items:center;gap:8px}
+.hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:6px 10px 5px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hdr-right{flex:1;text-align:right}
 .logo{font-weight:900;font-size:18px;color:#53b4e6;letter-spacing:.5px;line-height:1;flex:none;cursor:pointer;user-select:none}
 .logo svg{display:block;width:92px;height:12px;margin-top:3px}
-.counts{flex:1;display:flex;justify-content:center;gap:7px;background:#fff;border-radius:22px;padding:6px 10px;box-shadow:inset 0 1px 4px rgba(0,0,0,.2);cursor:pointer;user-select:none;min-width:0}
-.counts:active{background:#eef1f4}
-.cnt{display:flex;align-items:center;gap:3px;font-weight:800;font-size:15px}
+.lights{flex-basis:100%;display:flex;gap:6px;min-width:0;margin-top:2px}
+.light{flex:1}
+.light{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:900;font-size:17px;background:#fff;border:2.5px solid #e3e7ea;border-radius:22px;padding:4px 8px;min-height:42px;min-width:56px;color:#1f262c;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
+.light .dot{width:16px;height:16px}
+.light.on{border-color:var(--lc);background:var(--lbg);box-shadow:0 0 0 3px var(--lring)}
+.light.on::after{content:'✓';font-size:11px;margin-left:1px;color:var(--lc)}
 .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);flex:none}
-.hdr-right{text-align:right;font-size:12.5px;font-weight:800;color:#1d2a36;flex:none;max-width:96px}
+.hdr-right{font-size:12.5px;font-weight:800;color:#1d2a36;min-width:0}
 .hdr-right .sub{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:#7f93a8;font-size:11.5px;font-weight:800;margin-top:3px}
 .switch{width:30px;height:16px;border-radius:9px;background:#b9c2ca;position:relative;display:inline-block;transition:.2s;flex:none;cursor:pointer}
 .switch.on{background:var(--green)}
@@ -80,7 +85,16 @@ select:disabled{opacity:.75}
 .switch.on::after{left:16px}
 .iconbtn{background:none;padding:0;width:26px;height:26px;flex:none}
 .iconbtn svg{width:26px;height:26px;display:block}
-.filters{background:#d6dbe1;padding:6px 10px 7px;display:flex;flex-direction:column;gap:5px}
+.fhandle{background:#dfe3e7;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 10px;border-top:1px solid #cfd5dc}
+.fhandle .role{font-size:11.5px;font-weight:800;color:#2c3e7a;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.fhandle .role .lock{background:#fff4d6;color:#7a5200;border-radius:8px;padding:1px 6px;font-size:10.5px}
+.fhandle .tog{flex:none;background:#fff;border:1.5px solid #b9c2ca;border-radius:14px;padding:3px 12px;font-weight:800;font-size:12.5px;display:flex;align-items:center;gap:5px;min-height:30px;color:#2b3440}
+.fhandle .tog .n{background:var(--navy-ui);color:#fff;border-radius:9px;padding:0 6px;font-size:11px}
+.filters{background:#d6dbe1;padding:6px 10px 8px;display:flex;flex-direction:column;gap:5px}
+.filters .frow2{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:#44525e}
+.seg{display:inline-flex;border:1.5px solid #b9c2ca;border-radius:12px;overflow:hidden;background:#fff}
+.seg button{background:#fff;color:#44525e;font-size:12px;font-weight:800;padding:4px 10px;min-height:28px}
+.seg button.on{background:var(--navy-ui);color:#fff}
 .chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .chips .lab{font-size:11.5px;font-weight:800;color:#44525e;flex:none}
 .chip{border-radius:14px;padding:4px 10px;font-size:12.5px;font-weight:800;background:#fff;color:#44525e;border:1.5px solid #c0c9d3;min-height:28px}
@@ -93,7 +107,7 @@ select:disabled{opacity:.75}
 .rolebar .lock{background:#fff4d6;color:#7a5200;border-radius:8px;padding:1px 7px}
 
 /* ===== 病人卡 ===== */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px}
 .pcard{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;flex-direction:column;min-width:0}
 .bc-head{display:flex;justify-content:space-between;align-items:center;padding:5px 8px 5px 10px;color:#fff;font-weight:900;font-size:15px;min-height:42px;gap:4px}
 .bc-head .who{min-width:0;line-height:1.15}
@@ -350,6 +364,25 @@ input.date{padding-right:46px;
 @keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.toast,.toasts-top .toast{animation:none}}
 .fab{position:fixed;right:calc(50% - min(215px,50vw) + 10px);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--demo);color:#fff;border-radius:24px;padding:11px 15px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:30}
+
+/* ===== 精簡卡片(預設):一屏 6–8 張 ===== */
+.pcard.cp .bc-head{min-height:36px;font-size:14px;padding:3px 6px 3px 9px}
+.pcard.cp .bc-head .who small{font-size:10px}
+.pcard.cp .bc-edit{font-size:0;gap:0}
+.pcard.cp .bc-edit svg{width:20px;height:20px}
+.pcard.cp .bc-body{padding:5px 8px 6px;min-height:0}
+.pcard.cp .top{padding-right:52px;min-height:58px}
+.pcard.cp .top div{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+.pcard.cp .top div.t1{color:var(--ink);font-weight:700}
+.pcard.cp .pline{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:0;margin:1px 0}
+.pcard.cp .pline .pchip{font-size:11px;padding:0 4px}
+.pcard.cp .pline .mchip{font-size:9.5px;padding:0 4px}
+.pcard.cp .icons{margin-top:3px;min-height:0;gap:3px}
+.pcard.cp .icons .badge{font-size:9.5px;padding:0 6px}
+.pcard.cp .nrs2{width:46px;right:7px;top:5px}
+.pcard.cp .nrs{width:42px;height:42px;font-size:20px;border-width:3px}
+.pcard.cp .nrs2 .mv{font-size:10px;margin-top:1px}
+.bc-edit{background:none;padding:0}
 </style>
 
 <div class="phone">
@@ -406,32 +439,35 @@ input.date{padding-right:46px;
       <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}">術後疼痛戰情室
         <svg viewBox="0 0 92 12" fill="none" stroke="#53b4e6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M1 8h18l3-6 4 10 3-8 3 4h26l3-4 3 6 3-2h14"/><path d="M82 4l4 4-4 4"/></svg>
       </div>
-      <div class="counts" role="button" tabindex="0" title="點擊立即重整燈號" onclick="manualRefresh()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();manualRefresh()}">
-        <span class="cnt"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></span>
-        <span class="cnt"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></span>
-        <span class="cnt"><span class="dot" style="background:var(--stale)"></span><span id="c-sta">0</span></span>
-        <span class="cnt"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></span>
-      </div>
       <div class="hdr-right">
         <div id="greet">午安</div>
         <div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播開啟</span></div>
       </div>
       <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
+      <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
+        <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft);--lring:rgba(224,58,47,.25)" onclick="toggleLight('red')" aria-pressed="false"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
+        <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft);--lring:rgba(242,183,5,.3)" onclick="toggleLight('yellow')" aria-pressed="false"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
+        <button class="light" data-l="stale" style="--lc:#7d8790;--lbg:var(--stale-soft);--lring:rgba(125,135,144,.3)" onclick="toggleLight('stale')" aria-pressed="false"><span class="dot" style="background:var(--stale)"></span><span id="c-sta">0</span></button>
+        <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft);--lring:rgba(59,165,93,.3)" onclick="toggleLight('green')" aria-pressed="false"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
+      </div>
     </div>
-    <div class="filters">
+    <div class="fhandle">
+      <div class="role" id="rolebar"></div>
+      <button class="tog" id="ftog" onclick="toggleFilters()" aria-expanded="false" aria-controls="filters">篩選 <span class="n" id="fcount" hidden>0</span> <span id="fchev">▾</span></button>
+    </div>
+    <div class="filters" id="filters" hidden>
       <div class="chips" id="f-bld"></div>
       <div class="selrow">
         <select id="f-dept" onchange="applyFilters()" aria-label="科別"></select>
         <select id="f-docf" onchange="applyFilters()" aria-label="醫師"></select>
         <select id="f-mode" onchange="applyFilters()" aria-label="模式"></select>
-        <select id="f-light" onchange="applyFilters()" aria-label="燈號"></select>
       </div>
-      <div class="rolebar" id="rolebar"></div>
+      <div class="frow2"><span>卡片密度</span><span class="seg"><button id="dn-cp" class="on" onclick="setDense(true)">精簡</button><button id="dn-full" onclick="setDense(false)">詳細</button></span><button class="chip" onclick="clearFilters()">清除篩選</button></div>
     </div>
   </div>
   <div class="syncbar" id="syncbar">ⓘ 正在同步最新資料…</div>
   <div class="grid" id="grid"></div>
-  <div class="hint">點 logo → 姓名遮蔽;點燈號膠囊 → 立即重整;棟別 / 科別 / 醫師 / 模式可疊加篩選;點病人名列 → 資訊分頁;「編輯」→ 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI(每個 KPI 可點進去看趨勢);右下紫鈕切換「病人掃碼視角」。排序:紅 → 灰(逾期)→ 黃 → 綠。</div>
+  <div class="hint">燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
 </section>
 
 <!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
@@ -1000,29 +1036,36 @@ function initLogin(){$('f-doc').innerHTML=Object.keys(DOCS).map(d=>`<option valu
 function login(){ROLE=$('f-role').value;ME=ROLE==='DOC'?$('f-doc').value:'';MYWARD=ROLE==='WARD'?$('f-ward').value:'';
   const h=new Date().getHours();const who={APS:'APS 醫師',APSN:'APS 護理師',WARD:`${MYWARD} 護理師`,DOC:ME+' 醫師'}[ROLE];
   $('greet').textContent=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
-  flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',light:''};buildFilters();go('scr-dash');render();
+  flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',lights:new Set()};document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});buildFilters();go('scr-dash');render();
   toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',3200)}
 function logout(){go('scr-login')}
 function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播開啟':'推播關閉';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
 function toggleMask(){masked=!masked;render();if(!$('detail-ov').hidden)drawDetail();toast('info',masked?'🙈 姓名遮蔽:開(點 logo 可切換)':'👁 姓名遮蔽:關',1800)}
-function manualRefresh(){const bar=$('syncbar');bar.classList.add('on');setTimeout(()=>{bar.classList.remove('on');render();if(!$('detail-ov').hidden)drawDetail();toast('info','↻ 燈號已重整(示範:正式版重新讀取 Census 快照)',2200)},600)}
+function manualRefresh(){render();if(!$('detail-ov').hidden)drawDetail()}
+let dense=true,filtersOpen=false;
+function setDense(v){dense=v;$('dn-cp').classList.toggle('on',v);$('dn-full').classList.toggle('on',!v);render()}
+function toggleFilters(){filtersOpen=!filtersOpen;$('filters').hidden=!filtersOpen;$('ftog').setAttribute('aria-expanded',filtersOpen);$('fchev').textContent=filtersOpen?'▴':'▾'}
+function toggleLight(c){if(flt.lights.has(c))flt.lights.delete(c);else flt.lights.add(c);if(flt.lights.size>=4)flt.lights.clear();
+  document.querySelectorAll('#lights .light').forEach(b=>{const on=flt.lights.has(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render()}
+function clearFilters(){flt.bld=new Set(['全']);flt.dept='';flt.mode='';if(ROLE!=='DOC')flt.doc='';flt.lights.clear();buildFilters();document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});render()}
+function filterCount(){let n=0;if(!flt.bld.has('全'))n++;if(flt.dept)n++;if(flt.doc&&ROLE!=='DOC')n++;if(flt.mode)n++;return n}
 
 /* ═════════ 篩選列(棟別 / 科別 / 醫師 / 模式 / 燈號,AND 組合) ═════════ */
-let flt={bld:new Set(['全']),dept:'',doc:'',mode:'',light:''};
+let flt={bld:new Set(['全']),dept:'',doc:'',mode:'',lights:new Set()};
 function buildFilters(){
   $('f-bld').innerHTML='<span class="lab">棟別</span>'+['全',...BLDS].map(x=>`<button class="chip${flt.bld.has(x)?' on':''}" data-b="${x}" onclick="toggleBld('${x}')">${x}</button>`).join('')+(canWrite()?'<button class="chip add" onclick="openUnit(null)">＋ 登錄</button>':'');
   $('f-dept').innerHTML='<option value="">全部科別</option>'+DEPTS.map(d=>`<option${flt.dept===d?' selected':''}>${d}</option>`).join('');
   $('f-docf').innerHTML='<option value="">全部醫師</option>'+Object.keys(DOCS).map(d=>`<option${flt.doc===d?' selected':''}>${d}</option>`).join('');
   $('f-docf').disabled=ROLE==='DOC';
   $('f-mode').innerHTML='<option value="">全部模式</option>'+['IV-PCA','PCEA','cNB','NB'].map(m=>`<option${flt.mode===m?' selected':''}>${m}</option>`).join('');
-  $('f-light').innerHTML='<option value="">全部燈號</option><option value="red">🔴 紅</option><option value="stale">⚪ 灰(逾期)</option><option value="yellow">🟡 黃</option><option value="green">🟢 綠</option>';
-  $('rolebar').innerHTML={APS:'疼痛科 / APS · 全院',APSN:'APS 護理師 · 全院',WARD:`病房護理師 · <span class="lock">🏥 僅 ${MYWARD} 病房</span>`,DOC:`當科主治 ${ME} · <span class="lock">🔒 僅本人病人(不可解除)</span>`}[ROLE]+' <span style="font-weight:600;color:#66727f">· Phase 0 為 App 層篩選,列級安全需 Dataverse</span>'}
+  $('rolebar').innerHTML={APS:'疼痛科 / APS · 全院',APSN:'APS 護理師 · 全院',WARD:`病房護理師 <span class="lock">🏥 僅 ${MYWARD}</span>`,DOC:`當科主治 ${ME} <span class="lock">🔒 僅本人病人</span>`}[ROLE];
+  const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n}
 function toggleBld(x){if(x==='全')flt.bld=new Set(['全']);else{flt.bld.delete('全');if(flt.bld.has(x))flt.bld.delete(x);else flt.bld.add(x);if(!flt.bld.size)flt.bld.add('全')}
-  document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));render()}
-function applyFilters(){flt.dept=$('f-dept').value;flt.doc=ROLE==='DOC'?ME:$('f-docf').value;flt.mode=$('f-mode').value;flt.light=$('f-light').value;render()}
+  document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render()}
+function applyFilters(){flt.dept=$('f-dept').value;flt.doc=ROLE==='DOC'?ME:$('f-docf').value;flt.mode=$('f-mode').value;const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render()}
 function visible(p){if(p.closed)return false;if(ROLE==='DOC'&&p.doc!==ME)return false;if(ROLE==='WARD'&&p.ward!==MYWARD)return false;
   if(!flt.bld.has('全')&&!flt.bld.has(p.bld))return false;if(flt.dept&&p.dept!==flt.dept)return false;if(flt.doc&&p.doc!==flt.doc)return false;
-  if(flt.mode&&!p.mods.some(m=>(m.type==='IVPCA'?'IV-PCA':m.type)===flt.mode))return false;if(flt.light&&lightOf(p)!==flt.light)return false;return true}
+  if(flt.mode&&!p.mods.some(m=>(m.type==='IVPCA'?'IV-PCA':m.type)===flt.mode))return false;return true}
 
 /* ═════════ 儀表板病人卡 ═════════ */
 const PENCIL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>`;
@@ -1035,20 +1078,37 @@ function sfxBadges(p){const g=sfxGrades(p,24);const b=Object.entries(g).map(([k,
   const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge s">⏸ 幫浦暫停</span>`);
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈痛</span>`);
   return b.join('')}
+function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.length)b.push(`<span class="badge s">🔴 ${esc(S[S.length-1].tag)}</span>`);
+  const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge s">⏸ 暫停</span>`);
+  const E=evtsIn(p,8,now(),'E');if(E.length)b.push(`<span class="badge e">⚠ ${esc(E[E.length-1].tag)}</span>`);
+  const k6=KPI.K6.val(p,now());if(k6!=null&&k6>ALERT.overdueH)b.push(`<span class="badge g">⏱ ${k6.toFixed(0)} h</span>`);
+  const k8=KPI.K8.val(p,now());if(k8!=null&&k8<ALERT.resLowH)b.push(`<span class="badge y">🧪 ${k8.toFixed(1)} h</span>`);
+  if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈</span>`);
+  Object.entries(sfxGrades(p,24)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
+  return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0};
-  const list=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p)})).sort((a,b)=>LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
-  list.forEach(({p,l,ls})=>{cnt[l]++;const pumps=pumpsOf(p),blks=blocksOf(p);
-    const card=document.createElement('div');card.className='pcard';
-    const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'尚無抄錄':'');
-    card.innerHTML=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><span class="bc-edit">${PENCIL}編輯</span></div>
-      <div class="bc-body">
+  const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p)}));base.forEach(x=>cnt[x.l]++);
+  const list=base.filter(x=>!flt.lights.size||flt.lights.has(x.l)).sort((a,b)=>LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
+  list.forEach(({p,l,ls})=>{const pumps=pumpsOf(p),blks=blocksOf(p);
+    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'');
+    const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'未抄錄':'');
+    const head=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
+    if(dense){
+      card.innerHTML=head+`<div class="bc-body">
+        <div class="top"><div class="t1">${esc(p.surg)}</div><div>POD${podOf(p)} · 評估 ${ls?hm(ls.t):'--'}${ls&&ls.src?' '+ls.src:''}</div><div>${ls?ago(ls.t):'尚無評估'}${dd?' · '+dd:''}</div></div>
+        ${pumps.map(m=>`<div class="pline"><span class="mchip">${modLabel(m)}</span> <span class="pchip">${esc(paramStr(m))}</span>${m.paused?' ⏸':''}</div>`).join('')}
+        ${blks.map(m=>`<div class="pline"><span class="mchip nb">NB</span> <b>${esc(blockStr(m))}</b> <span style="color:#8b98a3">${((now()-m.start)/HR).toFixed(0)} h</span></div>`).join('')}
+        <div class="icons">${sfxBadgesCompact(p)}</div>
+        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;
+    }else{
+      card.innerHTML=head+`<div class="bc-body">
         <div class="sub">${esc(p.surg)} · POD${podOf(p)} · ${esc(p.dept)} ${esc(p.doc)}</div>
         ${pumps.map((m,i)=>`<div class="pline${i===0?' first':''}"><span class="mchip">${modLabel(m)}</span> ${esc(recipeFull(m))}<br><span class="pchip">${esc(paramStr(m))}</span> <span class="pm" style="font-size:10.5px;color:#8b98a3">${m.mode||''}${m.paused?' · 暫停':''}</span></div>`).join('')}
         ${blks.map((m,i)=>`<div class="pline block${(!pumps.length&&i===0)?' first':''}"><span class="mchip nb">NB</span> <b>${esc(blockStr(m))}</b> · <span class="mono" style="font-size:11.5px">${esc(m.recipe)}</span> · 施打後 ${((now()-m.start)/HR).toFixed(0)} h</div>`).join('')}
         <div class="state">評估 ${ls?hm(ls.t)+'('+ago(ls.t)+')':'--'}${ls&&ls.src?' · '+ls.src:''}${dd?' · '+dd:''}</div>
         <div class="icons">${sfxBadges(p)}</div>
-        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div>
-      </div>`;
+        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;
+    }
     card.querySelector('.bc-head').onclick=e=>{if(e.target.closest('.bc-edit'))openUnit(p.id);else openInfo(p.id)};
     card.querySelector('.bc-body').onclick=()=>openDetail(p.id);
     g.appendChild(card)});
