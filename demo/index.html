@@ -382,6 +382,9 @@ input.date{padding-right:46px;
 .pcard.cp .nrs{width:42px;height:42px;font-size:20px;border-width:3px}
 .pcard.cp .nrs2 .mv{font-size:10px;margin-top:1px}
 .bc-edit{background:none;padding:0}
+
+.light .clk{width:14px;height:14px;flex:none}
+.btn.ghost.warn{background:#fdecea;color:#8a2a22}
 </style>
 
 <div class="phone">
@@ -441,7 +444,7 @@ input.date{padding-right:46px;
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
         <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft);--lring:rgba(224,58,47,.25)" onclick="toggleLight('red')" aria-pressed="false"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
         <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft);--lring:rgba(242,183,5,.3)" onclick="toggleLight('yellow')" aria-pressed="false"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
-        <button class="light" data-l="stale" style="--lc:#7d8790;--lbg:var(--stale-soft);--lring:rgba(125,135,144,.3)" onclick="toggleLight('stale')" aria-pressed="false"><span class="dot" style="background:var(--stale)"></span><span id="c-sta">0</span></button>
+        <button class="light" data-l="stale" title="逾期未評估(不是結案)" aria-label="逾期未評估" style="--lc:#7d8790;--lbg:var(--stale-soft);--lring:rgba(125,135,144,.3)" onclick="toggleLight('stale')" aria-pressed="false"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="#7d8790" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="c-sta">0</span></button>
         <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft);--lring:rgba(59,165,93,.3)" onclick="toggleLight('green')" aria-pressed="false"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
       </div>
       <div class="hdr-right"><div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播</span></div></div>
@@ -463,7 +466,7 @@ input.date{padding-right:46px;
   </div>
   <div class="syncbar" id="syncbar">ⓘ 正在同步最新資料…</div>
   <div class="grid" id="grid"></div>
-  <div class="hint">燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
+  <div class="hint">燈號:紅 / 黃 / 綠 = 最新休息痛;灰(⏱)= 逾期未評估,不是結案。結案 / 出院在詳情卡「結案 · 登出此病人」或鉛筆。燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
 </section>
 
 <!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
@@ -494,6 +497,7 @@ input.date{padding-right:46px;
       <div class="detail-btns" id="detail-btns">
         <button class="btn primary" id="btn-visit" onclick="openForm(curPid)">APS 訪視紀錄</button>
         <button class="btn ghost" id="btn-quick" onclick="openQuick(curPid)">快速評估(NRS + 一項不適)</button>
+        <button class="btn ghost warn" id="btn-close" onclick="openUnit(curPid,true)">結案 · 登出此病人(幫浦移除 / 阻斷結案 / 不再需要疼痛服務)</button>
       </div>
     </div>
   </div>
@@ -1115,7 +1119,7 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
 let win=1440,tick=null,chartOffset=0,curEvts=[],tipEvt=null,advOpen=false;
 const WINS=[{m:240,l:'4h',off:30,tk:30},{m:720,l:'12h',off:60,tk:60},{m:1440,l:'24h',off:120,tk:120},{m:4320,l:'72h',off:360,tk:360},{m:0,l:'全程',off:120,tk:0}];
 function openDetail(id){curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;$('fab').hidden=true;
-  $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('detail-btns').hidden=!canAssess()}
+  $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('btn-close').hidden=!canWrite();$('detail-btns').hidden=!canAssess()}
 function closeDetail(){const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on'))$('fab').hidden=false}
 function setWin(m){win=m;tick=null;chartOffset=0;hideTip();drawDetail()}
 function setTick(v){tick=v?+v:null;drawDetail()}
