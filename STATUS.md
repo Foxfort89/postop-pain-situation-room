@@ -1,6 +1,6 @@
 # 專案狀態快照(STATUS)
 
-> 最後更新:2026-10-10。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
+> 最後更新:2026-10-11(第 2 輪討論 + 紙本轉錄)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
 
 ## 一句話
 
@@ -8,22 +8,21 @@
 
 ## 進度
 
-- ✅ 2026-10-10 開案:族群定位、單位卡、大分類、詞條、簡寫、趨勢/KPI、資訊分頁、表單、病人端 第一輪討論完成,結論與待答問題見 `docs/DISCUSSION-LOG.zh-TW.md`
-- ✅ 骨架文件:CLAUDE / README / STATUS / DECISIONS / PROFILE 草稿 / DISCUSSION-LOG / GLOSSARY / 框架原文 / 提示語範本
-- ✅ **repo 建立**:使用者於 2026-10-10 手動建立 `Foxfort89/postop-pain-situation-room`(私有),骨架已搬入 `main`;母專案暫存副本已移除
-- 🔜 下一步(卡在使用者 side,任一項到手即可推進):
-  1. 貼**紙本 APS 訪視表**的欄位結構(對應 2.5 / 2.7,決定表單與幫浦抄錄欄位)
-  2. 提供 **PCA 配方實際濃度**(Fentanyl / Morphine)與**常用參數組套全清單**(含適用情境)
-  3. 提供 **NB 術式清單與配方**(圈選 GLOSSARY 內縮寫)
-  4. 確認**棟別代碼**與是否需要病房層篩選
-  5. 回答 DISCUSSION-LOG 內標 ❓ 的問題
-- 🔜 之後:Profile 定稿 → HTML 示範版(另建新 Artifact,以母專案示範版為程式基底)→ 回頭檢視大分類 → Phase 0 票
+- ✅ 2026-10-10 開案:第 1 輪討論(2.1–2.8)完成;repo 建立、骨架搬入
+- ✅ 2026-10-11 第 2 輪:八點回覆(多系統篩選與醫師級權限、三層資料階層、簡寫 token 定案、NB / PCA 清單草稿、KPI 三層 + 下鑽 + AQS 綜合分數、病人端卡通圖與 Automate 串回);兩張紙本訪視表轉錄為 `docs/paper-forms.zh-TW.md`;Profile v0.2;決策 N13–N18
+- 🔜 下一步(卡在使用者 side):
+  1. 回答第 2 輪 ❓(DISCUSSION-LOG 第 2 輪各節 + `docs/paper-forms.zh-TW.md` §五)
+  2. 圈選 `docs/dict/nb-blocks.zh-TW.md`、給 PCA 標準組套(`docs/dict/pca-recipes-presets.zh-TW.md`)
+  3. 確認紙本印刷配方為現行(解除 N-D12)
+- 🔜 之後:Profile v0.3 → HTML 示範版(另建新 Artifact;含卡通身體圖 SVG、AQS 試算、KPI 下鑽)→ 回頭檢視大分類 → `docs/verified/` → Phase 0 票
 
 ## 資產地圖
 
 | 東西 | 位置 |
 |---|---|
-| 本案設定檔草稿 | `docs/PROFILE.zh-TW.md` |
+| 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
+| 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
+| 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |
 | 決策(繼承 + 新增) | `docs/DECISIONS.zh-TW.md` |
 | 框架原文 | `docs/framework/pain-war-room-framework.md` |
@@ -32,7 +31,7 @@
 
 ## 待使用者決策(集中在 DECISIONS 末節)
 
-配方濃度確認(解鎖 mg / mcg 計算)、所有 `[LP]` 閾值、KPI 三選、簡寫口語確認、部位樹深度、病人端是否開放家屬填、儀表板預設遮蔽。
+配方現行確認(解鎖 mg / mcg)、所有 `[LP]` 閾值與 AQS 權重、三層階層拍板、當科醫師範圍與資安接受度、NB 清單圈選、PCA 標準組套、紙本六個待確認、部位樹深度、家屬代填、預設遮蔽。
 
 ## 新對話接續方式
 

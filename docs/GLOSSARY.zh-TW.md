@@ -26,6 +26,13 @@
 | 認領 / Ack | 醫護在 Teams 卡片按「我來處理」;寫回事件表 |
 | 灰態 | 卡片逾期未評估的狀態(不是綠色,「過期不是穩定」) |
 | N-D12 閘 | 配方濃度未確認前不得顯示 mg / mcg / MME |
+| 止痛模組 modality | 一位病人身上的一個止痛手段:IV-PCA / PCEA / cNB(幫浦型)或 NB(阻斷型);可多個並存 |
+| 幫浦抄錄 READ | 事件型別:Total Dose、Demand、Delivery 累計 + 藥袋餘量 |
+| KpiSnapshots | 病人 × KPI × 時間的快照表,供 KPI 下鑽趨勢與科級報表;Automate 寫入 |
+| AQS | 止痛品質分數 0–100(六面向加權、S 事件上限 50、影子模式);見 PROFILE kpis.composite |
+| Tier A / B / C | KPI 三層:卡片狀態 / 詳情預設 5 格 / 進階展開 |
+| PCA 狀態膠囊 | 四象限分類的呈現方式(需求高·受限 / 痛·按少 / 不痛·按多 / 穩定),影子模式 |
+| 紙本 | `docs/paper-forms.zh-TW.md` 轉錄的 PCA 紀錄單與神經阻斷紀錄單 |
 
 ## 臨床詞彙(工程側需要的最低限度)
 
@@ -55,3 +62,11 @@
 | 切口痛 / 非切口痛 | 疼痛在手術切口處 vs 其他部位(如腹腔鏡肩痛、擺位背痛) | 部位樹的全域屬性,影響處置方向 |
 | POD | Post-operative day,術後第幾天 | 卡片副標,由手術日自動算 |
 | MME | Morphine milligram equivalent | N-D12 閘控,濃度確認前不算 |
+| DHBP | droperidol(Dehydrobenzperidol),紙本 PCA 配方內的止吐添加物 5 mg | 配方成分;PONV 分級仍要記 |
+| 一日止痛 | 紙本表頭勾選項 | ❓ 定義待使用者說明 |
+| 手術分類 1–6 | 頭頸 / 胸腔 / 上腹(含腎)/ 下腹(含婦產、膀胱、會陰、輸尿管、直腸)/ 脊椎 / 四肢(紙本註腳) | NB 清單分組、身體圖預填 |
+| 副作用 0–3 分級 | 0 無 / 1 輕微不需藥物 / 2 中度需藥物 / 3 重度藥物後未改善(紙本註腳,用於噁心、嘔吐、暈眩) | C 事件 grade;AQS C 面向 |
+| MRC muscle power | 0–5 肌力分級(紙本註腳);護理師以火柴人標四肢 | NB / PCEA 運動評估;App 火柴人四格晶片 |
+| 深呼吸 / 咳嗽痛 | 紙本 NB 單的動態痛欄位 | 胸腹阻斷的關鍵指標 |
+| PumpMode | 紙本 MODE:Continuous Only / PCA + continuous / PCA Only | 幫浦模組屬性 |
+| 進針 T/L、皮下、深度、skin mark、Test dose、Level | 紙本 PCEA 表頭欄位 | PCEA 模組資訊;Level 進皮節模組 |
