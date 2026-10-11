@@ -661,7 +661,10 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .ackbody textarea{border:1.5px solid #c9d3df;border-radius:9px;padding:8px;font-size:14px;font-family:inherit;resize:vertical}
 .acknote{font-size:11.5px;color:#6b7785;line-height:1.5}
 #ack-go{font-size:18px;padding:10px;background:linear-gradient(180deg,#7c3aed,#5b21b6)}
-#ack-go:disabled{background:#c9ced6;color:#fff;box-shadow:none}
+#ack-go{opacity:.55}#ack-go.ready{opacity:1}
+.ackmiss{font-size:13px;font-weight:800;color:#b42318;text-align:center;min-height:18px}
+.ackmiss.ok{color:#1f7a45}
+.ackbody .miss{outline:2.5px solid #e03a2f;outline-offset:2px;border-radius:10px;background-color:#fff3f2}
 </style>
 
 <div class="phone">
@@ -778,7 +781,8 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
       <label class="ackchk"><input type="checkbox" id="ack-ok"> 已床邊確認呼吸與意識狀態,由我解除此警示(需臨床判斷)</label>
       <textarea id="ack-note" rows="2" placeholder="備註(選填)"></textarea>
       <div class="acknote">解除後:原安全事件仍保留在紀錄與趨勢圖(標 ✓);再發生新的安全事件會重新亮燈。</div>
-      <button class="btn primary" id="ack-go" onclick="saveAck()" disabled>確認解除</button>
+      <div class="ackmiss" id="ack-miss" aria-live="polite"></div>
+      <button class="btn primary" id="ack-go" onclick="saveAck()">確認解除</button>
     </div>
   </div>
 </div>
@@ -1588,11 +1592,14 @@ const ACK_ACTS=['停 continuous','暫停 PCA','naloxone','給氧','床邊評估'
 let ackT=null,ackSel=new Set();
 function openAck(t){const p=byId(curPid);const e=p.evs.find(x=>x.type==='EVT'&&x.cat==='S'&&x.t===t);if(!e||!canWrite())return;ackT=t;ackSel=new Set();
   $('ack-ev').textContent=`${p.code} · ${e.tag} · ${mdhm(e.t)}`;$('ack-acts').innerHTML=ACK_ACTS.map((a,i)=>`<button type="button" class="qchip" onclick="ackTog(${i},this)">${a}</button>`).join('');
-  ['ack-rr','ack-spo2','ack-poss','ack-note'].forEach(id=>$(id).value='');$('ack-ok').checked=false;['ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>$(id).oninput=$(id).onchange=ackCheck);ackCheck();$('ack-ov').hidden=false}
-function ackTog(i,b){const a=ACK_ACTS[i];if(ackSel.has(a))ackSel.delete(a);else ackSel.add(a);b.classList.toggle('on');ackCheck()}
-function ackCheck(){$('ack-go').disabled=!(ackSel.size&&$('ack-rr').value!==''&&$('ack-spo2').value!==''&&$('ack-poss').value!==''&&$('ack-ok').checked)}
+  ['ack-rr','ack-spo2','ack-poss','ack-note'].forEach(id=>$(id).value='');$('ack-ok').checked=false;['ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>$(id).oninput=$(id).onchange=()=>ackCheck($('ack-miss').dataset.shown==='1'));$('ack-miss').dataset.shown='';ackCheck();$('ack-ov').hidden=false}
+function ackTog(i,b){const a=ACK_ACTS[i];if(ackSel.has(a))ackSel.delete(a);else ackSel.add(a);b.classList.toggle('on');ackCheck($('ack-miss').dataset.shown==='1')}
+/* 送出鈕永遠可按:缺項時列出「尚缺」並標紅,不再讓人以為按鈕壞了 */
+function ackMissing(){const m=[];if(!ackSel.size)m.push(['處置','ack-acts']);if($('ack-rr').value==='')m.push(['RR','ack-rr']);if($('ack-spo2').value==='')m.push(['SpO2','ack-spo2']);if($('ack-poss').value==='')m.push(['POSS','ack-poss']);if(!$('ack-ok').checked)m.push(['確認勾選','ack-ok']);return m}
+function ackCheck(show){const m=ackMissing();$('ack-go').classList.toggle('ready',!m.length);$('ack-miss').textContent=m.length?'尚缺:'+m.map(x=>x[0]).join('、'):'✓ 已填齊,可以解除';$('ack-miss').classList.toggle('ok',!m.length);
+  ['ack-acts','ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>{const el=id==='ack-ok'?$(id).closest('label'):$(id);el.classList.toggle('miss',!!show&&m.some(x=>x[1]===id))})}
 function closeAck(){$('ack-ov').hidden=true;ackT=null}
-function saveAck(){const p=byId(curPid);if(ackT==null||!canWrite())return;const rr=$('ack-rr').value,sp=$('ack-spo2').value,po=$('ack-poss').value,note=$('ack-note').value.trim();
+function saveAck(){const p=byId(curPid);if(ackT==null||!canWrite())return;const miss=ackMissing();if(miss.length){$('ack-miss').dataset.shown='1';ackCheck(true);const first=miss[0][1];const el=first==='ack-ok'?$(first).closest('label'):$(first);el.scrollIntoView({block:'center',behavior:'smooth'});if(el.focus&&first!=='ack-acts')el.focus({preventScroll:true});toast('info','還不能解除 —— 請補:'+miss.map(x=>x[0]).join('、'));return}const rr=$('ack-rr').value,sp=$('ack-spo2').value,po=$('ack-poss').value,note=$('ack-note').value.trim();
   const who=ROLE==='APS'?'APS 醫師':'APS 護理';
   p.evs.push(Object.assign({t:now(),type:'EVT',cat:'F',tag:'解除警示',text:`${who}解除安全警示;處置:${[...ackSel].join('、')};複評 RR ${rr}、SpO2 ${sp}%、POSS ${po}${note?';'+note:''}`},{ack:ackT,by:who,recheck:{rr:+rr,spo2:+sp,poss:po}}));
   p.evs.sort((a,b)=>a.t-b.t);closeAck();drawDetail();render();toast('ok','已解除警示(原事件保留,紀錄已寫入)')}
