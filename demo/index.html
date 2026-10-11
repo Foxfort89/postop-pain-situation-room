@@ -627,6 +627,12 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 @media (max-width:340px){.pcard.cp .mrow,.mrow.full{gap:2px}.pcard.cp .mtag,.mrow.full .mtag{padding:0 3px;font-size:9px;height:17px}.pcard.cp .cblu .cb,.mrow.full .cblu .cb{min-width:15px;padding:1px 1px 2px}.pcard.cp .cblu .cb b,.mrow.full .cblu .cb b{font-size:10px}.cblu .cb i{font-size:8px}.mdrug{font-size:12px}}
 .pcard.alert .bc-head,.pcard.cp.alert .bc-head{padding-left:15px}
 .pcard.alert .bc-head .who::before{left:4px}
+
+/* ===== v2.20 卡片頂部:姓名、年齡性別放大,三段在頂部平均分布 ===== */
+.bc-head .who{flex:1 1 auto;justify-content:space-between;align-items:baseline;gap:4px;padding-right:8px}
+.bc-head .who .wname{font-size:.95em;font-weight:900;text-align:center;flex:0 1 auto}
+.bc-head .who .wage{font-size:.88em;font-weight:900;opacity:1}
+@media (max-width:380px){.bc-head .who .wname{font-size:.88em}.bc-head .who .wage{font-size:.8em}.bc-head .who{padding-right:4px;gap:3px}}
 </style>
 
 <div class="phone">
