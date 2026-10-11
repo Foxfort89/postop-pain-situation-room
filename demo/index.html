@@ -512,6 +512,17 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 #pt-done{border-radius:16px}
 .symgrid .chk{border-radius:8px;padding:5px 6px}
 .bodywrap svg{filter:drop-shadow(0 2px 2px rgba(16,24,40,.12))}
+
+/* ===== 紅綠燈膠囊:深色燈箱外殼 + 鏡面燈珠;選取 = 燈亮 + 光暈(不再被切割) ===== */
+.tl{background:linear-gradient(180deg,#3b414a,#15181c);border:2px solid #0e1114;border-radius:22px;padding:2px;overflow:visible;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4),0 2px 5px rgba(0,0,0,.35)}
+.tl .light{color:#fff;background:transparent;border:none;border-radius:18px;min-height:34px;gap:5px;font-size:15px;text-shadow:0 1px 1px rgba(0,0,0,.55);box-shadow:none}
+.tl .light+.light{border-left:1px solid rgba(0,0,0,.5);box-shadow:inset 1px 0 0 rgba(255,255,255,.07)}
+.tl .light .dot{width:18px;height:18px;background:radial-gradient(circle at 36% 30%,rgba(255,255,255,.6),rgba(255,255,255,0) 40%),var(--lc)!important;box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.4);transition:opacity .15s,box-shadow .15s,transform .15s}
+.tl.filtering .light:not(.on) .dot{opacity:.38;filter:saturate(.6)}
+.tl.filtering .light:not(.on){color:rgba(255,255,255,.55)}
+.tl .light.on{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03))}
+.tl .light.on .dot{opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 7px 2px var(--lc),inset 0 -2px 3px rgba(0,0,0,.25)}
+.tl .light:active .dot{transform:scale(.96)}
 </style>
 
 <div class="phone">
@@ -1230,7 +1241,7 @@ function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.lengt
   return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
   const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
-  const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');
+  const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');document.querySelector('#lights .tl').classList.toggle('filtering',nrsSel.some(k=>k!=='stale'));
   const list=base.filter(x=>!flt.lights.size||(nrsSel.length&&nrsSel.includes(x.l))||(safeSel&&x.sa)).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
   list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);
     const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'');
