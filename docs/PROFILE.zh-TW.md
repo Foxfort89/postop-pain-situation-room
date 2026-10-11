@@ -23,7 +23,7 @@
       "NB":    { "label": "單次阻斷", "pumpBased": false, "route": "Perineural", "recipes": "NbRecipes",       "extra": ["BlockType", "Laterality", "BlockTime", "TimeOut", "BlockPlace"], "card": "阻斷模組卡" }
     },
     "pumpMode": ["CONT", "PCA+CONT", "PCA"],                            // 紙本 MODE 三選一
-    "concurrentPumps": "❓ 同一病人會不會同時兩個幫浦(例 PCEA + IV-PCA)?"
+    "concurrentPumps": "✅ 罕見但可能(例 PCEA + IV-PCA);PCA 類與 NB 類通常二擇一,卡片顯示一列主模組 + 「+n」(N25)"
   },
 
   "unit": {

@@ -572,6 +572,29 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .scale button.sel.g,.ptscale button.sel.g{background:linear-gradient(180deg,#3fb27a,#1f8a55);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
 .scale button.sel.y,.ptscale button.sel.y{background:linear-gradient(180deg,#ffd54a,#f2b705);color:#3b2e00;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .scale button.sel,.ptscale button.sel{box-shadow:0 2px 5px rgba(16,24,40,.25),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
+
+/* ===== v2.16 首頁卡片:PCA / NB 二擇一 → 單列主模組(類別標籤 + 名稱 + 參數),卡片左緣色條標類別 ===== */
+.pcard.m-pca .bc-body{box-shadow:inset 4px 0 0 #3a6fd8}
+.pcard.m-nb .bc-body{box-shadow:inset 4px 0 0 #1e8e5a}
+.mrow{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;margin:3px 0 1px;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden}
+.mrow.full{flex-wrap:wrap;white-space:normal}
+.mrow.full.first{padding-right:56px}
+.mrow.extra{opacity:.9;border-top:1px dashed #d6dde5;padding-top:3px}
+.mrow.none{color:#8b98a3;font-size:11.5px}
+.mtag{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:19px;padding:0 6px;border-radius:10px;font-size:10.5px;font-weight:900;letter-spacing:.5px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(16,24,40,.18)}
+.mtag.pca{background:linear-gradient(180deg,#4f84ea,#2f5fc4)}
+.mtag.nb{background:linear-gradient(180deg,#2fae72,#1b7f50)}
+.mname{flex:none;font-weight:900;color:var(--ink);font-size:12.5px}
+.mrow .pchip{flex:none;font-size:12px}
+.msub{color:#7b8794;font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.msub.r2{flex-basis:100%;font-weight:600}
+.mmore{flex:none;margin-left:auto;background:#fff4d6;color:#7a5200;border:1px solid #f0d58a;border-radius:8px;font-size:10px;font-weight:900;padding:0 5px}
+.pcard.cp .mrow{font-size:12px}
+.pcard.cp .mrow .pchip{font-size:11.5px;padding:0 4px}
+.pcard.cp .mtag{min-width:30px;height:18px;font-size:10px;padding:0 5px}
+.mtag{min-width:0}
+.mdrug{flex:none;font-weight:900;font-size:13px;color:#2f5fc4;font-family:var(--mono)}
+.mside{flex:none;font-weight:800;font-size:11.5px;color:#1b7f50;background:#e4f5ec;border-radius:6px;padding:0 4px}
 </style>
 
 <div class="phone">
@@ -709,7 +732,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
         <button class="backlink" onclick="go('scr-dash')">回首頁</button>
       </div>
       <div class="pane" id="pane-mod" hidden>
-        <div class="sec-t">止痛模組 <span style="font-size:12px;color:var(--muted);font-weight:700">病人 → 模組(可多個)→ 事件</span></div>
+        <div class="sec-t">止痛模組 <span style="font-size:12px;color:var(--muted);font-weight:700">病人 → 模組(PCA 或 NB 通常二擇一;少數 2 個)→ 事件</span></div>
         <div id="modlist"></div>
         <button class="btn ghost" onclick="toast('info','示範:正式版在此新增模組(IV-PCA / PCEA / cNB / NB)並綁定病人 QR')">＋ 新增模組</button>
         <button class="btn center" onclick="saveMods()">儲存變更</button>
@@ -961,14 +984,14 @@ const sc=(h,rest,move,src='APS',x={})=>Object.assign({t:now()-h*HR,type:'SCORE',
 const rd=(h,total,dem,del,res,mod=0)=>({t:now()-h*HR,type:'READ',total,dem,del,res,mod});
 const ev=(h,cat,tag,text,x={})=>Object.assign({t:now()-h*HR,type:'EVT',cat,tag,text},x);
 const P=[
- {id:1,code:'7C-112',bld:'C',ward:'7C',floor:'7',bed:'112',name:'王大明',mrn:'2026100731',age:62,sex:'男',ht:170,wt:78,dept:'骨科',doc:'林志明',surgeon:'林志明',surg:'右側全膝關節置換 TKR',scat:6,opH:27,anes:'GA + ACB',asa:2,allergy:'無',cr:1.1,egfr:72,liver:'正常',osa:'STOP-BANG 4(高風險)',anticoag:'enoxaparin 40 mg SC,今日 06:00',plt:215,inr:1.0,hb:11.6,vit:{rr:17,spo2:96,hr:92,bp:'134/82',temp:37.2,nurseNrs:6,urine:'自解',gas:'已排氣',amb:'未下床'},consent:true,oneDay:false,hand:'膝關節 CPM 復健,活動痛明顯;家屬曾代按,已衛教',
-  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1.2,L:8,U:12,startH:26,by:'王醫師'},{type:'NB',block:'ACB',side:'R',recipe:'R0.25%+bos+Dx2.5 20×1',timeH:28,place:'OR',by:'王醫師'}],
+ {id:1,code:'7C-112',bld:'C',ward:'7C',floor:'7',bed:'112',name:'王大明',mrn:'2026100731',age:62,sex:'男',ht:170,wt:78,dept:'骨科',doc:'林志明',surgeon:'林志明',surg:'右側全膝關節置換 TKR',scat:6,opH:27,anes:'GA',asa:2,allergy:'無',cr:1.1,egfr:72,liver:'正常',osa:'STOP-BANG 4(高風險)',anticoag:'enoxaparin 40 mg SC,今日 06:00',plt:215,inr:1.0,hb:11.6,vit:{rr:17,spo2:96,hr:92,bp:'134/82',temp:37.2,nurseNrs:6,urine:'自解',gas:'已排氣',amb:'未下床'},consent:true,oneDay:false,hand:'膝關節 CPM 復健,活動痛明顯;家屬曾代按,已衛教',
+  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1.2,L:8,U:12,startH:26,by:'王醫師'}],
   fas:'C',poss:1,mp:[5,5,4,5],sat:'F',qual:['抽痛','壓痛'],site:{knee_out_R:7,knee_in_R:7,thigh_out_R:4},
   evs:[sc(25,3,5),sc(21,4,6,'病房'),sc(17,3,6),sc(13,5,7,'QR'),sc(9,4,7,'病房'),sc(5,6,8),sc(2.6,7,8,'QR'),sc(0.9,7,9,'QR'),
    rd(25,0,0,0,100),rd(17,6,22,6,94),rd(9,13,54,13,87),rd(5,18,78,18,82),rd(0.8,25.2,112,24,75),
    ev(26,'F','裝機衛教','PCA 裝機,衛教本人按壓、勿代按'),ev(17,'F','訪視','APS 訪視,幫浦抄錄'),ev(9,'F','訪視','APS 訪視'),ev(5,'M','B1→1.2','bolus 1 → 1.2 mL(lockout 不變)'),ev(4.95,'F','訪視','APS 訪視,調整參數'),ev(2.5,'C','按了沒效','病人回報:按了 PCA 沒改善',{grade:2}),ev(0.75,'M','+PO','建議當科加 acetaminophen 500 mg q6h'),ev(0.7,'F','通知當科','已通知骨科住院醫師')]},
- {id:2,code:'7C-115',bld:'C',ward:'7C',floor:'7',bed:'115',name:'李小華',mrn:'2026100812',age:45,sex:'女',ht:160,wt:58,dept:'一般外科',doc:'陳國華',surgeon:'陳國華',surg:'腹腔鏡膽囊切除',scat:3,opH:20,anes:'GA + RSB',asa:1,allergy:'無',cr:0.7,egfr:98,liver:'正常',osa:'無',anticoag:'無',plt:260,inr:1.0,hb:12.9,vit:{rr:16,spo2:98,hr:76,bp:'118/72',temp:36.6,nurseNrs:2,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:true,hand:'',
-  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:19,by:'劉醫師'},{type:'NB',block:'RSB',side:'Bil',recipe:'R0.25%+bos+Dx2.5 20×2',timeH:21,place:'OR',by:'劉醫師'}],
+ {id:2,code:'7C-115',bld:'C',ward:'7C',floor:'7',bed:'115',name:'李小華',mrn:'2026100812',age:45,sex:'女',ht:160,wt:58,dept:'一般外科',doc:'陳國華',surgeon:'陳國華',surg:'腹腔鏡膽囊切除',scat:3,opH:20,anes:'GA',asa:1,allergy:'無',cr:0.7,egfr:98,liver:'正常',osa:'無',anticoag:'無',plt:260,inr:1.0,hb:12.9,vit:{rr:16,spo2:98,hr:76,bp:'118/72',temp:36.6,nurseNrs:2,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:true,hand:'',
+  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:19,by:'劉醫師'}],
   fas:'A',poss:0,mp:[5,5,5,5],sat:'G',qual:['悶脹'],site:{abd_U:2},
   evs:[sc(19,3,4),sc(15,2,4,'QR'),sc(11,2,3,'病房'),sc(7,3,4),sc(3,2,3,'QR'),sc(1,2,3),
    rd(19,0,0,0,100),rd(11,6,14,6,94),rd(3,11,24,11,89),rd(1,12,27,12,88),
@@ -979,12 +1002,12 @@ const P=[
   evs:[sc(29,2,4),sc(25,3,5),sc(21,4,6,'QR'),sc(17,4,5),sc(13,5,6,'病房'),sc(9,4,5),sc(5,5,6,'QR'),sc(1.5,5,6),
    rd(29,0,0,0,200),rd(17,78,18,10,122),rd(9,128,30,16,72),rd(1.5,176,42,22,24),
    ev(30,'F','裝機','PCEA 置入 L2-3,test dose 3 mL,Level T8'),ev(17,'F','訪視','APS 訪視,幫浦抄錄'),ev(17,'C','搔癢','輕微搔癢,不需藥物',{grade:1}),ev(9,'F','訪視','APS 訪視,活動痛 5,衛教翻身技巧'),ev(1.4,'F','訪視','APS 訪視,藥袋餘量低,預約換袋')]},
- {id:4,code:'9K-121',bld:'K',ward:'9K',floor:'9',bed:'121',name:'張志強',mrn:'2026100903',age:66,sex:'男',ht:168,wt:70,dept:'胸腔外科',doc:'張文雄',surgeon:'張文雄',surg:'VATS 右上葉切除',scat:2,opH:22,anes:'GA + ESP catheter',asa:3,allergy:'無',cr:1.0,egfr:80,liver:'正常',osa:'STOP-BANG 3',anticoag:'無',plt:230,inr:1.0,hb:12.2,vit:{rr:18,spo2:95,hr:88,bp:'130/80',temp:37.4,nurseNrs:3,urine:'Foley',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'胸管 1 支;鼓勵深呼吸咳嗽',
-  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1,L:8,U:12,startH:21,by:'張醫師'},{type:'cNB',block:'ESP',side:'R',recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,startH:22,by:'張醫師',cath:'T5 旁,皮膚 7 cm'}],
+ {id:4,code:'9K-121',bld:'K',ward:'9K',floor:'9',bed:'121',name:'張志強',mrn:'2026100903',age:66,sex:'男',ht:168,wt:70,dept:'胸腔外科',doc:'張文雄',surgeon:'張文雄',surg:'VATS 右上葉切除',scat:2,opH:22,anes:'GA',asa:3,allergy:'無',cr:1.0,egfr:80,liver:'正常',osa:'STOP-BANG 3',anticoag:'無',plt:230,inr:1.0,hb:12.2,vit:{rr:18,spo2:95,hr:88,bp:'130/80',temp:37.4,nurseNrs:3,urine:'Foley',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'胸管 1 支;鼓勵深呼吸咳嗽',
+  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1,L:8,U:12,startH:21,by:'張醫師'}],
   fas:'B',poss:0,mp:[5,5,5,5],sat:'G',qual:['刺痛','牽扯痛'],site:{chest_R:3,flank_R:3},
   evs:[sc(21,2,4,'APS',{cough:5}),sc(17,2,5,'APS',{cough:6}),sc(13,3,5,'QR',{cough:5}),sc(9,2,4,'病房',{cough:4}),sc(5,3,5,'APS',{cough:5}),sc(1.2,2,4,'QR',{cough:4}),
    rd(21,0,0,0,100),rd(13,7,16,7,93),rd(5,12,26,12,88),rd(1.2,14,30,14,86),
-   ev(21,'F','裝機衛教','PCA 裝機;ESP 導管接幫浦 6 mL/h'),ev(13,'F','訪視','APS 訪視'),ev(13,'C','噁心','噁心嘔吐,當科給 ondansetron 4 mg IV',{grade:2}),ev(12.9,'C','嘔吐','嘔吐 1 次',{grade:1}),ev(9,'E','導管固定','ESP 導管敷料鬆脫,重新固定'),ev(5,'F','訪視','APS 訪視,噁心改善'),ev(5,'C','噁心','輕微噁心',{grade:1})]},
+   ev(21,'F','裝機衛教','PCA 裝機,衛教'),ev(13,'F','訪視','APS 訪視'),ev(13,'C','噁心','噁心嘔吐,當科給 ondansetron 4 mg IV',{grade:2}),ev(12.9,'C','嘔吐','嘔吐 1 次',{grade:1}),ev(9,'E','管路固定','PCA 延長管接頭鬆脫,重新固定'),ev(5,'F','訪視','APS 訪視,噁心改善'),ev(5,'C','噁心','輕微噁心',{grade:1})]},
  {id:5,code:'6A-108',bld:'A',ward:'6A',floor:'6',bed:'108',name:'林秀英',mrn:'2026100977',age:84,sex:'女',ht:150,wt:46,dept:'骨科',doc:'林志明',surgeon:'吳醫師',surg:'左髖部骨折 ORIF',scat:6,opH:21,anes:'SA + FICB',asa:3,allergy:'無',cr:1.3,egfr:38,liver:'正常',osa:'無',anticoag:'enoxaparin 20 mg SC,今日 06:00',plt:180,inr:1.1,hb:10.2,vit:{rr:18,spo2:95,hr:80,bp:'140/78',temp:36.9,nurseNrs:3,urine:'自解',gas:'已排氣',amb:'未下床'},consent:true,oneDay:false,hand:'高齡、eGFR 38,避免 morphine;跌倒高風險',
   mods:[{type:'NB',block:'FICB',side:'L',recipe:'R0.25%+bos 30×1',timeH:21.5,place:'OR',by:'林醫師'}],
   fas:'B',poss:0,mp:[5,5,5,3],sat:'G',qual:['痠痛'],site:{hip_L:3},
@@ -1003,8 +1026,8 @@ const P=[
    rd(39,0,0,0,200),rd(23,95,20,12,105),rd(7,185,36,22,15),rd(3,200,40,24,0),rd(2.9,0,0,0,200),
    rd(39,0,0,0,100,1),rd(23,8,12,8,92,1),rd(7,15,22,15,85,1),rd(1,18,26,18,82,1),
    ev(40,'F','裝機','PCEA T9-10 + IV-PCA M 裝機'),ev(23,'F','訪視','APS 訪視,兩幫浦抄錄'),ev(15,'C','搔癢','輕微搔癢',{grade:1}),ev(7,'F','訪視','APS 訪視'),ev(3,'E','導管滲漏','PCEA 接頭滲漏,重新接妥;換藥袋、計數歸零'),ev(2.95,'F','訪視','APS 訪視,處理滲漏'),ev(1,'C','疼痛未改善','病人回報活動痛 6',{grade:1})]},
- {id:8,code:'6H-107',bld:'H',ward:'6H',floor:'6',bed:'107',name:'劉志偉',mrn:'2026101022',age:59,sex:'男',ht:175,wt:82,dept:'神經外科',doc:'周家豪',surgeon:'周家豪',surg:'腰椎融合 L4-5 PLIF',scat:5,opH:24,anes:'GA + ESP',asa:2,allergy:'無',cr:1.0,egfr:84,liver:'正常',osa:'無',anticoag:'無',plt:250,inr:1.0,hb:12.5,vit:{rr:16,spo2:97,hr:78,bp:'128/80',temp:36.8,nurseNrs:3,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'長期 tramadol 使用者(慢性腰痛)',
-  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:23,by:'周醫師'},{type:'NB',block:'ESP-L',side:'Bil',recipe:'R0.25%+bos+Dx2.5 20×2',timeH:25,place:'OR',by:'周醫師'}],
+ {id:8,code:'6H-107',bld:'H',ward:'6H',floor:'6',bed:'107',name:'劉志偉',mrn:'2026101022',age:59,sex:'男',ht:175,wt:82,dept:'神經外科',doc:'周家豪',surgeon:'周家豪',surg:'腰椎融合 L4-5 PLIF',scat:5,opH:24,anes:'GA',asa:2,allergy:'無',cr:1.0,egfr:84,liver:'正常',osa:'無',anticoag:'無',plt:250,inr:1.0,hb:12.5,vit:{rr:16,spo2:97,hr:78,bp:'128/80',temp:36.8,nurseNrs:3,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'長期 tramadol 使用者(慢性腰痛)',
+  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:23,by:'周醫師'}],
   fas:'B',poss:1,mp:[5,5,5,5],sat:'G',qual:['痠痛','鈍痛'],site:{lback:4},
   evs:[sc(23,3,5),sc(19,3,6,'QR'),sc(15,3,5),sc(11,4,6,'病房'),sc(7,3,5),sc(3.5,5,7,'QR'),sc(1,3,5),
    rd(23,0,0,0,100),rd(15,10,26,10,90),rd(7,20,50,20,80),rd(3.5,26,66,26,74),rd(1,36,92,36,64),
@@ -1016,18 +1039,18 @@ const DOC_OF=Object.fromEntries(Object.entries(DOCS).map(([d,k])=>[k,d]));
 const SITE_OF={1:'neck',2:'chest_R',3:'abd_U',4:'abd_L',5:'lback'};
 /* [code,name,age,sex,dept,surg,scat,opH,mod(F/M/E=PCEA/N=F+cNB/B=只阻斷),blk,base,trend,lastH,sfx,equip] */
 const GEN=[
- ['7C-108','陳怡君',42,'女','減重外科','腹腔鏡胃袖狀切除',3,16,'F',['TAP','Bil'],2,'flat',0.8,[['噁心',1,6]],null],
- ['6H-110','李佳穎',50,'女','乳房外科','乳房全切除 + 腋下淋巴廓清',2,22,'F',['SAPB','L'],3,'flat',1.4,[],null],
- ['9K-105','蔡明宏',46,'男','神經外科','腰椎椎間盤切除',5,18,'F',['ESP-L','Bil'],7,'up',0.6,[],null],
- ['10K-107','許家銘',29,'男','創傷外科','右脛骨骨折 ORIF(車禍)',6,12,'F',['PopB','R'],2,'flat',0.7,[],null],
+ ['7C-108','陳怡君',42,'女','減重外科','腹腔鏡胃袖狀切除',3,16,'F',null,2,'flat',0.8,[['噁心',1,6]],null],
+ ['6H-110','李佳穎',50,'女','乳房外科','乳房全切除 + 腋下淋巴廓清',2,22,'B',['SAPB','L'],3,'flat',1.4,[],null],
+ ['9K-105','蔡明宏',46,'男','神經外科','腰椎椎間盤切除',5,18,'F',null,7,'up',0.6,[],null],
+ ['10K-107','許家銘',29,'男','創傷外科','右脛骨骨折 ORIF(車禍)',6,12,'B',['PopB','R'],2,'flat',0.7,[],null],
  ['10K-118','鄭秀珍',64,'女','婦產科','開腹子宮肌瘤切除',4,28,'E',null,3,'flat',7.5,[],null],
  ['6A-114','郭美玲',48,'女','一般外科','甲狀腺全切除',1,10,'B',['SCPB','Bil'],2,'flat',3.0,[],null],
- ['7A-109','洪志明',59,'男','骨科','右肩關節鏡旋轉肌修補',6,9,'F',['ISB','R'],1,'flat',1.0,[],null],
+ ['7A-109','洪志明',59,'男','骨科','右肩關節鏡旋轉肌修補',6,9,'B',['ISB','R'],1,'flat',1.0,[],null],
  ['3I-105','邱小安',9,'男','兒童外科','腹腔鏡闌尾切除(穿孔性)',3,20,'F',null,4,'down',1.6,[],null],
  ['3I-112','曾國強',66,'男','胸腔外科','食道癌切除重建',2,36,'E',null,5,'flat',0.5,[['噁心',1,4]],null],
  ['4I-121','廖淑芬',62,'女','心血管外科','左下肢股膕動脈繞道 Fem-pop bypass',6,19,'F',null,2,'flat',1.2,[],null],
  ['9B-103','賴建宏',58,'男','移植外科','活體腎移植(受贈者)',3,40,'F',null,8,'up',0.4,[['噁心',2,3]],['幫浦阻塞',2]],
- ['9B-116','徐佩君',41,'女','整形外科','DIEP 皮瓣乳房重建',2,18,'F',['TAP','Bil'],3,'flat',2.2,[],null],
+ ['9B-116','徐佩君',41,'女','整形外科','DIEP 皮瓣乳房重建',2,18,'B',['TAP','Bil'],3,'flat',2.2,[],null],
 ];
 /* 保留原序號作亂數種子,刪減後其餘病人資料不變 */
 const GEN_SEED={'7C-108':1,'6H-110':4,'9K-105':7,'10K-107':9,'10K-118':10,'6A-114':12,'7A-109':13,'3I-105':14,'3I-112':15,'4I-121':16,'9B-103':17,'9B-116':18};
@@ -1357,26 +1380,32 @@ function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.lengt
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈</span>`);
   Object.entries(sfxGrades(p,24)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
   return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
+/* 首頁卡片:PCA 與 NB 通常二擇一 → 一列主模組;罕見第二模組以「+1」標示,詳卡 / 資訊頁看全部 */
+const modFam=m=>m.type==='NB'||m.type==='cNB'?'nb':'pca';
+const SIDE_SHORT={R:'右',L:'左',Bil:'雙側'};
+function modRow(m,full){const fam=modFam(m),tag=`<span class="mtag ${fam}" title="${fam==='pca'?'PCA 類':'神經阻斷類'}">${MODT[m.type].label}</span>`;
+  const blk=`<b class="mname">${esc(m.block)}</b><span class="mside">${SIDE_SHORT[m.side]||esc(m.side||'')}</span>`;
+  if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>${full?`<div class="msub r2 mono">${esc(m.recipe)}</div>`:''}`;
+  if(m.type==='cNB')return `${tag}${blk}<span class="pchip">${esc(m.recipe)}</span>`;
+  return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}<span class="pchip">${esc(paramStr(m))}</span>${m.paused?'<span class="msub">⏸ 暫停</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
   const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
   const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');$('lights').classList.toggle('filtering',flt.lights.size>0);
   const list=base.filter(x=>!flt.lights.size||(nrsSel.length&&nrsSel.includes(x.l))||(safeSel&&x.sa)).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
-  list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);
-    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'');
+  list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);const mods=[...pumps,...blks];const pm=mods[0];const more=mods.length>1?`<span class="mmore" title="另有 ${mods.length-1} 個模組(少見)">+${mods.length-1}</span>`:'';
+    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
     const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'未抄錄':'');
     const head=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
     if(dense){
       card.innerHTML=head+`<div class="bc-body">
         <div class="top"><div class="t1">${esc(p.surg)}</div><div>POD${podOf(p)} · 評估 ${ls?hm(ls.t):'--'}${ls&&ls.src?' '+ls.src:''}</div><div>${ls?ago(ls.t):'尚無評估'}${dd?' · '+dd:''}</div></div>
-        ${pumps.map(m=>`<div class="pline"><span class="mchip">${modLabel(m)}</span> <span class="pchip">${esc(paramStr(m))}</span>${m.paused?' ⏸':''}</div>`).join('')}
-        ${blks.map(m=>`<div class="pline"><span class="mchip nb">NB</span> <b>${esc(blockStr(m))}</b> <span style="color:#8b98a3">${((now()-m.start)/HR).toFixed(0)} h</span></div>`).join('')}
+        ${pm?`<div class="mrow">${modRow(pm,false)}${more}</div>`:'<div class="mrow none">尚無止痛模組</div>'}
         <div class="icons">${sfxBadgesCompact(p)}</div>
         <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;
     }else{
       card.innerHTML=head+`<div class="bc-body">
         <div class="sub">${esc(p.surg)} · POD${podOf(p)} · ${esc(p.dept)} ${esc(p.doc)}</div>
-        ${pumps.map((m,i)=>`<div class="pline${i===0?' first':''}"><span class="mchip">${modLabel(m)}</span> ${esc(recipeFull(m))}<br><span class="pchip">${esc(paramStr(m))}</span> <span class="pm" style="font-size:10.5px;color:#8b98a3">${m.mode||''}${m.paused?' · 暫停':''}</span></div>`).join('')}
-        ${blks.map((m,i)=>`<div class="pline block${(!pumps.length&&i===0)?' first':''}"><span class="mchip nb">NB</span> <b>${esc(blockStr(m))}</b> · <span class="mono" style="font-size:11.5px">${esc(m.recipe)}</span> · 施打後 ${((now()-m.start)/HR).toFixed(0)} h</div>`).join('')}
+        ${mods.length?mods.map((m,i)=>`<div class="mrow full${i===0?' first':' extra'}">${modRow(m,true)}</div>`).join(''):'<div class="mrow none">尚無止痛模組</div>'}
         <div class="state">評估 ${ls?hm(ls.t)+'('+ago(ls.t)+')':'--'}${ls&&ls.src?' · '+ls.src:''}${dd?' · '+dd:''}</div>
         <div class="icons">${sfxBadges(p)}</div>
         <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;

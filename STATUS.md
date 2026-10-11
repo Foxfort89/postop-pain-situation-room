@@ -11,7 +11,7 @@
 - ✅ 2026-10-10 開案:第 1 輪討論(2.1–2.8)完成;repo 建立、骨架搬入
 - ✅ 2026-10-11 第 2 輪:八點回覆、紙本訪視表轉錄、Profile v0.2、決策 N13–N18
 - ✅ 2026-10-11 第 3 輪:權限分層與兩幫浦定案、AQS 授權擬定;**示範版 v1 發布**(Artifact:https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;原始碼 `demo/index.html`)
-- ✅ 2026-10-11 第 4 輪:儀表板依手機實測回饋改版(燈號多選鈕、篩選收合、精簡卡片一屏 8 張)→ 示範版 v2;第 5 輪標頭單列化 + 疼痛下降曲線圖騰 → v2.1;第 6 輪灰燈 ⏱ 說明 + 詳情卡「結案 · 登出」+ **手機全螢幕 PWA**(https://foxfort89.github.io/painless-demo/postop/,放在公開 repo painless-demo/postop)→ v2.2;第 7 輪燈號 = NRS、灰燈 / 安全事件分離晶片、更名「疼痛戰情室」、笑臉圖騰 → v2.3;第 8 輪登入插圖 + 全域光影風格統一 → v2.4;第 9 輪身體圖重繪(77 區塊拼接)+ 病人端風格同步 → v2.5;第 10 輪紅綠燈改真實燈箱 → v2.6;第 11 輪示範病人擴充至 30 位 → v2.7;第 12 輪移除笑臉 mark、字中藏臉不勉強 → v2.8;第 13 輪燈珠內寫總數 → v2.9;第 14 輪床號改 `樓層棟別-床號` 格式 + 紅綠燈重製(亮 / 暗取代選取框、燈珠 32 px、燈箱美術)→ v2.10;第 15 輪科別清單 14 科 + 示範病人重新分科 → v2.11;第 16 輪分數選取依 NRS 上色 → v2.12;第 17 輪身體圖平滑人體輪廓 + 精緻五官 → v2.13;第 18 輪臉部卡通化 → v2.14;第 19 輪示範病人調整為 20 位 → **v2.15**;決策 N20–N24
+- ✅ 2026-10-11 第 4 輪:儀表板依手機實測回饋改版(燈號多選鈕、篩選收合、精簡卡片一屏 8 張)→ 示範版 v2;第 5 輪標頭單列化 + 疼痛下降曲線圖騰 → v2.1;第 6 輪灰燈 ⏱ 說明 + 詳情卡「結案 · 登出」+ **手機全螢幕 PWA**(https://foxfort89.github.io/painless-demo/postop/,放在公開 repo painless-demo/postop)→ v2.2;第 7 輪燈號 = NRS、灰燈 / 安全事件分離晶片、更名「疼痛戰情室」、笑臉圖騰 → v2.3;第 8 輪登入插圖 + 全域光影風格統一 → v2.4;第 9 輪身體圖重繪(77 區塊拼接)+ 病人端風格同步 → v2.5;第 10 輪紅綠燈改真實燈箱 → v2.6;第 11 輪示範病人擴充至 30 位 → v2.7;第 12 輪移除笑臉 mark、字中藏臉不勉強 → v2.8;第 13 輪燈珠內寫總數 → v2.9;第 14 輪床號改 `樓層棟別-床號` 格式 + 紅綠燈重製(亮 / 暗取代選取框、燈珠 32 px、燈箱美術)→ v2.10;第 15 輪科別清單 14 科 + 示範病人重新分科 → v2.11;第 16 輪分數選取依 NRS 上色 → v2.12;第 17 輪身體圖平滑人體輪廓 + 精緻五官 → v2.13;第 18 輪臉部卡通化 → v2.14;第 19 輪示範病人調整為 20 位 → v2.15;第 20 輪 PCA / NB 二擇一、首頁卡片單列主模組 → **v2.16**;決策 N20–N25
 - 🔜 下一步(卡在使用者 side):
   1. 看示範版 v2:儀表板是否 OK;詳情卡、資訊分頁、病人端尚未回饋
   2. 晚點細作:NB 術式圈選、PCA 標準組套、PCEA 配方、紙本六個待確認(`docs/paper-forms.zh-TW.md` §五)
@@ -22,7 +22,7 @@
 | 東西 | 位置 |
 |---|---|
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
-| HTML 示範版 v2.15(假資料,20 位病人) | `demo/index.html`;Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;手機全螢幕 PWA https://foxfort89.github.io/painless-demo/postop/(來源 repo `Foxfort89/painless-demo` 的 `postop/`) |
+| HTML 示範版 v2.16(假資料,20 位病人) | `demo/index.html`;Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;手機全螢幕 PWA https://foxfort89.github.io/painless-demo/postop/(來源 repo `Foxfort89/painless-demo` 的 `postop/`) |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |
