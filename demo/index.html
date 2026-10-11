@@ -597,7 +597,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 /* ===== v2.17 有安全警示的卡:頂部燈條閃亮(燈色仍 = NRS),不再有左緣色條 ===== */
 .pcard.alert .bc-head{position:relative;overflow:hidden;animation:hdrPulse 1.4s ease-in-out infinite}
 .pcard.alert .bc-head::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 45%,transparent 70%);transform:translateX(-120%);animation:hdrSweep 2.8s ease-in-out infinite;pointer-events:none}
-.pcard.alert .bc-head .who::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:2px;box-shadow:0 0 0 2px rgba(124,58,237,.9),0 0 8px 3px rgba(255,255,255,.9);animation:beacon 1.4s ease-in-out infinite}
+.pcard.alert .bc-head .who::before{content:'';position:absolute;left:2px;top:50%;margin-top:-3.5px;width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(124,58,237,.9),0 0 8px 3px rgba(255,255,255,.9);animation:beacon 1.4s ease-in-out infinite}
 @keyframes hdrPulse{0%,100%{filter:brightness(1) saturate(1);box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}50%{filter:brightness(1.22) saturate(1.25);box-shadow:inset 0 0 14px 2px rgba(255,255,255,.55)}}
 @keyframes hdrSweep{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
 @keyframes beacon{0%,100%{opacity:1}50%{opacity:.35}}
@@ -610,6 +610,23 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .bc-head .who .wage{flex:none;font-size:.72em;font-weight:800;opacity:.92;font-variant-numeric:tabular-nums}
 .pcard.cp .bc-head .who{gap:5px}
 @media (max-width:380px){.pcard.cp .mrow{gap:3px}.pcard.cp .mrow .pchip{font-size:10.5px;letter-spacing:-.2px;padding:0 3px}.pcard.cp .mtag{padding:0 4px;font-size:9.5px}}
+
+/* ===== v2.19 修正:警示信標改絕對定位(不再推擠床號);C/B/L/U 改上下排列小方格 ===== */
+.cblu{flex:none;display:inline-flex;gap:2px}
+.cblu .cb{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:21px;padding:1px 3px 2px;border-radius:6px;background:linear-gradient(180deg,#f4f6f9,#e8ecf1);box-shadow:inset 0 1px 0 #fff,0 1px 1px rgba(16,24,40,.08);line-height:1}
+.cblu .cb i{font-style:normal;font-size:8.5px;font-weight:800;color:#7b8794;letter-spacing:.3px}
+.cblu .cb b{font-family:var(--mono);font-size:12px;font-weight:900;color:#1d2a36;margin-top:1px}
+.pcard.cp .cblu .cb{min-width:19px;padding:1px 2px 2px}
+.pcard.cp .cblu .cb b{font-size:11.5px}
+.mrow .pchip.cnb{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrow .msub{flex:0 1 auto;min-width:0;white-space:nowrap}
+.mrow .mname{min-width:0}
+@media (max-width:380px){.pcard.cp .cblu{gap:1px}.pcard.cp .cblu .cb{min-width:17px;padding:1px 1.5px 2px}.pcard.cp .cblu .cb b{font-size:10.5px}}
+.mrow.full .cblu .cb{min-width:19px;padding:1px 2px 2px}
+@media (max-width:380px){.mrow.full .cblu{gap:1px}.mrow.full .cblu .cb{min-width:17px;padding:1px 1.5px 2px}.mrow.full .cblu .cb b{font-size:10.5px}.mrow.full.first{padding-right:50px}}
+@media (max-width:340px){.pcard.cp .mrow,.mrow.full{gap:2px}.pcard.cp .mtag,.mrow.full .mtag{padding:0 3px;font-size:9px;height:17px}.pcard.cp .cblu .cb,.mrow.full .cblu .cb{min-width:15px;padding:1px 1px 2px}.pcard.cp .cblu .cb b,.mrow.full .cblu .cb b{font-size:10px}.cblu .cb i{font-size:8px}.mdrug{font-size:12px}}
+.pcard.alert .bc-head,.pcard.cp.alert .bc-head{padding-left:15px}
+.pcard.alert .bc-head .who::before{left:4px}
 </style>
 
 <div class="phone">
@@ -1397,12 +1414,14 @@ function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.lengt
   return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
 /* 首頁卡片:PCA 與 NB 通常二擇一 → 一列主模組;罕見第二模組以「+1」標示,詳卡 / 資訊頁看全部 */
 const modFam=m=>m.type==='NB'||m.type==='cNB'?'nb':'pca';
+/* C/B/L/U:字母在上、數值在下的小方格,窄卡也不超框 */
+const cbluHTML=m=>`<span class="cblu" aria-label="${esc(paramStr(m))}">${['C','B','L','U'].map(k=>`<span class="cb"><i>${k}</i><b>${m[k]}</b></span>`).join('')}</span>`;
 const SIDE_SHORT={R:'右',L:'左',Bil:'雙側'};
 function modRow(m,full){const fam=modFam(m),tag=`<span class="mtag ${fam}" title="${fam==='pca'?'PCA 類':'神經阻斷類'}">${MODT[m.type].label}</span>`;
   const blk=`<b class="mname">${esc(m.block)}</b><span class="mside">${SIDE_SHORT[m.side]||esc(m.side||'')}</span>`;
   if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>${full?`<div class="msub r2 mono">${esc(m.recipe)}</div>`:''}`;
-  if(m.type==='cNB')return `${tag}${blk}<span class="pchip">${esc(m.recipe)}</span>`;
-  return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}<span class="pchip">${esc(paramStr(m))}</span>${m.paused?'<span class="msub">⏸ 暫停</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
+  if(m.type==='cNB')return `${tag}${blk}<span class="pchip cnb">${esc(m.recipe)}</span>`;
+  return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}${cbluHTML(m)}${m.paused?'<span class="msub pz" title="幫浦暫停">⏸</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
 const SEX_EN={'男':'M','女':'F'};
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
   const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
