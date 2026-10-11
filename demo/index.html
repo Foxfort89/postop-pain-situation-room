@@ -691,6 +691,23 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .lg .lgr{width:var(--w)}
 .logo .lg.lg-s{font-size:clamp(14px,4.1vw,16px)}
 .login-card h1.h1logo .lg.big{font-size:38px}
+
+/* ===== v2.25 分數區:趨勢箭號(對照上次)+ 活動痛小膠囊 ===== */
+.nrs2,.pcard.cp .nrs2{width:auto;display:flex;align-items:center;gap:2px;text-align:center}
+.nrsw{position:relative;padding-bottom:8px}
+.mvb{position:absolute;left:50%;bottom:0;transform:translateX(-50%);display:inline-flex;align-items:center;gap:1px;height:16px;padding:0 5px 0 3px;border-radius:9px;background:#fff;border:1.5px solid;font-size:11px;font-weight:900;line-height:1;white-space:nowrap;box-shadow:0 1px 3px rgba(16,24,40,.18);font-variant-numeric:tabular-nums}
+.mvb svg{width:10px;height:10px}
+.mvb.red{color:#b42318;border-color:var(--red)}
+.mvb.yellow{color:#7a5b00;border-color:var(--yellow)}
+.mvb.green{color:#1f7a45;border-color:var(--green)}
+.trend{display:inline-flex;width:11px;height:11px;margin-bottom:8px}
+.trend svg{width:11px;height:11px}
+.trend.up{fill:#d63a2f}.trend.down{fill:#1f9a55}.trend.flat{fill:#8b98a3}
+.pcard.cp .top{padding-right:60px}
+.bc-body .sub{padding-right:66px}
+.mrow.full.first{padding-right:66px}
+@media (max-width:380px){.mrow.full.first{padding-right:62px}.pcard.cp .top{padding-right:58px}}
+@media (max-width:380px){.pcard.cp .nrs{width:38px;height:38px;font-size:18px}.pcard.cp .nrs2{right:5px;gap:1px}.trend,.trend svg{width:9px;height:9px}.pcard.cp .top{padding-right:52px}.mvb{font-size:10.5px;height:15px;padding:0 4px 0 2px}}
 </style>
 
 <div class="phone">
@@ -1507,6 +1524,15 @@ function modRow(m,full){const fam=modFam(m),tag=`<span class="mtag ${fam}" title
   if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>${full?`<div class="msub r2 mono">${esc(m.recipe)}</div>`:''}`;
   if(m.type==='cNB')return `${tag}${blk}<span class="pchip cnb">${esc(m.recipe)}</span>`;
   return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}${cbluHTML(m)}${m.paused?'<span class="msub pz" title="幫浦暫停">⏸</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
+/* 休息痛大圓 + 右側趨勢(▲ 上升 / ▼ 下降 / ━ 持平,對照上一次評分)+ 活動痛小膠囊掛在圓下緣 */
+const TR_SVG={up:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2 9.4 8.6H.6z"/></svg>',down:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.8 .6 1.4h8.8z"/></svg>',flat:'<svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".8" y="3.8" width="8.4" height="2.6" rx="1.3"/></svg>'};
+const WALK_SVG='<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6.6" cy="1.7" r="1.45" fill="currentColor"/><path d="M6.3 3.6 5.5 7.1 3.6 10.6M5.5 7.1l2.3 1.5.7 2.6M6.1 4.3l2.2 1.5 1.5-.7M6.1 4.3 4 5.5l-.7 1.8" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function nrsBlock(p,ls){const sc=p.evs.filter(e=>e.type==='SCORE'&&!e.isVoid);const prev=sc.length>1?sc[sc.length-2]:null;
+  let tr='<span class="trend none" aria-hidden="true"></span>';
+  if(ls&&prev){const d=ls.rest-prev.rest,k=d>0?'up':d<0?'down':'flat',zh=k==='up'?'上升':k==='down'?'下降':'持平';tr=`<span class="trend ${k}" title="休息痛較上次${zh}:${prev.rest} → ${ls.rest}" aria-label="休息痛較上次${zh}">${TR_SVG[k]}</span>`}
+  const mvv=ls?(ls.move!=null?ls.move:ls.cough!=null?ls.cough:null):null,mvz=ls&&ls.move==null&&ls.cough!=null?'咳嗽痛':'活動痛';
+  const mv=mvv!=null?`<span class="mvb ${cls(mvv)}" title="${mvz} ${mvv}" aria-label="${mvz} ${mvv}">${WALK_SVG}${mvv}</span>`:'';
+  return `<div class="nrs2"><div class="nrsw"><div class="nrs ${ls?cls(ls.rest):'stale'}" aria-label="休息痛 ${ls?ls.rest:'未評估'}">${ls?ls.rest:'--'}</div>${mv}</div>${tr}</div>`}
 const SEX_EN={'男':'M','女':'F'};
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
   const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
@@ -1521,14 +1547,14 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
         <div class="top"><div class="t1">${esc(p.surg)}</div><div>POD${podOf(p)} · 評估 ${ls?hm(ls.t):'--'}${ls&&ls.src?' '+ls.src:''}</div><div>${ls?ago(ls.t):'尚無評估'}${dd?' · '+dd:''}</div></div>
         ${pm?`<div class="mrow">${modRow(pm,false)}${more}</div>`:'<div class="mrow none">尚無止痛模組</div>'}
         <div class="icons">${sfxBadgesCompact(p)}</div>
-        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;
+        ${nrsBlock(p,ls)}</div>`;
     }else{
       card.innerHTML=head+`<div class="bc-body">
         <div class="sub">${esc(p.surg)} · POD${podOf(p)} · ${esc(p.dept)} ${esc(p.doc)}</div>
         ${mods.length?mods.map((m,i)=>`<div class="mrow full${i===0?' first':' extra'}">${modRow(m,true)}</div>`).join(''):'<div class="mrow none">尚無止痛模組</div>'}
         <div class="state">評估 ${ls?hm(ls.t)+'('+ago(ls.t)+')':'--'}${ls&&ls.src?' · '+ls.src:''}${dd?' · '+dd:''}</div>
         <div class="icons">${sfxBadges(p)}</div>
-        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div></div>`;
+        ${nrsBlock(p,ls)}</div>`;
     }
     card.querySelector('.bc-head').onclick=e=>{if(e.target.closest('.bc-edit'))openUnit(p.id);else openInfo(p.id)};
     card.querySelector('.bc-body').onclick=()=>openDetail(p.id);
