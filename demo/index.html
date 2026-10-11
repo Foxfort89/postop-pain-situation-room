@@ -489,6 +489,29 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 
 .scale,.ptscale{flex-wrap:nowrap;gap:3px}
 .scale button,.ptscale button{width:auto;flex:1;min-width:0;padding:0;font-size:16px}
+
+/* ===== 病人端:與醫護端同一套光影風格 ===== */
+#scr-patient .page{background:var(--grad-canvas)}
+.ptsheet{background:linear-gradient(180deg,#fff,#f7f9fb);border-radius:16px;overflow:hidden;box-shadow:var(--sh3),var(--hl)}
+.patient-hd{background:var(--grad-navy);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);text-shadow:0 1px 1px rgba(0,0,0,.2)}
+.patient-hd .mark{width:28px;height:28px;flex:none}
+.patient-hd small{color:#c3cfe0;text-shadow:none}
+.pt-back{background:linear-gradient(180deg,#fff,#eef2f6);color:#2c3e7a;box-shadow:var(--sh1),var(--hl)}
+.ptq{background:linear-gradient(180deg,#fff,#f9fbfd);border:1px solid #e3e8ee;border-radius:14px;box-shadow:var(--sh1),var(--hl);padding:10px 12px;margin-bottom:10px}
+.ptq .ql{position:relative;padding-left:10px;font-size:14.5px}
+.ptq .ql::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--grad-blue)}
+.ptq .qh{padding-left:10px}
+.ptscale button{border:none;border-radius:9px;background:linear-gradient(180deg,#f1f1f1,#e2e2e2);color:#5a6673;height:38px;box-shadow:var(--sh1),var(--hl)}
+.ptscale button.sel{background:var(--grad-btn);color:#fff;box-shadow:var(--sh1),inset 0 1px 0 rgba(255,255,255,.3)}
+#scr-patient select{border:1.5px solid #c9d3df;border-radius:9px;box-shadow:inset 0 1px 2px rgba(16,24,40,.06);height:42px}
+#scr-patient input[readonly]{height:42px}
+.ptbanner{background:linear-gradient(180deg,#fff8e1,#fdeec0);border:1px solid #f0d58a;box-shadow:var(--sh1)}
+.ptcard{border-width:1.5px;border-radius:12px;padding:6px 4px 5px}
+.ptcard svg{background:linear-gradient(180deg,#fff,#f3f6fa);border-radius:8px}
+.ptcard.on svg{background:#e8eefb}
+#pt-done{border-radius:16px}
+.symgrid .chk{border-radius:8px;padding:5px 6px}
+.bodywrap svg{filter:drop-shadow(0 2px 2px rgba(16,24,40,.12))}
 </style>
 
 <div class="phone">
@@ -803,9 +826,9 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 
 <!-- ════════ 病人端(Forms 模擬) ════════ -->
 <section class="screen" id="scr-patient">
-  <div class="page" style="background:#e9e4dc;padding-top:14px">
-    <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)" id="pt-form">
-      <div class="patient-hd" style="background:linear-gradient(120deg,#3f3a33,#6b6156)"><div>術後疼痛回饋<small>掃描您的專屬 QR 後開啟 · 我們很在意您的感受</small></div><button class="pt-back" onclick="go('scr-dash')" aria-label="返回醫護端">⇄ 醫護端</button></div>
+  <div class="page" style="padding-top:14px">
+    <div class="ptsheet" id="pt-form">
+      <div class="patient-hd"><div style="display:flex;align-items:center;gap:9px"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#53b4e6" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.4" fill="#53b4e6"/><circle cx="15.4" cy="9.6" r="1.4" fill="#53b4e6"/><path d="M6.3 14.6l1.4-1.7 1.3 3.2 1.3-3.4 1.2 2.4" stroke="#53b4e6" stroke-width="1.9"/><path d="M11.5 15.1c1.4 2.3 4.4 2.3 6.2-.6" stroke="#3ba55d" stroke-width="2.1"/></svg><div>疼痛回饋<small>掃描您的專屬 QR 後開啟 · 我們很在意您的感受</small></div></div><button class="pt-back" onclick="go('scr-dash')" aria-label="返回醫護端">⇄ 醫護端</button></div>
       <div style="padding:14px">
         <div class="ptbanner">⚠ 止痛幫浦請由病人本人按壓,家屬請勿代按。若有立即危險請直接通知護理站。</div>
         <p style="font-size:12px;color:#6b7a88;margin:0 0 10px">此表單不會自動收集您的姓名或電子郵件;病人代碼由 QR 帶入。</p>
@@ -1056,54 +1079,84 @@ function kpiList(p){const pump=!!pumpOf(p),blk=blocksOf(p).length>0;
   const tierC=['K3','K5','K6','K8','RT','AD','NB1','NB2','NB3'].filter(k=>!tierB.includes(k)&&((KPI[k].all)||(KPI[k].pump&&pump)||(KPI[k].block&&blk)));
   return {tierB,tierC}}
 
-/* ═════════ 卡通人形(區域式身體圖)產生器 ═════════
-   base 座標為「病人右側、正面圖像左側」;左側鏡射;背面圖左右互換。viewBox 200×440。 */
+/* ═════════ 區域式身體圖(第 9 輪重繪):區塊拼接成完整人形,邊界明確
+   座標以「病人右側、正面圖像左側」定義;左側鏡射;背面左右互換。viewBox 200×440。 */
+const lin=pts=>y=>{if(y<=pts[0][0])return pts[0][1];for(let i=1;i<pts.length;i++){if(y<=pts[i][0]){const [y0,x0]=pts[i-1],[y1,x1]=pts[i];return x0+(x1-x0)*(y-y0)/(y1-y0)}}return pts[pts.length-1][1]};
+const TW=lin([[80,38],[100,37],[150,33],[190,30],[236,37]]);          /* 軀幹半寬 */
+const LO=lin([[228,63],[306,66],[330,68],[398,71],[412,71]]);         /* 右腿外緣 */
+const LI=lin([[228,99],[306,97],[330,97],[398,94],[412,94]]);         /* 右腿內緣 */
+const AC=lin([[100,51],[150,50],[166,50],[212,49],[222,49]]);         /* 右臂中心 */
+const AW=lin([[100,9],[150,8],[166,8],[212,6],[222,6]]);             /* 右臂半寬 */
+const P2=(x,y)=>x.toFixed(1)+','+y.toFixed(1);
+const poly=pts=>'M'+pts.map(p=>P2(p[0],p[1])).join('L')+'Z';
+const ell=(cx,cy,rx,ry)=>`M${P2(cx-rx,cy)}a${rx},${ry} 0 1,0 ${(2*rx).toFixed(1)},0a${rx},${ry} 0 1,0 ${(-2*rx).toFixed(1)},0Z`;
+const band=(y0,y1,xl,xr,n=4)=>{const L=[],R=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n;L.push([xl(y),y]);R.push([xr(y),y])}return poly([...L,...R.reverse()])};
+const MID=y=>(LO(y)+LI(y))/2;
+const FOOT=()=>poly([[LO(412)-3,412],[LI(412)+2,412],[LI(412)+4,426],[LI(412)-1,434],[LO(412)-6,434],[LO(412)-8,424]]);
+const REG_SHAPES={
+ head:()=>ell(100,36,24,29), head_b:()=>ell(100,36,24,29),
+ neck:()=>poly([[90,63],[110,63],[111,82],[89,82]]), neck_b:()=>poly([[90,63],[110,63],[111,82],[89,82]]),
+ shoulder:()=>poly([[62,80],[76,80],[78,96],[64,100],[46,100],[43,90],[50,82]]),
+ chest:()=>poly([[100-TW(82),82],[94,82],[94,140],[100-TW(140)+9,140],[100-TW(100)+9,100],[100-TW(100),100]]),
+ sternum:()=>poly([[94,82],[106,82],[106,140],[94,140]]),
+ flank:()=>band(100,140,y=>100-TW(y),y=>100-TW(y)+9),
+ uback:()=>band(82,140,y=>100-TW(y),y=>100+TW(y)),
+ abd_U:()=>band(140,170,y=>100-TW(y)+9,y=>100+TW(y)-9),
+ umb:()=>ell(100,172,7,7),
+ abd_L:()=>band(170,200,y=>100-TW(y)+9,y=>100+TW(y)-9),
+ labd:()=>band(140,200,y=>100-TW(y),y=>100-TW(y)+9),
+ lback:()=>band(140,200,y=>100-TW(y),y=>100+TW(y)),
+ hip:()=>band(200,228,y=>100-TW(y),y=>100-TW(y)+9),
+ groin:()=>band(200,228,y=>100-TW(y)+9,y=>96),
+ perineum:()=>poly([[96,200],[104,200],[104,228],[96,228]]),
+ butt:()=>band(200,236,y=>100-TW(y),y=>100),
+ uarm:()=>band(100,150,y=>AC(y)-AW(y),y=>AC(y)+AW(y)),
+ elbow:()=>band(150,166,y=>AC(y)-AW(y),y=>AC(y)+AW(y)),
+ farm:()=>band(166,212,y=>AC(y)-AW(y),y=>AC(y)+AW(y)),
+ wrist:()=>band(212,222,y=>AC(y)-AW(y),y=>AC(y)+AW(y)),
+ hand:()=>ell(49,235,9,13),
+ thigh_out:()=>band(228,306,LO,MID), thigh_in:()=>band(228,306,MID,LI), thigh_b:()=>band(236,306,LO,LI),
+ knee_out:()=>band(306,330,LO,MID), knee_in:()=>band(306,330,MID,LI), knee_b:()=>band(306,330,LO,LI),
+ shin_out:()=>band(330,398,LO,MID), shin_in:()=>band(330,398,MID,LI), calf:()=>band(330,398,LO,LI),
+ ankle_out:()=>band(398,412,LO,MID), ankle_in:()=>band(398,412,MID,LI), heel:()=>band(398,412,LO,LI),
+ foot:FOOT, sole:FOOT,
+};
 const REGIONS=[
- {id:'head',zh:'頭 / 臉',g:'頭頸',v:'f',sh:['e',100,40,25,30]},{id:'head_b',zh:'後腦',g:'頭頸',v:'b',sh:['e',100,40,25,30]},
- {id:'neck',zh:'頸前',g:'頭頸',v:'f',sh:['r',90,68,20,16,4]},{id:'neck_b',zh:'頸後',g:'頭頸',v:'b',sh:['r',90,68,20,16,4]},
- {id:'shoulder',zh:'肩',g:'上肢',v:'fb',side:1,sh:['e',64,98,15,12]},
- {id:'chest',zh:'前胸',g:'胸',v:'f',side:1,sh:['r',74,86,22,52,6]},{id:'sternum',zh:'胸骨正中',g:'胸',v:'f',sh:['r',96,86,8,52,2]},
- {id:'flank',zh:'側胸',g:'胸',v:'f',side:1,sh:['r',64,112,10,26,3]},{id:'uback',zh:'上背',g:'胸',v:'b',sh:['r',74,86,52,54,6]},
- {id:'abd_U',zh:'上腹',g:'腹',v:'f',sh:['r',74,140,52,26,4]},{id:'umb',zh:'臍周',g:'腹',v:'f',sh:['e',100,172,8,8]},{id:'abd_L',zh:'下腹',g:'腹',v:'f',sh:['r',74,180,52,24,4]},
- {id:'labd',zh:'側腹',g:'腹',v:'f',side:1,sh:['r',64,140,10,64,3]},{id:'lback',zh:'腰背',g:'腹',v:'b',sh:['r',74,140,52,64,4]},
- {id:'hip',zh:'髖',g:'下肢',v:'fb',side:1,sh:['r',60,204,14,26,5]},
- {id:'groin',zh:'鼠蹊',g:'會陰骨盆',v:'f',side:1,sh:['r',76,206,18,18,4]},{id:'perineum',zh:'會陰',g:'會陰骨盆',v:'f',sh:['r',94,214,12,14,4]},
- {id:'butt',zh:'臀',g:'會陰骨盆',v:'b',side:1,sh:['r',74,204,25,34,8]},
- {id:'uarm',zh:'上臂',g:'上肢',v:'fb',side:1,sh:['r',48,110,16,44,7]},{id:'elbow',zh:'手肘',g:'上肢',v:'fb',side:1,sh:['e',56,160,9,9]},
- {id:'farm',zh:'前臂',g:'上肢',v:'fb',side:1,sh:['r',48,168,16,44,7]},{id:'wrist',zh:'手腕',g:'上肢',v:'fb',side:1,sh:['r',50,212,12,8,3]},{id:'hand',zh:'手',g:'上肢',v:'fb',side:1,sh:['e',56,232,10,14]},
- {id:'thigh_out',zh:'大腿外側',g:'下肢',v:'f',side:1,sh:['r',70,232,14,74,4]},{id:'thigh_in',zh:'大腿內側',g:'下肢',v:'f',side:1,sh:['r',84,232,14,74,4]},{id:'thigh_b',zh:'大腿後側',g:'下肢',v:'b',side:1,sh:['r',70,240,28,66,4]},
- {id:'knee_out',zh:'膝外側',g:'下肢',v:'f',side:1,sh:['r',70,306,14,24,5]},{id:'knee_in',zh:'膝內側',g:'下肢',v:'f',side:1,sh:['r',84,306,14,24,5]},{id:'knee_b',zh:'膝後',g:'下肢',v:'b',side:1,sh:['r',70,306,28,24,5]},
- {id:'shin_out',zh:'小腿外側',g:'下肢',v:'f',side:1,sh:['r',70,330,14,70,4]},{id:'shin_in',zh:'小腿內側',g:'下肢',v:'f',side:1,sh:['r',84,330,14,70,4]},{id:'calf',zh:'小腿後側',g:'下肢',v:'b',side:1,sh:['r',70,330,28,70,4]},
- {id:'ankle_out',zh:'踝外側',g:'下肢',v:'f',side:1,sh:['r',70,400,14,12,3]},{id:'ankle_in',zh:'踝內側',g:'下肢',v:'f',side:1,sh:['r',84,400,14,12,3]},{id:'heel',zh:'腳跟',g:'下肢',v:'b',side:1,sh:['r',70,400,28,12,3]},
- {id:'foot',zh:'足背',g:'下肢',v:'f',side:1,sh:['e',84,424,16,10]},{id:'sole',zh:'足底',g:'下肢',v:'b',side:1,sh:['e',84,424,16,10]},
+ {id:'head',zh:'頭 / 臉',g:'頭頸',v:'f'},{id:'head_b',zh:'後腦',g:'頭頸',v:'b'},{id:'neck',zh:'頸前',g:'頭頸',v:'f'},{id:'neck_b',zh:'頸後',g:'頭頸',v:'b'},
+ {id:'shoulder',zh:'肩',g:'上肢',v:'fb',side:1},
+ {id:'chest',zh:'前胸',g:'胸',v:'f',side:1},{id:'sternum',zh:'胸骨正中',g:'胸',v:'f'},{id:'flank',zh:'側胸',g:'胸',v:'f',side:1},{id:'uback',zh:'上背',g:'胸',v:'b'},
+ {id:'abd_U',zh:'上腹',g:'腹',v:'f'},{id:'abd_L',zh:'下腹',g:'腹',v:'f'},{id:'labd',zh:'側腹',g:'腹',v:'f',side:1},{id:'lback',zh:'腰背',g:'腹',v:'b'},{id:'umb',zh:'臍周',g:'腹',v:'f'},
+ {id:'hip',zh:'髖',g:'下肢',v:'fb',side:1},{id:'groin',zh:'鼠蹊',g:'會陰骨盆',v:'f',side:1},{id:'perineum',zh:'會陰',g:'會陰骨盆',v:'f'},{id:'butt',zh:'臀',g:'會陰骨盆',v:'b',side:1},
+ {id:'uarm',zh:'上臂',g:'上肢',v:'fb',side:1},{id:'elbow',zh:'手肘',g:'上肢',v:'fb',side:1},{id:'farm',zh:'前臂',g:'上肢',v:'fb',side:1},{id:'wrist',zh:'手腕',g:'上肢',v:'fb',side:1},{id:'hand',zh:'手',g:'上肢',v:'fb',side:1},
+ {id:'thigh_out',zh:'大腿外側',g:'下肢',v:'f',side:1},{id:'thigh_in',zh:'大腿內側',g:'下肢',v:'f',side:1},{id:'thigh_b',zh:'大腿後側',g:'下肢',v:'b',side:1},
+ {id:'knee_out',zh:'膝外側',g:'下肢',v:'f',side:1},{id:'knee_in',zh:'膝內側',g:'下肢',v:'f',side:1},{id:'knee_b',zh:'膝後',g:'下肢',v:'b',side:1},
+ {id:'shin_out',zh:'小腿外側',g:'下肢',v:'f',side:1},{id:'shin_in',zh:'小腿內側',g:'下肢',v:'f',side:1},{id:'calf',zh:'小腿後側',g:'下肢',v:'b',side:1},
+ {id:'ankle_out',zh:'踝外側',g:'下肢',v:'f',side:1},{id:'ankle_in',zh:'踝內側',g:'下肢',v:'f',side:1},{id:'heel',zh:'腳跟',g:'下肢',v:'b',side:1},
+ {id:'foot',zh:'足背',g:'下肢',v:'f',side:1},{id:'sole',zh:'足底',g:'下肢',v:'b',side:1},
 ];
 const REG_BY=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
 const SIDE_ZH={R:'右',L:'左'};
 function regZh(inst){const m=inst.match(/^(.*)_(R|L)$/);if(m&&REG_BY[m[1]])return SIDE_ZH[m[2]]+REG_BY[m[1]].zh;return REG_BY[inst]?REG_BY[inst].zh:inst}
 function regView(inst){const m=inst.match(/^(.*)_(R|L)$/);const r=REG_BY[m?m[1]:inst];return r?r.v:'f'}
 function regGroup(inst){const m=inst.match(/^(.*)_(R|L)$/);const r=REG_BY[m?m[1]:inst];return r?r.g:''}
-function shapeSvg(r,side,view,attrs){const [k,...a]=r.sh;const mirror=(side==='L'&&view==='f')||(side==='R'&&view==='b');
-  if(k==='r'){let [x,y,w,h,rx]=a;if(mirror)x=200-x-w;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||0}" ${attrs}/>`}
-  let [cx,cy,rx,ry]=a;if(mirror)cx=200-cx;return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${attrs}/>`}
-const SIL='M100 10c-14 0-25 13-25 30s11 32 25 32 25-15 25-32-11-30-25-30zM90 70h20v14H90zM50 100c0-10 22-16 50-16s50 6 50 16v108c0 12-10 18-16 18h-68c-6 0-16-6-16-18zM48 108h18v128c0 10-18 10-18 0zM134 108h18v128c0 10-18 10-18 0zM68 230h32v172c0 10-32 10-32 0zM100 230h32v172c0 10-32 10-32 0zM66 416h36v12c0 8-36 8-36 0zM98 416h36v12c0 8-36 8-36 0z';
 const nrsFill=v=>v>=7?'#e03a2f':v>=4?'#f2b705':v>=1?'#8fd3a5':'#dfe6ee';
-function bodySVG(opt){const view=opt.view||'f',crop=opt.crop||[0,0,200,440],sz=opt.size||'';let out='';
-  out+=`<path d="${SIL}" fill="#f7e9dc" stroke="#b9a08e" stroke-width="1.2" stroke-linejoin="round"/>`;
-  if(view==='f')out+=`<circle cx="91" cy="38" r="2.2" fill="#2b3440"/><circle cx="109" cy="38" r="2.2" fill="#2b3440"/><path d="M93 50q7 5 14 0" fill="none" stroke="#2b3440" stroke-width="1.5" stroke-linecap="round"/><path d="M75 34c4-16 46-16 50 0" fill="#5a4636"/>`;
-  else out+=`<path d="M75 36c2-22 48-22 50 0v10c-10-8-40-8-50 0z" fill="#5a4636"/>`;
-  REGIONS.filter(r=>r.v.includes(view)).forEach(r=>{(r.side?['R','L']:['']).forEach(s=>{const inst=s?r.id+'_'+s:r.id;const c=opt.fill?opt.fill(inst):null;const hi=opt.hi&&opt.hi.has(inst);
-    const fill=c||(hi?'#2f55a4':'rgba(255,255,255,0)');const stroke=hi?'#1c2b4a':'rgba(31,58,138,.35)';
-    out+=shapeSvg(r,s,view,`class="region" data-id="${inst}" fill="${fill}" stroke="${stroke}" stroke-width="${hi?1.6:.7}"${opt.click?` role="button" tabindex="0" aria-label="${regZh(inst)}"`:''}`)})});
-  const lab=view==='f'?['右','左']:['左','右'];out+=`<text x="8" y="14" font-size="11" fill="#66727f" font-weight="800">${lab[0]}</text><text x="192" y="14" font-size="11" fill="#66727f" font-weight="800" text-anchor="end">${lab[1]}</text>`;
-  return `<svg viewBox="${crop.join(' ')}" ${sz} role="img" aria-label="${view==='f'?'正面':'背面'}身體圖" xmlns="http://www.w3.org/2000/svg">${out}</svg>`}
+function bodySVG(opt){const view=opt.view||'f',crop=opt.crop||[0,0,200,440],M='matrix(-1 0 0 1 200 0)';
+  const items=[];REGIONS.filter(r=>r.v.includes(view)).forEach(r=>{(r.side?['R','L']:['']).forEach(s=>{const inst=s?r.id+'_'+s:r.id;const mirror=(s==='L'&&view==='f')||(s==='R'&&view==='b');items.push({inst,d:REG_SHAPES[r.id](),mirror})})});
+  let under='',over='';
+  items.forEach(it=>{const t=it.mirror?` transform="${M}"`:'';under+=`<path d="${it.d}"${t}/>`;
+    const c=opt.fill?opt.fill(it.inst):null;const hi=opt.hi&&opt.hi.has(it.inst);const fill=c||(hi?'#2f55a4':'#f7e9dc');
+    over+=`<path class="region" data-id="${it.inst}" d="${it.d}"${t} fill="${fill}" stroke="${hi?'#1c2b4a':'#ffffff'}" stroke-width="${hi?1.4:.9}"${opt.click?` role="button" tabindex="0" aria-label="${regZh(it.inst)}"`:''}><title>${regZh(it.inst)}</title></path>`});
+  const face=view==='f'?`<g pointer-events="none"><path d="M76 30c3-20 45-20 48 0v4c-12-7-36-7-48 0z" fill="#5a4636"/><circle cx="91" cy="38" r="2.2" fill="#2b3440"/><circle cx="109" cy="38" r="2.2" fill="#2b3440"/><path d="M93 50q7 5 14 0" fill="none" stroke="#2b3440" stroke-width="1.5" stroke-linecap="round"/></g>`:`<g pointer-events="none"><path d="M76 32c2-24 46-24 48 0v12c-10-9-38-9-48 0z" fill="#5a4636"/></g>`;
+  const lab=view==='f'?['右','左']:['左','右'];
+  return `<svg viewBox="${crop.join(' ')}" role="img" aria-label="${view==='f'?'正面':'背面'}身體圖" xmlns="http://www.w3.org/2000/svg"><g fill="#f7e9dc" stroke="#8f7868" stroke-width="2.4" stroke-linejoin="round">${under}</g><g>${over}</g>${face}<text x="6" y="14" font-size="11" fill="#66727f" font-weight="800">${lab[0]}</text><text x="194" y="14" font-size="11" fill="#66727f" font-weight="800" text-anchor="end">${lab[1]}</text></svg>`}
 /* 病人端部位樹:大區 → 側別 → 細部(每格一張縮圖) */
 const PT_GROUPS=[
- {g:'頭頸',ids:['head','neck'],view:'f',side:false,crop:[55,5,90,85],subs:[{zh:'頭 / 臉',ids:['head'],view:'f'},{zh:'後腦',ids:['head_b'],view:'b'},{zh:'頸前',ids:['neck'],view:'f'},{zh:'頸後',ids:['neck_b'],view:'b'}]},
- {g:'胸',ids:['chest_R','chest_L','sternum'],view:'f',side:true,crop:[55,78,90,66],subs:[{zh:'前胸',ids:['chest'],view:'f'},{zh:'胸骨正中',ids:['sternum'],view:'f',noSide:true},{zh:'側胸',ids:['flank'],view:'f'},{zh:'上背',ids:['uback'],view:'b',noSide:true}]},
- {g:'腹',ids:['abd_U','abd_L','umb'],view:'f',side:true,crop:[55,134,90,74],subs:[{zh:'上腹',ids:['abd_U'],view:'f',noSide:true},{zh:'臍周',ids:['umb'],view:'f',noSide:true},{zh:'下腹',ids:['abd_L'],view:'f',noSide:true},{zh:'側腹',ids:['labd'],view:'f'},{zh:'腰背',ids:['lback'],view:'b',noSide:true}]},
- {g:'會陰骨盆',ids:['groin_R','groin_L','perineum'],view:'f',side:true,crop:[50,196,100,50],subs:[{zh:'鼠蹊',ids:['groin'],view:'f'},{zh:'會陰',ids:['perineum'],view:'f',noSide:true},{zh:'臀',ids:['butt'],view:'b'},{zh:'髖',ids:['hip'],view:'f'}]},
- {g:'上肢',ids:['uarm_R','farm_R','hand_R','uarm_L','farm_L','hand_L'],view:'f',side:true,crop:[40,84,120,170],subs:[{zh:'肩',ids:['shoulder'],view:'f'},{zh:'上臂',ids:['uarm'],view:'f'},{zh:'手肘',ids:['elbow'],view:'f'},{zh:'前臂',ids:['farm'],view:'f'},{zh:'手腕',ids:['wrist'],view:'f'},{zh:'手',ids:['hand'],view:'f'}]},
- {g:'下肢',ids:['thigh_out_R','thigh_in_R','shin_out_R','shin_in_R','thigh_out_L','thigh_in_L','shin_out_L','shin_in_L'],view:'f',side:true,crop:[50,224,100,216],subs:[{zh:'髖',ids:['hip'],view:'f'},{zh:'大腿前',ids:['thigh_out','thigh_in'],view:'f'},{zh:'大腿內側',ids:['thigh_in'],view:'f'},{zh:'大腿外側',ids:['thigh_out'],view:'f'},{zh:'大腿後側',ids:['thigh_b'],view:'b'},{zh:'膝前',ids:['knee_out','knee_in'],view:'f'},{zh:'膝內側',ids:['knee_in'],view:'f'},{zh:'膝外側',ids:['knee_out'],view:'f'},{zh:'膝後',ids:['knee_b'],view:'b'},{zh:'小腿前',ids:['shin_out','shin_in'],view:'f'},{zh:'小腿內側',ids:['shin_in'],view:'f'},{zh:'小腿外側',ids:['shin_out'],view:'f'},{zh:'小腿後側',ids:['calf'],view:'b'},{zh:'踝內側',ids:['ankle_in'],view:'f'},{zh:'踝外側',ids:['ankle_out'],view:'f'},{zh:'足背',ids:['foot'],view:'f'},{zh:'足底',ids:['sole'],view:'b'}]},
+ {g:'頭頸',ids:['head','neck'],view:'f',side:false,crop:[56,2,88,86],subs:[{zh:'頭 / 臉',ids:['head'],view:'f'},{zh:'後腦',ids:['head_b'],view:'b'},{zh:'頸前',ids:['neck'],view:'f'},{zh:'頸後',ids:['neck_b'],view:'b'}]},
+ {g:'胸',ids:['chest_R','chest_L','sternum'],view:'f',side:true,crop:[54,74,92,72],subs:[{zh:'前胸',ids:['chest'],view:'f'},{zh:'胸骨正中',ids:['sternum'],view:'f',noSide:true},{zh:'側胸',ids:['flank'],view:'f'},{zh:'上背',ids:['uback'],view:'b',noSide:true}]},
+ {g:'腹',ids:['abd_U','abd_L','umb'],view:'f',side:true,crop:[56,134,88,72],subs:[{zh:'上腹',ids:['abd_U'],view:'f',noSide:true},{zh:'臍周',ids:['umb'],view:'f',noSide:true},{zh:'下腹',ids:['abd_L'],view:'f',noSide:true},{zh:'側腹',ids:['labd'],view:'f'},{zh:'腰背',ids:['lback'],view:'b',noSide:true}]},
+ {g:'會陰骨盆',ids:['groin_R','groin_L','perineum'],view:'f',side:true,crop:[50,194,100,48],subs:[{zh:'鼠蹊',ids:['groin'],view:'f'},{zh:'會陰',ids:['perineum'],view:'f',noSide:true},{zh:'臀',ids:['butt'],view:'b'},{zh:'髖',ids:['hip'],view:'f'}]},
+ {g:'上肢',ids:['uarm_R','farm_R','hand_R','uarm_L','farm_L','hand_L'],view:'f',side:true,crop:[34,74,132,180],subs:[{zh:'肩',ids:['shoulder'],view:'f'},{zh:'上臂',ids:['uarm'],view:'f'},{zh:'手肘',ids:['elbow'],view:'f'},{zh:'前臂',ids:['farm'],view:'f'},{zh:'手腕',ids:['wrist'],view:'f'},{zh:'手',ids:['hand'],view:'f'}]},
+ {g:'下肢',ids:['thigh_out_R','thigh_in_R','shin_out_R','shin_in_R','thigh_out_L','thigh_in_L','shin_out_L','shin_in_L'],view:'f',side:true,crop:[54,222,92,216],subs:[{zh:'髖',ids:['hip'],view:'f'},{zh:'大腿前',ids:['thigh_out','thigh_in'],view:'f'},{zh:'大腿內側',ids:['thigh_in'],view:'f'},{zh:'大腿外側',ids:['thigh_out'],view:'f'},{zh:'大腿後側',ids:['thigh_b'],view:'b'},{zh:'膝前',ids:['knee_out','knee_in'],view:'f'},{zh:'膝內側',ids:['knee_in'],view:'f'},{zh:'膝外側',ids:['knee_out'],view:'f'},{zh:'膝後',ids:['knee_b'],view:'b'},{zh:'小腿前',ids:['shin_out','shin_in'],view:'f'},{zh:'小腿內側',ids:['shin_in'],view:'f'},{zh:'小腿外側',ids:['shin_out'],view:'f'},{zh:'小腿後側',ids:['calf'],view:'b'},{zh:'踝內側',ids:['ankle_in'],view:'f'},{zh:'踝外側',ids:['ankle_out'],view:'f'},{zh:'足背',ids:['foot'],view:'f'},{zh:'足底',ids:['sole'],view:'b'}]},
 ];
 const SCAT_GROUP={1:'頭頸',2:'胸',3:'腹',4:'腹',5:'腹',6:'下肢'};
 const SCAT_SIDE_FROM_SURG=p=>/右/.test(p.surg)?'R':/左/.test(p.surg)?'L':'';
