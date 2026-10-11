@@ -1,6 +1,6 @@
 # 專案狀態快照(STATUS)
 
-> 最後更新:2026-10-11(第 2 輪討論 + 紙本轉錄)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
+> 最後更新:2026-10-11(第 3 輪 + 示範版 v1 發布)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
 
 ## 一句話
 
@@ -9,18 +9,19 @@
 ## 進度
 
 - ✅ 2026-10-10 開案:第 1 輪討論(2.1–2.8)完成;repo 建立、骨架搬入
-- ✅ 2026-10-11 第 2 輪:八點回覆(多系統篩選與醫師級權限、三層資料階層、簡寫 token 定案、NB / PCA 清單草稿、KPI 三層 + 下鑽 + AQS 綜合分數、病人端卡通圖與 Automate 串回);兩張紙本訪視表轉錄為 `docs/paper-forms.zh-TW.md`;Profile v0.2;決策 N13–N18
+- ✅ 2026-10-11 第 2 輪:八點回覆、紙本訪視表轉錄、Profile v0.2、決策 N13–N18
+- ✅ 2026-10-11 第 3 輪:權限分層與兩幫浦定案、AQS 授權擬定;**示範版 v1 發布**(Artifact:https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;原始碼 `demo/index.html`)
 - 🔜 下一步(卡在使用者 side):
-  1. 回答第 2 輪 ❓(DISCUSSION-LOG 第 2 輪各節 + `docs/paper-forms.zh-TW.md` §五)
-  2. 圈選 `docs/dict/nb-blocks.zh-TW.md`、給 PCA 標準組套(`docs/dict/pca-recipes-presets.zh-TW.md`)
-  3. 確認紙本印刷配方為現行(解除 N-D12)
-- 🔜 之後:Profile v0.3 → HTML 示範版(另建新 Artifact;含卡通身體圖 SVG、AQS 試算、KPI 下鑽)→ 回頭檢視大分類 → `docs/verified/` → Phase 0 票
+  1. 看示範版 v1,逐畫面回饋(DISCUSSION-LOG R3-5 列了要看的重點)→ 示範版 v2
+  2. 晚點細作:NB 術式圈選、PCA 標準組套、PCEA 配方、紙本六個待確認(`docs/paper-forms.zh-TW.md` §五)
+- 🔜 之後:回頭檢視大分類 → Profile v0.3 → `docs/verified/` → Phase 0 票(SharePoint 清單 + Forms + Automate + Canvas)
 
 ## 資產地圖
 
 | 東西 | 位置 |
 |---|---|
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
+| HTML 示範版 v1(假資料) | `demo/index.html`;線上 Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |

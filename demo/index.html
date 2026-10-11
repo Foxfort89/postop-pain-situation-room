@@ -1,0 +1,1400 @@
+<title>術後疼痛戰情室</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 版面:430px 手機框(1:1 對應 Power Apps canvas);白底 UI + 深藍圖表面板。
+   刻意單一主題(與院內 App 一致),所有顏色皆以 token 明示,body 背景明示。 */
+:root{
+  color-scheme:light;
+  --canvas:#646a72; --card:#ffffff; --ink:#1f262c; --muted:#66727f; --soft:#eef1f5; --line:#1f3a8a;
+  --navy:#1c2b4a; --navy-dk:#2a3f7e; --navy-ui:#2f55a4; --blue:#1e7be0; --btn:#3b5bb5; --teal:#0e6e8c; --demo:#7c3aed;
+  --red:#e03a2f; --red-soft:#fdecea; --yellow:#f2b705; --yellow-soft:#fdf6dd; --green:#3ba55d; --green-soft:#e8f6ed;
+  --stale:#a5adb5; --stale-soft:#f2f3f4; --orange:#e8762b; --crit:#7a1f1f;
+  /* 五大分類:M 止痛調整 / C 主訴副作用 / S 安全 / E 設備管路 / F 訪視聯繫(白底 UI 用) */
+  --cat-m:#2E5BBA; --cat-c:#C0392B; --cat-s:#6C3FB8; --cat-e:#C77A12; --cat-f:#1E8E5A;
+  /* 同五類在 navy 圖表上的暗色階(已過色盲驗證,方框內另有字母直接標示) */
+  --ch-m:#3987e5; --ch-c:#e66767; --ch-s:#9085e9; --ch-e:#d95926; --ch-f:#199e70;
+  --font:'Noto Sans TC',-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:#4b5056;color:var(--ink);font-family:var(--font);font-size:15px}
+.phone{max-width:430px;margin:0 auto;min-height:100vh;background:var(--canvas);display:flex;flex-direction:column;position:relative;box-shadow:0 0 40px rgba(0,0,0,.45)}
+.demo-ribbon{background:var(--demo);color:#fff;text-align:center;font-size:11.5px;padding:4px 16px;letter-spacing:.4px}
+.screen{display:none;flex:1;flex-direction:column;min-height:0}
+.screen.on{display:flex}
+button{font-family:inherit;cursor:pointer;border:none}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #f2b705;outline-offset:1px}
+label{font-size:14px;font-weight:400;color:#1d2a36;display:block;margin:0 0 4px}
+input,select,textarea{font-family:inherit;font-size:16px;border:2px solid var(--line);border-radius:5px;height:44px;padding:0 9px;background:#fff;color:var(--ink);width:100%;min-width:0}
+textarea{height:auto;padding:8px 9px;line-height:1.4}
+input::placeholder{color:#9aa4ad}
+input:read-only{background:#f1f4f8;color:#44525e}
+select{appearance:none;-webkit-appearance:none;padding-right:46px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>"),linear-gradient(var(--navy-ui),var(--navy-ui));
+  background-repeat:no-repeat;background-position:right 8px center,right top;background-size:22px 22px,38px 100%}
+select:disabled{opacity:.75}
+.fld{display:flex;align-items:center;gap:5px}
+.fld input{flex:1}
+.unit{font-size:12.5px;color:#8b98a3;flex:none}
+.readonly{border:2px solid var(--line);border-radius:5px;height:44px;display:flex;align-items:center;padding:0 10px;font-size:17px;font-weight:700;background:#fff}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.his{font-size:9.5px;background:#dfe6f0;color:#2c3e7a;border-radius:4px;padding:0 4px;margin-left:4px;font-weight:800;vertical-align:middle;letter-spacing:.3px}
+.lp{font-size:10px;color:#7a5200;background:#fff4d6;border-radius:6px;padding:0 5px;font-weight:800;white-space:nowrap}
+.gate{font-size:10px;color:#4e2d8a;background:#ece4fa;border-radius:6px;padding:0 5px;font-weight:800;white-space:nowrap}
+
+/* ===== 登入 ===== */
+.login-wrap{flex:1;padding:14px 12px 24px}
+.login-card{background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.35);overflow:hidden;padding-top:30px}
+.login-card h1{text-align:center;color:var(--teal);font-size:30px;font-weight:900;margin:0;letter-spacing:1px;text-wrap:balance}
+.login-card .en{text-align:center;color:#8b98a3;font-size:14.5px;margin:2px 0 20px}
+.login-fields{padding:0 30px}
+.login-fields label{font-size:17px;font-weight:800;color:#1d2a36;margin:0 0 6px}
+.login-fields input,.login-fields select{background:#ececec;border:none;border-radius:7px;height:44px;font-size:16px;margin-bottom:14px}
+.login-fields select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d2a36' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");background-size:22px 22px;background-position:right 10px center;background-color:#ececec}
+.login-fields input::placeholder{color:var(--teal);opacity:.8}
+.login-fields .chk{display:flex;align-items:center;gap:12px;margin:2px 0 20px}
+.login-fields .chk input{appearance:none;-webkit-appearance:none;width:30px;height:30px;border:2.5px solid var(--line);border-radius:4px;margin:0;padding:0;flex:none;background:#fff;position:relative}
+.login-fields .chk input:checked::after{content:'';position:absolute;left:9px;top:3px;width:8px;height:15px;border:solid var(--line);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.login-fields .chk label{font-size:16px;font-weight:600;margin:0}
+.login-btn{display:block;margin:0 auto 18px;width:84%;height:56px;background:#6c6f73;color:#fff;font-size:22px;font-weight:900;border-radius:9px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.login-btn:active{transform:scale(.98)}
+.login-art{display:block;width:100%;height:auto;background:linear-gradient(#f6f8fb,#e3e9f1)}
+.rolehint{font-size:12px;color:#66727f;margin:-6px 0 12px;line-height:1.5}
+
+/* ===== 儀表板 header + 篩選列 ===== */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:7px 10px 6px 12px;display:flex;align-items:center;gap:8px}
+.logo{font-weight:900;font-size:18px;color:#53b4e6;letter-spacing:.5px;line-height:1;flex:none;cursor:pointer;user-select:none}
+.logo svg{display:block;width:92px;height:12px;margin-top:3px}
+.counts{flex:1;display:flex;justify-content:center;gap:7px;background:#fff;border-radius:22px;padding:6px 10px;box-shadow:inset 0 1px 4px rgba(0,0,0,.2);cursor:pointer;user-select:none;min-width:0}
+.counts:active{background:#eef1f4}
+.cnt{display:flex;align-items:center;gap:3px;font-weight:800;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);flex:none}
+.hdr-right{text-align:right;font-size:12.5px;font-weight:800;color:#1d2a36;flex:none;max-width:96px}
+.hdr-right .sub{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:#7f93a8;font-size:11.5px;font-weight:800;margin-top:3px}
+.switch{width:30px;height:16px;border-radius:9px;background:#b9c2ca;position:relative;display:inline-block;transition:.2s;flex:none;cursor:pointer}
+.switch.on{background:var(--green)}
+.switch::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on::after{left:16px}
+.iconbtn{background:none;padding:0;width:26px;height:26px;flex:none}
+.iconbtn svg{width:26px;height:26px;display:block}
+.filters{background:#d6dbe1;padding:6px 10px 7px;display:flex;flex-direction:column;gap:5px}
+.chips{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+.chips .lab{font-size:11.5px;font-weight:800;color:#44525e;flex:none}
+.chip{border-radius:14px;padding:4px 10px;font-size:12.5px;font-weight:800;background:#fff;color:#44525e;border:1.5px solid #c0c9d3;min-height:28px}
+.chip.on{background:var(--navy-ui);color:#fff;border-color:var(--navy-ui)}
+.chip.add{background:#e8f3ff;color:var(--navy-ui);border-color:#9dbbe6;margin-left:auto}
+.selrow{display:flex;gap:5px}
+.selrow select{height:30px;font-size:12.5px;border-width:1.5px;border-color:#9aa8b8;padding:0 24px 0 7px;border-radius:7px;background-size:15px 15px,24px 100%;background-position:right 4px center,right top}
+.selrow select:disabled{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>"),linear-gradient(#7a6a2a,#7a6a2a);opacity:1;color:#4a3b00;border-color:#b89a2a;background-color:#fff8e0}
+.rolebar{font-size:11.5px;color:#2c3e7a;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rolebar .lock{background:#fff4d6;color:#7a5200;border-radius:8px;padding:1px 7px}
+
+/* ===== 病人卡 ===== */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.pcard{background:var(--card);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.3);display:flex;flex-direction:column;min-width:0}
+.bc-head{display:flex;justify-content:space-between;align-items:center;padding:5px 8px 5px 10px;color:#fff;font-weight:900;font-size:15px;min-height:42px;gap:4px}
+.bc-head .who{min-width:0;line-height:1.15}
+.bc-head .who small{display:block;font-size:10.5px;font-weight:700;opacity:.9}
+.bc-head.red{background:var(--red)} .bc-head.yellow{background:var(--yellow);color:#4a3b00} .bc-head.green{background:var(--green)} .bc-head.stale{background:var(--stale);color:#1f262c}
+.bc-edit{display:flex;flex-direction:column;align-items:center;font-size:10px;font-weight:700;line-height:1;color:inherit;gap:1px;flex:none}
+.bc-edit svg{width:20px;height:20px}
+.bc-body{padding:7px 9px 9px;font-size:12.5px;color:var(--muted);position:relative;flex:1;min-height:64px;cursor:pointer}
+.bc-body .sub{font-size:11px;color:#8b98a3;margin-bottom:3px;line-height:1.3;padding-right:56px}
+.bc-body .pline{margin:2px 0;line-height:1.35;color:var(--ink);padding-right:0;overflow-wrap:anywhere}
+.bc-body .pline.first{padding-right:56px}
+.bc-body .pline .pm{white-space:nowrap}
+.bc-body .state{margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.35}
+.bc-body .icons{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;min-height:18px}
+.mchip{display:inline-block;font-size:10px;font-weight:900;border-radius:5px;padding:1px 5px;background:#e8eefb;color:var(--navy-ui);letter-spacing:.3px;vertical-align:middle}
+.mchip.nb{background:#e4f5ec;color:#1E8E5A}
+.pchip{display:inline-block;background:#eef1f6;color:#1d2a36;font-weight:900;border-radius:6px;padding:0 5px;font-family:var(--mono);font-size:11.5px;letter-spacing:.2px}
+.badge{display:inline-flex;align-items:center;gap:2px;font-size:10.5px;font-weight:800;border-radius:10px;padding:1px 7px;background:#f6e0de;color:#8a2a22;line-height:1.5}
+.badge.e{background:#fbeedd;color:#8a5208} .badge.s{background:#ece4fa;color:#4e2d8a} .badge.g{background:#e9ecf0;color:#5a6673} .badge.y{background:#fff4d6;color:#7a5200}
+.nrs2{position:absolute;right:9px;top:7px;width:50px;text-align:center}
+.nrs{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;font-weight:900;border:3.5px solid;margin:0 auto}
+.nrs.red{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.nrs.yellow{color:#9a7b00;border-color:var(--yellow);background:var(--yellow-soft)}
+.nrs.green{color:var(--green);border-color:var(--green);background:var(--green-soft)}
+.nrs.stale{color:#8b98a3;border-color:#c4cad0;background:var(--stale-soft)}
+.nrs2 .mv{font-size:10.5px;color:#44525e;font-weight:800;margin-top:2px}
+.syncbar{background:#f2f3f4;color:#6b7a88;font-size:11.5px;padding:3px 12px;display:none;align-items:center;gap:6px}
+.syncbar.on{display:flex}
+.hint{color:#dfe3e7;font-size:11.5px;text-align:center;padding:0 14px 12px;line-height:1.5}
+.emptymsg{grid-column:1/-1;background:#fff;border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+
+/* ===== 通用頁 ===== */
+.page{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sheet{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.backlink{color:#6b7a88;font-size:15px;text-align:center;padding:8px;text-decoration:underline;background:none;width:100%}
+.btn{background:var(--btn);color:#fff;font-weight:800;font-size:19px;border-radius:11px;padding:12px;width:100%}
+.btn.gradient{background:linear-gradient(90deg,#3b6fd4,#19bdbd);font-size:24px;border-radius:13px;padding:16px}
+.btn.ghost{background:#e9ebee;color:#2b3440;font-size:16px;font-weight:800;padding:11px}
+.btn.primary{background:var(--blue);font-size:22px;border-radius:12px;padding:12px}
+.btn.center{display:block;width:70%;margin:14px auto 0}
+.btn.danger{background:#b3261e}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ===== 詳情浮動卡 ===== */
+.detail-ov{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100vw);z-index:20;pointer-events:none;padding:calc(92px + env(safe-area-inset-top,0px)) 12px 16px}
+.detail-wrap{position:relative;pointer-events:auto}
+.detail-card{background:#fff;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:calc(100vh - 112px);overflow-y:auto}
+.closex{position:absolute;right:-5px;top:-9px;z-index:2;width:38px;height:38px;border-radius:50%;background:#fff;color:#20262b;font-size:19px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.detail-hd{background:var(--navy);color:#fff;font-size:18px;font-weight:800;text-align:center;padding:12px 40px 6px;border-radius:10px 10px 0 0;line-height:1.25}
+.detail-hd small{display:block;font-size:11.5px;font-weight:700;color:#aebcd2;margin-top:3px}
+.chartwrap{background:var(--navy);padding:2px 8px 2px;color:#cfd8e6;position:relative}
+.chart-sub{text-align:center;font-size:12.5px;color:#c3cfe0;line-height:1.4;font-weight:600}
+.winrow{display:flex;gap:4px;justify-content:center;align-items:center;padding:3px 0 2px;flex-wrap:wrap}
+.winrow button{background:#2a3f63;color:#cfd8e6;border-radius:12px;padding:3px 9px;font-size:12px;font-weight:800;min-height:26px}
+.winrow button.on{background:#f2b705;color:#1c2b4a}
+.winrow select{width:auto;height:26px;font-size:11.5px;padding:0 24px 0 6px;border:1.5px solid #4a5f85;background-color:#2a3f63;color:#fff;background-size:14px 14px,22px 100%;background-position:right 4px center,right top;border-radius:8px}
+.winrow select:disabled{opacity:.4}
+.legend{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;font-size:10px;color:#aebcd2;padding:2px 0 4px}
+.legend span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:3px;vertical-align:middle;background:var(--c)}
+.legend span.ln::before{height:2px;width:12px;border-radius:0}
+.legend span.dash::before{height:0;width:12px;border-top:2px dashed var(--c);background:none}
+.evbox{cursor:pointer;touch-action:none;-webkit-user-select:none;user-select:none}
+.evbox.sel rect:not(.hit){stroke:#fff;stroke-width:1.5}
+.evtip{position:absolute;left:8px;right:8px;bottom:6px;background:#fff;color:#20262b;border-radius:8px;padding:8px 10px;pointer-events:none;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.35);display:none;z-index:3}
+.evtip.on{display:block}
+.evtip .h{display:flex;align-items:center;gap:6px;font-weight:800;margin-bottom:2px}
+.evtip .d{width:9px;height:9px;border-radius:50%;flex:none}
+.evtip .big{font-size:15px;font-weight:900;font-variant-numeric:tabular-nums}
+.evtip .t{color:#8b98a3;font-size:11px;font-weight:400}
+.chartnav{background:var(--navy);display:flex;justify-content:space-around;padding:4px 0 12px}
+.chartnav button{background:none;color:#fff;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px}
+.chartnav svg{width:36px;height:36px;display:block}
+.kpihd{display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0;background:#fff;flex-wrap:wrap;gap:6px}
+.kpihd b{white-space:nowrap}
+.kpihd b{font-size:14px;color:#2c3e7a}
+.statechip{font-size:11.5px;font-weight:800;border-radius:12px;padding:3px 10px;background:#eef1f6;color:#2c3e7a;display:inline-flex;align-items:center;gap:5px}
+.statechip.warn{background:#fdecea;color:#8a2a22}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 12px 4px;background:#fff}
+.kpi{border:1.5px solid #e1e6ec;border-radius:10px;padding:8px 10px;cursor:pointer;background:#fff;text-align:left;min-width:0;font-family:inherit;color:var(--ink)}
+.kpi:active{background:#f4f6f9}
+.kpi .lab{font-size:11px;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.kpi .lab i{font-style:normal;color:#9aa4ad;font-size:12px}
+.kpi .val{font-size:21px;font-weight:900;font-variant-numeric:tabular-nums;margin-top:3px;line-height:1.1}
+.kpi .val.bad{color:var(--red)}
+.kpi .sub{font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.35}
+.kpi.wide{grid-column:1/-1;display:flex;gap:12px;align-items:center}
+.kpi.wide .l{flex:none;text-align:center;min-width:86px}
+.kpi.wide .r{flex:1;min-width:0}
+.aqs-num{font-size:40px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.aqs-num.cap{color:var(--red)}
+.segbar{display:flex;gap:2px;height:9px;border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.segbar i{display:block;background:#d8dee6;position:relative;flex:var(--w)}
+.segbar i b{position:absolute;left:0;top:0;bottom:0;background:var(--c);width:var(--p)}
+.seglab{display:flex;justify-content:space-between;font-size:9.5px;color:var(--muted);font-weight:700}
+.tag-shadow{font-size:10px;background:#fff4d6;color:#7a5200;border-radius:8px;padding:1px 6px;font-weight:800}
+.advrow{background:#fff;padding:2px 12px 6px;text-align:center}
+.advbtn{background:#eef1f6;color:#2c3e7a;font-weight:800;font-size:13px;border-radius:14px;padding:6px 16px}
+.evsum{background:#fff;text-align:center;font-size:11px;color:#8b98a3;padding:2px 0 4px}
+.detail-btns{background:#fff;padding:8px 14px 18px;border-radius:0 0 10px 10px;display:flex;flex-direction:column;gap:8px}
+
+/* ===== KPI 下鑽 ===== */
+.kpi-ov{position:fixed;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(430px,100vw);z-index:25;pointer-events:none;padding:calc(60px + env(safe-area-inset-top,0px)) 12px 16px}
+.kpi-card{background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.5);max-height:calc(100vh - 80px);overflow-y:auto;pointer-events:auto;position:relative}
+.kpi-card .hd{background:var(--navy-dk);color:#fff;font-size:17px;font-weight:800;padding:12px 44px 10px 14px;border-radius:12px 12px 0 0;line-height:1.3}
+.kpi-card .hd small{display:block;font-size:11.5px;color:#c3cfe0;font-weight:600;margin-top:2px}
+.kpi-card .now{display:flex;align-items:baseline;gap:10px;padding:12px 14px 0}
+.kpi-card .now .big{font-size:36px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.kpi-card .now .big.bad{color:var(--red)}
+.kpi-card .now .sub{font-size:12px;color:var(--muted)}
+.kpi-card .chart{padding:6px 10px 0}
+.kpi-card .chart svg{display:block;width:100%}
+.kpi-card .exp{padding:8px 14px 16px;font-size:13px;line-height:1.6;color:#2b3440}
+.kpi-card .exp .f{background:#f4f6f9;border-radius:8px;padding:8px 10px;font-size:12px;margin:6px 0;font-family:var(--mono);word-break:break-all}
+.kpi-card .exp .parts{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12px;margin-top:6px}
+.kpi-card .exp .parts b{font-variant-numeric:tabular-nums}
+
+/* ===== 資訊分頁 ===== */
+.tabs{display:flex;border-radius:12px 12px 0 0;overflow:hidden}
+.tabs button{flex:1;padding:12px 4px;font-size:16.5px;font-weight:800;background:var(--navy-dk);color:#fff;line-height:1.2}
+.tabs button.on{background:var(--blue)}
+.pane{background:linear-gradient(#eef2f8,#dfe6f0);border-radius:0 0 14px 14px;padding:10px 12px 16px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.sec-t{color:#2c3e7a;font-weight:800;font-size:17px;margin:8px 0 8px 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sec-t .sw{margin-left:auto;font-size:12px;background:#fff;border:1.5px solid var(--navy-ui);color:var(--navy-ui);border-radius:12px;padding:4px 10px;font-weight:800}
+.fieldbox{background:#fff;border-radius:14px;padding:12px 12px 6px;box-shadow:0 2px 6px rgba(0,0,0,.12);margin-bottom:6px}
+.frow{display:flex;gap:8px;margin-bottom:9px}
+.frow>div{flex:1;min-width:0}
+.frow>div.w2{flex:1.7}
+.frow>div.w0{flex:.75}
+.frow label{font-size:12.5px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;font-size:13.5px}
+.kv div{min-width:0;line-height:1.4}
+.kv .k{font-size:11px;color:var(--muted);font-weight:700;display:block}
+.kv .v{font-weight:800;color:var(--ink);word-break:break-all}
+.kv .v.warn{color:#8a2a22}
+.modcard{border:1.5px solid #dfe6f0;border-radius:12px;padding:10px;margin-bottom:8px;background:#fff}
+.modcard h5{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.modcard h5 .mchip{font-size:11px}
+.params4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.params4 label{font-size:11px;text-align:center;margin:0 0 2px;color:var(--muted);font-weight:800}
+.params4 input{text-align:center;height:40px;font-family:var(--mono);font-weight:800;padding:0 4px}
+.chipgrp{margin-bottom:8px}
+.chipgrp .gl{font-size:11.5px;color:var(--muted);font-weight:800;margin:0 0 4px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchip{border-radius:16px;border:1.5px solid #c9d1da;padding:8px 12px;font-size:13.5px;font-weight:700;background:#fff;color:#2b3440;min-height:40px}
+.qchip.on{background:#e8eefb;border-color:var(--navy-ui);color:var(--navy-ui)}
+.qchip.on.red{background:#fdecea;border-color:var(--red);color:#8a2a22}
+.qchip.on.yel{background:#fdf6dd;border-color:var(--yellow);color:#7a5200}
+.qchip.on.grn{background:#e8f6ed;border-color:var(--green);color:#1f6b3a}
+.qchip.sm{padding:5px 10px;font-size:12.5px;min-height:32px}
+.bodywrap{display:flex;gap:8px;align-items:flex-start;justify-content:center}
+.bodywrap svg{flex:1;min-width:0;max-width:50%;height:auto;display:block}
+.bodywrap .region{cursor:pointer}
+.bodywrap .region:hover{stroke:#1f3a8a;stroke-width:2}
+.rlist{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rchip{display:inline-flex;align-items:center;gap:6px;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:800;min-height:44px;background:#fff;border:1.5px solid #c9d1da}
+.rchip .n{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;font-weight:900}
+.rchip button{background:none;font-size:16px;color:#8b98a3;padding:0 2px}
+.mpfig{display:flex;align-items:center;gap:10px}
+.mpfig svg{width:70px;height:110px;flex:none}
+.mpfig .g{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mpfig .g label{font-size:11px;text-align:center;margin:0 0 2px;font-weight:800;color:var(--muted)}
+.mpfig .g select{height:40px;font-size:15px;text-align:center;padding-left:4px}
+.scale{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 8px}
+.scale button{width:30px;height:38px;border-radius:9px;background:#e6e6e6;color:#a9a9a9;font-weight:900;font-size:17px}
+.scale button.sel{background:var(--red);color:#fff}
+.scale button.sel.g{background:var(--green)} .scale button.sel.y{background:var(--yellow);color:#4a3b00}
+.daterow{display:flex;gap:8px;margin:12px 0 4px}
+.daterow>div:first-child{flex:1.7}
+.daterow>div{flex:1;min-width:0}
+input.date{padding-right:46px;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'><rect x='3' y='5' width='18' height='16' rx='2'/><path d='M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 18h2M11 18h2'/></svg>"),linear-gradient(var(--navy-ui),var(--navy-ui));
+  background-repeat:no-repeat;background-position:right 8px center,right top;background-size:22px 22px,38px 100%}
+.derm-sheet{padding:0;position:relative;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.25);margin-top:8px}
+.derm-sheet svg{display:block;width:100%;height:auto}
+.derm-x{position:absolute;right:12px;bottom:12px;width:46px;height:46px;border-radius:50%;background:#fff;border:2.5px solid #333;font-size:24px;font-weight:900;color:#222;display:flex;align-items:center;justify-content:center}
+.derm-lab{position:absolute;left:10px;bottom:16px;font-size:12px;color:#44525e;background:rgba(255,255,255,.88);padding:3px 9px;border-radius:6px;font-weight:700}
+
+/* ===== 單位設定 / 結案 ===== */
+.bedpage{flex:1;background:#e9e9e9;display:flex;flex-direction:column}
+.bedpage .pg-title{background:#3f63b8}
+.bedset{background:#efefef;border-radius:10px;margin:18px 14px 30px;padding:30px 18px 36px;position:relative;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+.bedset label{font-size:15px;font-weight:800;color:#1d2a36;margin:0 0 5px}
+.bedset input,.bedset select{height:46px;font-size:16px;border-radius:6px;margin-bottom:14px}
+.bd-x{position:absolute;right:10px;top:10px;width:40px;height:40px;border-radius:50%;background:none;border:2.5px solid var(--line);color:var(--line);font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.bd-clear{display:flex;align-items:center;gap:3px;margin:4px 0 10px auto;background:none;color:#8a8f96;font-size:16px;font-weight:700;padding:4px 0}
+.bd-clear svg{width:28px;height:28px}
+.bd-clear.armed{color:var(--red)}
+.closebox{background:#fff;border:2px solid var(--red);border-radius:10px;padding:12px;margin-bottom:14px}
+.closebox h4{margin:0 0 8px;color:#8a2a22;font-size:15px}
+
+/* ===== 訪視表單 ===== */
+.formpage{flex:1;background:#fff;display:flex;flex-direction:column}
+.pg-title{background:var(--navy-dk);color:#fff;font-size:22px;font-weight:900;text-align:center;padding:12px;line-height:1.2}
+.pg-title small{display:block;font-size:12px;font-weight:700;color:#c3cfe0;margin-top:2px}
+.formbody{padding:10px 14px 20px}
+.formbody label{font-size:14.5px;font-weight:800;color:#1d2a36;margin:8px 0 5px}
+.fsec{background:#eef2f8;border-radius:10px;padding:10px 12px;margin-top:12px}
+.fsec h4{margin:0 0 6px;font-size:15px;color:#2c3e7a;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fsec h4 .his,.fsec h4 .lp{margin-left:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid2 label,.grid3 label,.grid4 label{font-size:12px;margin:0 0 3px}
+.grid3 select,.grid4 select,.grid3 input,.grid4 input{height:40px;font-size:14.5px;padding-left:6px}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:14.5px}
+.chk input[type=checkbox]{appearance:auto;-webkit-appearance:auto;width:22px;height:22px;flex:none;border:none;padding:0;margin:0;background:none;accent-color:var(--line)}
+.symgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:2px 0 6px}
+.symgrid .chk{padding:5px 0;font-size:14px}
+.tip{font-size:12px;color:#8b98a3;margin-top:8px;line-height:1.65}
+.inline{display:flex;align-items:center;gap:8px}
+.inline input{flex:1}
+.warnbox{background:#fdecea;color:#8a2a22;border-radius:8px;padding:8px 10px;font-size:12.5px;font-weight:700;margin-top:8px;line-height:1.5}
+
+/* ===== 快速評估 ===== */
+.qc-hd{background:#3f6be0;color:#fff;font-weight:900;font-size:22px;text-align:center;padding:14px;border-radius:14px 14px 0 0}
+.qc-body{background:#fff;padding:16px 14px 16px;border-radius:0 0 14px 14px}
+.qc-body .who{font-size:22px;font-weight:900;margin-bottom:4px;text-align:center}
+.qc-body .mode{text-align:center;color:var(--muted);font-size:13px;margin-bottom:10px}
+
+/* ===== 病人端(Forms 模擬) ===== */
+#scr-patient select{appearance:auto;-webkit-appearance:auto;background:#fff;border:1px solid #c0c6cc;border-radius:4px;height:40px;font-size:15px;padding:0 8px}
+.patient-hd{background:#5d5146;color:#fff;padding:12px 14px;font-size:16px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pt-back{flex:none;background:#fff;color:#3f3a33;font-weight:800;font-size:13px;border-radius:8px;padding:9px 11px;box-shadow:0 1px 3px rgba(0,0,0,.35);line-height:1.2}
+.pt-back:active{transform:scale(.97)}
+.patient-hd small{display:block;font-weight:400;font-size:12px;color:#d9cfc4;margin-top:4px}
+.ptq{margin-bottom:16px}
+.ptq .ql{font-size:15px;font-weight:700;margin-bottom:6px;line-height:1.4}
+.ptq .ql .req{color:#c0392b}
+.ptq .qh{font-size:12px;color:#6b7a88;margin:-2px 0 6px}
+.ptcards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ptcard{border:2px solid #c9d1da;border-radius:10px;padding:6px 4px;text-align:center;background:#fff;cursor:pointer;min-height:44px;font-family:inherit;color:var(--ink)}
+.ptcard.on{border-color:var(--navy-ui);background:#e8eefb}
+.ptcard svg{width:100%;height:78px;display:block}
+.ptcard .t{font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.2}
+.ptscale{display:flex;gap:4px;flex-wrap:wrap}
+.ptscale button{width:30px;height:40px;border-radius:8px;background:#f0f0f0;border:1.5px solid #c9d1da;color:#44525e;font-weight:900;font-size:16px}
+.ptscale button.sel{background:var(--navy-ui);color:#fff;border-color:var(--navy-ui)}
+.ptbanner{background:#fff4d6;color:#7a5200;font-size:12.5px;font-weight:800;padding:8px 10px;border-radius:8px;margin-bottom:12px;line-height:1.5}
+.done-ic{font-size:44px;text-align:center}
+
+/* ===== toasts / fab ===== */
+.toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(400px,92vw);display:flex;flex-direction:column;gap:8px;z-index:60}
+.toast{border-radius:10px;padding:10px 13px;font-size:13px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:pop .25s;line-height:1.45}
+.toast.teams{background:#464775;color:#fff}
+.toast.teams .tt{font-size:11px;color:#c7c9ef;font-weight:400;margin-bottom:3px}
+.toast.crit{background:var(--crit);color:#fff;border:2px solid #ffb4ad}
+.toast.crit .tt{font-size:11px;color:#ffd1cc;font-weight:400;margin-bottom:3px}
+.toast.ok{background:#1f3b2d;color:#d2f3df}
+.toast.info{background:#fff;color:#44525e}
+.toasts-top{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top,0px));width:min(410px,94vw);display:flex;flex-direction:column;gap:8px;z-index:70}
+.toasts-top .toast{animation:drop .3s;border-radius:14px;padding:11px 14px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-14px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast,.toasts-top .toast{animation:none}}
+.fab{position:fixed;right:calc(50% - min(215px,50vw) + 10px);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--demo);color:#fff;border-radius:24px;padding:11px 15px;font-weight:800;font-size:13px;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:30}
+</style>
+
+<div class="phone">
+<div class="demo-ribbon">示範版 DEMO · 全部為虛構資料 · 非醫療器材,不作臨床使用 · 閾值皆為 [LP] 示範值</div>
+
+<!-- ════════ 登入 ════════ -->
+<section class="screen on" id="scr-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <h1>術後疼痛戰情室</h1>
+      <div class="en">Postoperative Pain Dashboard · APS</div>
+      <div class="login-fields">
+        <label for="f-role">登入身分(示範分層權限)</label>
+        <select id="f-role" onchange="roleChanged()">
+          <option value="APS">疼痛科 / APS 醫師 — 全院所有病人</option>
+          <option value="APSN">APS 護理師 — 全院所有病人</option>
+          <option value="WARD">病房護理師 — 本病房病人</option>
+          <option value="DOC">當科主治醫師 — 僅本人病人</option>
+        </select>
+        <div id="f-docwrap" hidden><label for="f-doc">主治醫師</label><select id="f-doc"></select></div>
+        <div id="f-wardwrap" hidden><label for="f-ward">病房</label><select id="f-ward"></select></div>
+        <div class="rolehint" id="f-hint"></div>
+        <label for="f-staff">Staff ID</label><input id="f-staff" placeholder="示範版 · 請直接按登入">
+        <div class="chk"><input type="checkbox" id="f-rem" checked><label for="f-rem">記住我的帳號</label></div>
+      </div>
+      <button class="login-btn" onclick="login()">登入</button>
+      <svg class="login-art" viewBox="0 0 430 150" role="img" aria-label="示意圖:病人、PCA 幫浦與各棟別">
+        <rect width="430" height="150" fill="#eef2f7"/>
+        <g stroke="#1c2b4a" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 112h150M48 112v12M182 112v12M40 112V84h22v28"/><rect x="62" y="92" width="110" height="20" rx="8" fill="#fff"/>
+          <circle cx="88" cy="80" r="11" fill="#fff"/><path d="M99 90c14-4 36-4 56 0"/>
+          <rect x="230" y="46" width="64" height="76" rx="8" fill="#fff"/><rect x="238" y="54" width="48" height="26" rx="3" fill="#dfe6f0"/>
+          <circle cx="262" cy="100" r="9" fill="#f2b705" stroke="#1c2b4a"/><path d="M230 70c-20 0-40 6-50 22"/>
+        </g>
+        <text x="240" y="72" font-size="11" font-weight="900" fill="#1c2b4a" font-family="ui-monospace,Menlo,monospace">C0 B1 L8 U12</text>
+        <g font-size="13" font-weight="900" fill="#fff" font-family="Noto Sans TC,sans-serif">
+          <rect x="322" y="52" width="26" height="26" rx="6" fill="#2f55a4"/><text x="335" y="70" text-anchor="middle">C</text>
+          <rect x="352" y="52" width="26" height="26" rx="6" fill="#2f55a4"/><text x="365" y="70" text-anchor="middle">H</text>
+          <rect x="382" y="52" width="26" height="26" rx="6" fill="#2f55a4"/><text x="395" y="70" text-anchor="middle">K</text>
+          <rect x="322" y="84" width="26" height="26" rx="6" fill="#0e6e8c"/><text x="335" y="102" text-anchor="middle">A</text>
+          <rect x="352" y="84" width="26" height="26" rx="6" fill="#0e6e8c"/><text x="365" y="102" text-anchor="middle">I</text>
+          <rect x="382" y="84" width="26" height="26" rx="6" fill="#0e6e8c"/><text x="395" y="102" text-anchor="middle">B</text>
+        </g>
+        <text x="215" y="140" font-size="11" fill="#66727f" text-anchor="middle" font-family="Noto Sans TC,sans-serif">術後 PCA · 神經阻斷 · 跨棟別病人集中監測</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 儀表板 ════════ -->
+<section class="screen" id="scr-dash">
+  <div class="topbar">
+    <div class="hdr">
+      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}">術後疼痛戰情室
+        <svg viewBox="0 0 92 12" fill="none" stroke="#53b4e6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M1 8h18l3-6 4 10 3-8 3 4h26l3-4 3 6 3-2h14"/><path d="M82 4l4 4-4 4"/></svg>
+      </div>
+      <div class="counts" role="button" tabindex="0" title="點擊立即重整燈號" onclick="manualRefresh()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();manualRefresh()}">
+        <span class="cnt"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></span>
+        <span class="cnt"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></span>
+        <span class="cnt"><span class="dot" style="background:var(--stale)"></span><span id="c-sta">0</span></span>
+        <span class="cnt"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></span>
+      </div>
+      <div class="hdr-right">
+        <div id="greet">午安</div>
+        <div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播開啟</span></div>
+      </div>
+      <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
+    </div>
+    <div class="filters">
+      <div class="chips" id="f-bld"></div>
+      <div class="selrow">
+        <select id="f-dept" onchange="applyFilters()" aria-label="科別"></select>
+        <select id="f-docf" onchange="applyFilters()" aria-label="醫師"></select>
+        <select id="f-mode" onchange="applyFilters()" aria-label="模式"></select>
+        <select id="f-light" onchange="applyFilters()" aria-label="燈號"></select>
+      </div>
+      <div class="rolebar" id="rolebar"></div>
+    </div>
+  </div>
+  <div class="syncbar" id="syncbar">ⓘ 正在同步最新資料…</div>
+  <div class="grid" id="grid"></div>
+  <div class="hint">點 logo → 姓名遮蔽;點燈號膠囊 → 立即重整;棟別 / 科別 / 醫師 / 模式可疊加篩選;點病人名列 → 資訊分頁;「編輯」→ 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI(每個 KPI 可點進去看趨勢);右下紫鈕切換「病人掃碼視角」。排序:紅 → 灰(逾期)→ 黃 → 綠。</div>
+</section>
+
+<!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
+<div class="detail-ov" id="detail-ov" hidden>
+  <div class="detail-wrap">
+    <button class="closex" onclick="closeDetail()" aria-label="關閉">✕</button>
+    <div class="detail-card">
+      <div class="detail-hd"><span id="d-title">--</span><small id="d-sub"></small></div>
+      <div class="chartwrap">
+        <div class="chart-sub" id="d-range"></div>
+        <div class="winrow" id="winrow"></div>
+        <svg id="chart" viewBox="0 0 340 250" width="100%" role="img" aria-label="疼痛趨勢圖、事件時間軸與按壓頻率"></svg>
+        <div class="legend">
+          <span class="ln" style="--c:#fff">休息 NRS</span><span class="dash" style="--c:#9fb3d1">活動 / 咳嗽 NRS</span>
+          <span style="--c:#3987e5">M 調整</span><span style="--c:#e66767">C 主訴</span><span style="--c:#9085e9">S 安全</span><span style="--c:#d95926">E 設備</span><span style="--c:#199e70">F 訪視</span><span style="--c:#c9a227">按壓次/h</span>
+        </div>
+        <div class="evtip" id="evtip" role="dialog" aria-live="polite"><div id="evtip-body"></div></div>
+      </div>
+      <div class="chartnav">
+        <button onclick="panChart(-1)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 24H6M20 10L6 24l14 14"/></svg><span id="nav-prev">往前</span></button>
+        <button onclick="panChart(0)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 26a16 16 0 1 1-5-13.5"/><path d="M40 6v11H29"/></svg>回現在</button>
+        <button onclick="panChart(1)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h38M28 10l14 14-14 14"/></svg><span id="nav-next">往後</span></button>
+      </div>
+      <div class="kpihd"><b>KPI <span class="tag-shadow">AQS 試算 · 影子模式</span></b><span id="statechip" class="statechip"></span></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="advrow"><button class="advbtn" id="advbtn" onclick="toggleAdv()">進階 ▾</button></div>
+      <div class="evsum" id="evsum"></div>
+      <div class="detail-btns" id="detail-btns">
+        <button class="btn primary" id="btn-visit" onclick="openForm(curPid)">APS 訪視紀錄</button>
+        <button class="btn ghost" id="btn-quick" onclick="openQuick(curPid)">快速評估(NRS + 一項不適)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ KPI 下鑽 ════════ -->
+<div class="kpi-ov" id="kpi-ov" hidden>
+  <div class="kpi-card">
+    <button class="closex" onclick="closeKpi()" aria-label="關閉">✕</button>
+    <div class="hd"><span id="k-title">--</span><small id="k-sub"></small></div>
+    <div class="now"><div class="big" id="k-big">--</div><div class="sub" id="k-now"></div></div>
+    <div class="chart"><svg id="k-chart" viewBox="0 0 340 170" role="img" aria-label="KPI 時間趨勢"></svg></div>
+    <div class="exp" id="k-exp"></div>
+  </div>
+</div>
+
+<!-- ════════ 個人資訊(三分頁) ════════ -->
+<section class="screen" id="scr-info">
+  <div class="page">
+    <div>
+      <div class="tabs">
+        <button id="tab-pt" class="on" onclick="swTab('pt')">病人資訊</button>
+        <button id="tab-mod" onclick="swTab('mod')">止痛模組</button>
+        <button id="tab-pa" onclick="swTab('pa')">疼痛評估</button>
+      </div>
+      <div class="pane" id="pane-pt">
+        <div class="sec-t">基本資料 <span class="his">HIS</span></div>
+        <div class="fieldbox"><div class="kv" id="kv-basic"></div><div style="height:8px"></div></div>
+        <div class="sec-t">手術 <span class="his">HIS</span></div>
+        <div class="fieldbox"><div class="kv" id="kv-surg"></div><div style="height:8px"></div></div>
+        <div class="sec-t">風險脈絡 <span class="his">HIS</span></div>
+        <div class="fieldbox"><div class="kv" id="kv-risk"></div><div style="height:8px"></div></div>
+        <div class="sec-t">生命徵象 <span class="his">HIS 護理紀錄</span></div>
+        <div class="fieldbox"><div class="kv" id="kv-vit"></div><div style="height:8px"></div></div>
+        <div class="sec-t">同意與交班</div>
+        <div class="fieldbox"><div class="kv" id="kv-consent"></div><label for="i-hand" style="margin-top:8px">特殊交班事項</label><textarea id="i-hand" rows="2"></textarea><div style="height:8px"></div></div>
+        <button class="btn center" onclick="saveInfo()">儲存變更</button>
+        <button class="backlink" onclick="go('scr-dash')">回首頁</button>
+      </div>
+      <div class="pane" id="pane-mod" hidden>
+        <div class="sec-t">止痛模組 <span style="font-size:12px;color:var(--muted);font-weight:700">病人 → 模組(可多個)→ 事件</span></div>
+        <div id="modlist"></div>
+        <button class="btn ghost" onclick="toast('info','示範:正式版在此新增模組(IV-PCA / PCEA / cNB / NB)並綁定病人 QR')">＋ 新增模組</button>
+        <button class="btn center" onclick="saveMods()">儲存變更</button>
+        <button class="backlink" onclick="go('scr-dash')">回首頁</button>
+      </div>
+      <div class="pane" id="pane-pa" hidden>
+        <div class="sec-t">量性評估(最新)</div>
+        <div class="fieldbox">
+          <div class="kv" id="kv-quant"></div>
+          <div style="margin-top:10px"><label>Muscle power(MRC 0–5,同紙本火柴人)</label><div class="mpfig" id="mpfig"></div></div>
+          <div style="height:8px"></div>
+        </div>
+        <div class="sec-t">質性描述 <span style="font-size:11px;color:var(--muted);font-weight:700">判讀為建議,需臨床判斷</span></div>
+        <div class="fieldbox" id="qualbox"></div>
+        <div class="sec-t">疼痛部位 <button class="sw" id="sw-derm" onclick="toggleDerm()">皮節模式</button></div>
+        <div class="fieldbox" id="bodybox">
+          <div class="bodywrap" id="bodywrap"></div>
+          <div class="rlist" id="rlist"></div>
+          <div class="tip">點人形區塊可新增 / 移除部位(示範);正式 Power Apps 版依 D6 以解剖排列的區域晶片輸入(≥44px 觸控目標),人形圖只作顯示。著色深淺 = 該部位最新 NRS。</div>
+        </div>
+        <div class="derm-sheet" id="pane-derm" hidden>
+          <svg id="dermsvg" viewBox="0 0 600 1180" width="100%" role="img" aria-label="皮節示意圖"></svg>
+          <div class="derm-lab" id="derm-lab"></div>
+          <button class="derm-x" onclick="toggleDerm()" aria-label="關閉皮節圖">✕</button>
+        </div>
+        <button class="btn center" onclick="saveInfo()">儲存變更</button>
+        <button class="backlink" onclick="go('scr-dash')">回首頁</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 單位設定:登錄 / 結案 ════════ -->
+<section class="screen" id="scr-unit">
+  <div class="bedpage">
+    <div class="pg-title" id="u-title">病人登錄</div>
+    <div class="bedset">
+      <button class="bd-x" onclick="go('scr-dash')" aria-label="關閉">✕</button>
+      <label for="u-name">姓名</label><input id="u-name" placeholder="輸入姓名">
+      <label for="u-mrn">病歷號</label><input id="u-mrn" placeholder="輸入病歷號" inputmode="numeric">
+      <div class="grid3">
+        <div><label for="u-bld">棟別</label><select id="u-bld"></select></div>
+        <div><label for="u-ward">病房</label><input id="u-ward" placeholder="7A"></div>
+        <div><label for="u-bed">床號</label><input id="u-bed" placeholder="12"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="u-dept">科別</label><select id="u-dept"></select></div>
+        <div><label for="u-doc">主治</label><select id="u-doc"></select></div>
+      </div>
+      <label for="u-surg">術式</label><input id="u-surg" placeholder="例:右側全膝關節置換">
+      <div class="grid2">
+        <div><label for="u-scat">手術分類</label><select id="u-scat"></select></div>
+        <div><label for="u-modt">初始模組</label><select id="u-modt"><option value="IVPCA">IV-PCA</option><option value="PCEA">PCEA</option><option value="cNB">連續阻斷 cNB</option><option value="NB">單次阻斷 NB</option></select></div>
+      </div>
+      <div id="closebox" class="closebox" hidden>
+        <h4 id="close-h">結案</h4>
+        <div class="grid2">
+          <div><label for="c-time">移除 / 結案時間</label><input id="c-time" readonly></div>
+          <div><label for="c-v1" id="c-l1">總消耗 mL</label><input id="c-v1" readonly></div>
+        </div>
+        <div class="grid2">
+          <div><label for="c-sat">滿意度</label><select id="c-sat"><option value="E">E 極佳</option><option value="G">G 良好</option><option value="F">F 尚可</option><option value="P">P 差</option></select></div>
+          <div><label for="c-why">原因</label><select id="c-why"><option>計畫性移除</option><option>轉口服</option><option>副作用</option><option>病人要求</option><option>設備問題</option></select></div>
+        </div>
+        <label for="c-po">轉口服方案 / 併發症</label><input id="c-po" placeholder="例:acetaminophen 500 mg q6h + celecoxib 200 mg bid">
+        <label for="c-se">副作用總結</label><input id="c-se" placeholder="例:噁心 2 級 ×1,已處理">
+      </div>
+      <button class="bd-clear" id="bd-clear" onclick="armClose()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><span id="bd-clear-lab">結案(幫浦移除 / 阻斷結案)</span></button>
+      <button class="btn center" style="width:60%" id="u-save" onclick="saveUnit()">儲存變更</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ APS 訪視紀錄表單 ════════ -->
+<section class="screen" id="scr-form">
+  <div class="formpage">
+    <div class="pg-title">APS 訪視紀錄<small>紙本訪視表數位化 · 一次送出寫入 SCORE / 幫浦抄錄 / M C S E F</small></div>
+    <div class="formbody">
+      <div class="grid2">
+        <div><label for="m-pid">病人</label><select id="m-pid" onchange="formPidSync()"></select></div>
+        <div><label>姓名(操作情境顯示全名)</label><div class="readonly" id="m-name">--</div></div>
+      </div>
+      <div class="fsec"><h4>評估</h4>
+        <label>NRS 休息:<span id="m-restval">未評估</span></label><div class="scale" id="m-rest"></div>
+        <label>NRS 活動(咳嗽 / 翻身 / 下床):<span id="m-moveval">未評估</span></label><div class="scale" id="m-move"></div>
+        <div id="m-coughwrap"><label>深呼吸 / 咳嗽痛(NB / PCEA 紙本欄位):<span id="m-coughval">未評估</span></label><div class="scale" id="m-cough"></div></div>
+        <div class="grid4">
+          <div><label for="m-fas">FAS</label><select id="m-fas"><option value="">—</option><option>A</option><option>B</option><option>C</option></select></div>
+          <div><label for="m-poss">POSS</label><select id="m-poss"><option value="">—</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+          <div><label for="m-rr">RR</label><input id="m-rr" type="number" inputmode="numeric" placeholder="次/分"></div>
+          <div><label for="m-spo2">SpO2<span class="his">HIS</span></label><input id="m-spo2" readonly></div>
+        </div>
+        <div style="margin-top:8px"><label>Muscle power ×4</label><div class="mpfig" id="m-mpfig"></div></div>
+        <label>滿意度(每次訪視,同紙本)</label><div class="qchips" id="m-sat"></div>
+      </div>
+      <div class="fsec"><h4>副作用 <span style="font-size:11.5px;color:var(--muted);font-weight:700">0–3 分級,同紙本註腳</span></h4>
+        <div class="grid4">
+          <div><label for="m-nau">噁心</label><select id="m-nau"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+          <div><label for="m-vom">嘔吐</label><select id="m-vom"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+          <div><label for="m-diz">暈眩</label><select id="m-diz"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+          <div><label for="m-itc">搔癢</label><select id="m-itc"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label for="m-uri">排尿</label><select id="m-uri"><option>自解</option><option>Foley</option><option>滯留</option></select></div>
+          <div><label>&nbsp;</label><div class="chk" style="padding:4px 0"><input type="checkbox" id="m-numb"><label for="m-numb" style="margin:0">麻木不適(NB)</label></div></div>
+        </div>
+      </div>
+      <div class="fsec" id="m-pumpsec"><h4>幫浦抄錄 <span id="m-pumpname" style="font-size:12px;color:var(--muted);font-weight:700"></span></h4>
+        <div class="grid4">
+          <div><label for="m-total">Total mL</label><input id="m-total" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="m-dem">Demand 累計</label><input id="m-dem" type="number" inputmode="numeric"></div>
+          <div><label for="m-del">Delivery 累計</label><input id="m-del" type="number" inputmode="numeric"></div>
+          <div><label for="m-res">餘量 mL</label><input id="m-res" type="number" inputmode="numeric"></div>
+        </div>
+        <label style="margin-top:8px">參數現值(異動自動寫 M 事件,偏離組套需理由)</label>
+        <div class="params4">
+          <div><label for="m-C">C mL/h</label><input id="m-C" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="m-B">B mL</label><input id="m-B" type="number" step="0.1" inputmode="decimal"></div>
+          <div><label for="m-L">L min</label><input id="m-L" type="number" inputmode="numeric"></div>
+          <div><label for="m-U">U mL/4h</label><input id="m-U" type="number" inputmode="numeric"></div>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div><label for="m-equip">設備狀況</label><select id="m-equip"><option value="">正常</option><option>幫浦阻塞警報</option><option>空氣警報</option><option>低餘量警報</option><option>換藥袋 / 計數歸零</option><option>IV 滲漏 / 脫落</option><option>導管滲漏 / 脫落</option></select></div>
+          <div><label for="m-rb">Rescue bolus mL</label><input id="m-rb" type="number" step="0.5" inputmode="decimal" placeholder="0"></div>
+        </div>
+      </div>
+      <div class="fsec"><h4>處置與聯繫</h4>
+        <div class="grid2">
+          <div><label for="m-recipe">配方更換</label><select id="m-recipe"><option value="">不變</option><option value="F">改 Fentanyl</option><option value="M">改 Morphine</option></select></div>
+          <div><label for="m-nbplus">NB 補打 / 導管 bolus</label><input id="m-nbplus" placeholder="例:導管 bolus 10 mL"></div>
+        </div>
+        <label for="m-po">建議當科加強止痛(+PO,原文不縮寫)</label><input id="m-po" placeholder="例:acetaminophen 500 mg q6h">
+        <div class="symgrid" style="margin-top:6px">
+          <div class="chk"><input type="checkbox" id="m-edu"><label for="m-edu" style="margin:0">衛教(本人按壓、勿代按)</label></div>
+          <div class="chk"><input type="checkbox" id="m-notify"><label for="m-notify" style="margin:0">已通知 / 回報當科</label></div>
+          <div class="chk"><input type="checkbox" id="m-amb"><label for="m-amb" style="margin:0">可下床</label></div>
+          <div class="chk"><input type="checkbox" id="m-remove"><label for="m-remove" style="margin:0">移除 → 進入結案</label></div>
+        </div>
+        <label for="m-note">備註 / 交班</label><textarea id="m-note" rows="2" placeholder="例:休息可忍受,可下床"></textarea>
+      </div>
+      <label>操作時間</label>
+      <div class="daterow" style="margin-top:0">
+        <div><input class="date" id="m-date" aria-label="日期"></div>
+        <div><select id="m-hh" aria-label="時"></select></div>
+        <div><select id="m-mm" aria-label="分"></select></div>
+      </div>
+      <div class="tip">示範閾值:RR &lt; 10 或 POSS ≥ 3 → 送出即寫 S 事件並 🔴 推播(永不靜音)<span class="lp">[LP] 待科部簽核</span>。濃度未確認前只顯示 mL 與次數 <span class="gate">N-D12 閘控</span>。</div>
+      <button class="btn center" style="width:78%;margin-top:14px" onclick="submitVisit()">確認送出</button>
+      <button class="backlink" onclick="go('scr-dash')">回首頁</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 快速評估 ════════ -->
+<section class="screen" id="scr-quick">
+  <div class="page" style="justify-content:center">
+    <div>
+      <div class="qc-hd">快速評估</div>
+      <div class="qc-body">
+        <div class="who" id="q-who" title="操作情境不遮蔽姓名">--</div>
+        <div class="mode" id="q-mode"></div>
+        <label>NRS 休息:<span id="q-restval">未評估</span></label><div class="scale" id="q-rest"></div>
+        <label>NRS 活動:<span id="q-moveval">未評估</span></label><div class="scale" id="q-move"></div>
+        <label>一項不適(可不選)</label><div class="qchips" id="q-sym"></div>
+        <div style="display:flex;gap:10px;margin:18px 0 10px">
+          <button class="btn ghost" onclick="openForm(curPid)">📋 完整訪視表單</button>
+          <button class="btn ghost" onclick="go('scr-dash')">🏠 回首頁</button>
+        </div>
+        <button class="btn gradient" onclick="submitQuick()">✅ 送出評估</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 病人端(Forms 模擬) ════════ -->
+<section class="screen" id="scr-patient">
+  <div class="page" style="background:#e9e4dc;padding-top:14px">
+    <div style="background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.18)" id="pt-form">
+      <div class="patient-hd" style="background:linear-gradient(120deg,#3f3a33,#6b6156)"><div>術後疼痛回饋<small>掃描您的專屬 QR 後開啟 · 我們很在意您的感受</small></div><button class="pt-back" onclick="go('scr-dash')" aria-label="返回醫護端">⇄ 醫護端</button></div>
+      <div style="padding:14px">
+        <div class="ptbanner">⚠ 止痛幫浦請由病人本人按壓,家屬請勿代按。若有立即危險請直接通知護理站。</div>
+        <p style="font-size:12px;color:#6b7a88;margin:0 0 10px">此表單不會自動收集您的姓名或電子郵件;病人代碼由 QR 帶入。</p>
+        <div class="ptq"><div class="ql">示範:切換病人 QR(正式版一人一 QR,不會出現此題)</div><select id="pt-pid" onchange="ptPidChanged()"></select></div>
+        <div class="ptq"><div class="ql">1. 現在的疼痛分數(休息時)<span class="req"> *</span></div><div class="qh">0 = 完全不痛,10 = 想像中最痛</div><div class="ptscale" id="pt-rest"></div></div>
+        <div class="ptq"><div class="ql">2. 活動時的疼痛分數(咳嗽、翻身、下床)</div><div class="ptscale" id="pt-move"></div></div>
+        <div class="ptq"><div class="ql">3. 主要疼痛部位(單選)</div><div class="qh">已依手術部位預選,不同請點選其他圖示</div><div class="ptcards" id="pt-reg"></div></div>
+        <div class="ptq" id="pt-sidewrap" hidden><div class="ql">3a. 哪一側?</div><div class="qchips" id="pt-side"></div></div>
+        <div class="ptq" id="pt-subwrap" hidden><div class="ql">3b. 細部位置(可複選)</div><div class="ptcards" id="pt-sub"></div></div>
+        <div class="ptq"><div class="ql">4. 其他也會痛的部位(可複選)</div><div class="qchips" id="pt-other"></div></div>
+        <div class="ptq"><div class="ql">5. 疼痛的感覺像什麼?(可複選)</div><div class="qchips" id="pt-qual"></div></div>
+        <div class="ptq"><div class="ql">6. 其他不適(有明顯症狀才點選)</div><div class="symgrid" id="pt-sym"></div></div>
+        <div class="ptq" id="pt-pcawrap"><div class="ql">7. 您有按止痛幫浦的按鈕,但疼痛沒有改善嗎?</div><div class="qchips" id="pt-nohelp"></div></div>
+        <div class="ptq"><div class="chk" style="padding:4px 0"><input type="checkbox" id="pt-call"><label for="pt-call" style="margin:0;font-size:15px;font-weight:700">8. 我需要醫護人員來看我</label></div></div>
+        <div class="ptq"><div class="ql">9. 填寫者</div><div class="qchips" id="pt-who"></div></div>
+        <div class="ptq"><div class="ql">10. 病人代碼(由 QR 帶入,請勿修改)</div><input id="pt-key" readonly></div>
+        <button class="btn" style="background:#4a5568;max-width:140px;font-size:16px;border-radius:6px;padding:9px" onclick="submitPatient()">Submit</button>
+      </div>
+    </div>
+    <div class="sheet" id="pt-done" hidden>
+      <div class="done-ic">✔️</div>
+      <p style="text-align:center;font-weight:700;line-height:1.6" id="pt-donemsg">已收到您的訊息!</p>
+      <button class="backlink" style="color:#2b5da8" onclick="resetPatient()">提交其他回應</button>
+    </div>
+    <button class="backlink" style="color:#2b5da8;border:1.5px solid #2b5da8;border-radius:8px;width:auto;margin:8px auto 18px;padding:9px 16px;text-decoration:none;font-weight:700;display:block" onclick="go('scr-dash')">⟵ 返回醫護端(示範切換)</button>
+  </div>
+</section>
+
+<button class="fab" id="fab" onclick="openPatientView()" hidden>📱 病人掃碼視角</button>
+<div class="toasts-top" id="toasts-top" aria-live="polite"></div>
+<div class="toasts" id="toasts"></div>
+</div>
+
+<script>
+'use strict';
+/* ═════════ 常數與字典(對應 docs/PROFILE.zh-TW.md v0.2) ═════════ */
+const $=id=>document.getElementById(id);
+const MIN=60000,HR=3600000;const now=()=>Date.now();
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CAT={M:{zh:'止痛調整',en:'Medication',ui:'#2E5BBA',ch:'#3987e5'},C:{zh:'主訴/副作用',en:'Complaint',ui:'#C0392B',ch:'#e66767'},S:{zh:'安全事件',en:'Safety',ui:'#6C3FB8',ch:'#9085e9'},E:{zh:'設備/管路',en:'Equipment',ui:'#C77A12',ch:'#d95926'},F:{zh:'訪視/聯繫',en:'Follow-up',ui:'#1E8E5A',ch:'#199e70'}};
+const CATS=['M','C','S','E','F'];
+/* 所有閾值皆為 [LP] 示範值,正式版讀 AlertConfig 清單;上線前需科部簽核 */
+const ALERT={rrLow:10,spo2Low:92,possHigh:3,nrsRed:7,nrsYel:4,overdueH:6,persistMin:60,demHigh:3,deliverLow:0.6,limitHit:0.9,resLowH:4,ctrlLow:50,nb1Short:8,rtSlow:40,adLow:70};
+const AQS_W={A:35,B:15,C:20,D:10,E:10,F:10};   /* [LP] 六面向權重 */
+const RECIPES={
+ F:{drug:'Fentanyl',conc:'20 mcg/mL',short:'F20',text:'Fentanyl 2 mg + DHBP 5 mg + N/S 58 mL,總量 100 mL(1 mL = 20 mcg)— 紙本印刷值,待確認'},
+ M:{drug:'Morphine',conc:'1 mg/mL',short:'M1',text:'Morphine 100 mg + DHBP 5 mg + N/S 93 mL,總量 100 mL(1 mL = 1 mg)— 紙本印刷值,待確認'},
+ E:{drug:'PCEA 配方',conc:'[待提供]',short:'PCEA',text:'硬膜外配方(院內配方待提供)'},
+ N:{drug:'ropivacaine 0.2%',conc:'0.2%',short:'R0.2%',text:'連續神經阻斷輸注 ropivacaine 0.2%(示範)'}};
+const PRESETS=['0/0.8/8/10','0.3/0.8/8/15','0/1/8/12','0.5/1.2/8/14'];
+const BLOCKS={RSB:'rectus sheath block',ACB:'adductor canal block',FICB:'fascia iliaca compartment block',ESP:'erector spinae plane block','ESP-L':'lumbar erector spinae plane block',TAP:'transversus abdominis plane block',ISB:'interscalene block',PopB:'popliteal sciatic block',SAPB:'serratus anterior plane block'};
+const MODT={IVPCA:{label:'IV-PCA',pump:true},PCEA:{label:'PCEA',pump:true},cNB:{label:'cNB',pump:true},NB:{label:'NB',pump:false}};
+const SCAT={1:'頭、頸部',2:'胸腔',3:'上腹部(含腎臟)',4:'下腹部(含婦產、膀胱、會陰、輸尿管、直腸)',5:'脊椎',6:'四肢'};
+const GRADE={0:'無',1:'輕微(不需藥物)',2:'中度(需藥物)',3:'重度(藥物後未改善)'};
+const SAT={E:'極佳',G:'良好',F:'尚可',P:'差'};
+const QUAL={'切口 / 體感型':['刺痛','鈍痛','悶脹','壓痛','痠痛','抽痛','牽扯痛'],'內臟型':['絞痛','脹痛'],'神經型':['灼熱','電擊','麻刺','麻木']};
+const QUAL_HINT={'切口 / 體感型':'切口或肌肉骨骼來源,PCA / 阻斷通常有效','內臟型':'內臟牽張或蠕動,鴉片類較有效,注意排氣','神經型':'疑神經成分,可考慮輔助用藥並回報'};
+const SYMS=['噁心','嘔吐','皮膚癢','頭暈','想睡','排尿困難','麻木','無力'];
+const SYMS_NB=['耳鳴','嘴巴有金屬味','嘴巴周圍麻'];
+const SFX_TAGS=new Set(['噁心','嘔吐','暈眩','搔癢','皮膚癢','頭暈','想睡','排尿困難','尿滯留','麻木','無力','便秘']);
+const BLDS=['C','H','K','A','I','B'];
+const DEPTS=['骨科','一般外科','婦產科','胸腔外科','泌尿科','神經外科'];
+const DOCS={'林志明':'骨科','陳國華':'一般外科','王淑惠':'婦產科','張文雄':'胸腔外科','李政宏':'泌尿科','周家豪':'神經外科'};
+const WARDS=['7A','5B','9A','6C','3A','8B'];
+const DERM=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','L1','L2','L3','L4','L5','S1','S2','S3','S4','S5'];
+
+/* ═════════ 假資料(全部虛構;時間以「小時前」描述,開啟時換算) ═════════ */
+const sc=(h,rest,move,src='APS',x={})=>Object.assign({t:now()-h*HR,type:'SCORE',rest,move,src},x);
+const rd=(h,total,dem,del,res,mod=0)=>({t:now()-h*HR,type:'READ',total,dem,del,res,mod});
+const ev=(h,cat,tag,text,x={})=>Object.assign({t:now()-h*HR,type:'EVT',cat,tag,text},x);
+const P=[
+ {id:1,code:'C-7A-12',bld:'C',ward:'7A',bed:'12',name:'王大明',mrn:'2026100731',age:62,sex:'男',ht:170,wt:78,dept:'骨科',doc:'林志明',surgeon:'林志明',surg:'右側全膝關節置換 TKR',scat:6,opH:27,anes:'GA + ACB',asa:2,allergy:'無',cr:1.1,egfr:72,liver:'正常',osa:'STOP-BANG 4(高風險)',anticoag:'enoxaparin 40 mg SC,今日 06:00',plt:215,inr:1.0,hb:11.6,vit:{rr:17,spo2:96,hr:92,bp:'134/82',temp:37.2,nurseNrs:6,urine:'自解',gas:'已排氣',amb:'未下床'},consent:true,oneDay:false,hand:'膝關節 CPM 復健,活動痛明顯;家屬曾代按,已衛教',
+  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1.2,L:8,U:12,startH:26,by:'王醫師'},{type:'NB',block:'ACB',side:'R',recipe:'R0.25%+bos+Dx2.5 20×1',timeH:28,place:'OR',by:'王醫師'}],
+  fas:'C',poss:1,mp:[5,5,4,5],sat:'F',qual:['抽痛','壓痛'],site:{knee_out_R:7,knee_in_R:7,thigh_out_R:4},
+  evs:[sc(25,3,5),sc(21,4,6,'病房'),sc(17,3,6),sc(13,5,7,'QR'),sc(9,4,7,'病房'),sc(5,6,8),sc(2.6,7,8,'QR'),sc(0.9,7,9,'QR'),
+   rd(25,0,0,0,100),rd(17,6,22,6,94),rd(9,13,54,13,87),rd(5,18,78,18,82),rd(0.8,25.2,112,24,75),
+   ev(26,'F','裝機衛教','PCA 裝機,衛教本人按壓、勿代按'),ev(17,'F','訪視','APS 訪視,幫浦抄錄'),ev(9,'F','訪視','APS 訪視'),ev(5,'M','B1→1.2','bolus 1 → 1.2 mL(lockout 不變)'),ev(4.95,'F','訪視','APS 訪視,調整參數'),ev(2.5,'C','按了沒效','病人回報:按了 PCA 沒改善',{grade:2}),ev(0.75,'M','+PO','建議當科加 acetaminophen 500 mg q6h'),ev(0.7,'F','通知當科','已通知骨科住院醫師')]},
+ {id:2,code:'C-7A-15',bld:'C',ward:'7A',bed:'15',name:'李小華',mrn:'2026100812',age:45,sex:'女',ht:160,wt:58,dept:'一般外科',doc:'陳國華',surgeon:'陳國華',surg:'腹腔鏡膽囊切除',scat:3,opH:20,anes:'GA + RSB',asa:1,allergy:'無',cr:0.7,egfr:98,liver:'正常',osa:'無',anticoag:'無',plt:260,inr:1.0,hb:12.9,vit:{rr:16,spo2:98,hr:76,bp:'118/72',temp:36.6,nurseNrs:2,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:true,hand:'',
+  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:19,by:'劉醫師'},{type:'NB',block:'RSB',side:'Bil',recipe:'R0.25%+bos+Dx2.5 20×2',timeH:21,place:'OR',by:'劉醫師'}],
+  fas:'A',poss:0,mp:[5,5,5,5],sat:'G',qual:['悶脹'],site:{abd_U:2},
+  evs:[sc(19,3,4),sc(15,2,4,'QR'),sc(11,2,3,'病房'),sc(7,3,4),sc(3,2,3,'QR'),sc(1,2,3),
+   rd(19,0,0,0,100),rd(11,6,14,6,94),rd(3,11,24,11,89),rd(1,12,27,12,88),
+   ev(19,'F','裝機衛教','PCA 裝機,衛教'),ev(11,'F','訪視','APS 訪視,幫浦抄錄'),ev(3,'F','訪視','APS 訪視,可下床,考慮明日移除轉口服')]},
+ {id:3,code:'H-5B-03',bld:'H',ward:'5B',bed:'03',name:'陳美玲',mrn:'2026100655',age:48,sex:'女',ht:158,wt:62,dept:'婦產科',doc:'王淑惠',surgeon:'王淑惠',surg:'開腹子宮全切除 TAH',scat:4,opH:30,anes:'GA + PCEA',asa:2,allergy:'NSAID(蕁麻疹)',cr:0.8,egfr:90,liver:'正常',osa:'無',anticoag:'enoxaparin 40 mg SC,今日 20:00 預定',plt:198,inr:1.1,hb:10.9,vit:{rr:16,spo2:97,hr:84,bp:'122/78',temp:37.0,nurseNrs:5,urine:'Foley',gas:'未排氣',amb:'未下床'},consent:true,oneDay:false,hand:'NSAID 過敏;今晚 enoxaparin 前需確認導管移除時機',
+  mods:[{type:'PCEA',drug:'E',mode:'PCA+CONT',C:4,B:3,L:15,U:30,startH:30,by:'劉醫師',entry:'L2-3',depth:4.5,cath:8,mark:12.5,test:'3 mL',level:'T8',block:{ru:'T8',lu:'T8',rl:'L2',ll:'L2'}}],
+  fas:'B',poss:1,mp:[5,5,4,4],sat:'G',qual:['牽扯痛'],site:{abd_L:5},
+  evs:[sc(29,2,4),sc(25,3,5),sc(21,4,6,'QR'),sc(17,4,5),sc(13,5,6,'病房'),sc(9,4,5),sc(5,5,6,'QR'),sc(1.5,5,6),
+   rd(29,0,0,0,200),rd(17,78,18,10,122),rd(9,128,30,16,72),rd(1.5,176,42,22,24),
+   ev(30,'F','裝機','PCEA 置入 L2-3,test dose 3 mL,Level T8'),ev(17,'F','訪視','APS 訪視,幫浦抄錄'),ev(17,'C','搔癢','輕微搔癢,不需藥物',{grade:1}),ev(9,'F','訪視','APS 訪視,活動痛 5,衛教翻身技巧'),ev(1.4,'F','訪視','APS 訪視,藥袋餘量低,預約換袋')]},
+ {id:4,code:'K-9A-21',bld:'K',ward:'9A',bed:'21',name:'張志強',mrn:'2026100903',age:66,sex:'男',ht:168,wt:70,dept:'胸腔外科',doc:'張文雄',surgeon:'張文雄',surg:'VATS 右上葉切除',scat:2,opH:22,anes:'GA + ESP catheter',asa:3,allergy:'無',cr:1.0,egfr:80,liver:'正常',osa:'STOP-BANG 3',anticoag:'無',plt:230,inr:1.0,hb:12.2,vit:{rr:18,spo2:95,hr:88,bp:'130/80',temp:37.4,nurseNrs:3,urine:'Foley',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'胸管 1 支;鼓勵深呼吸咳嗽',
+  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1,L:8,U:12,startH:21,by:'張醫師'},{type:'cNB',block:'ESP',side:'R',recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,startH:22,by:'張醫師',cath:'T5 旁,皮膚 7 cm'}],
+  fas:'B',poss:0,mp:[5,5,5,5],sat:'G',qual:['刺痛','牽扯痛'],site:{chest_R:3,flank_R:3},
+  evs:[sc(21,2,4,'APS',{cough:5}),sc(17,2,5,'APS',{cough:6}),sc(13,3,5,'QR',{cough:5}),sc(9,2,4,'病房',{cough:4}),sc(5,3,5,'APS',{cough:5}),sc(1.2,2,4,'QR',{cough:4}),
+   rd(21,0,0,0,100),rd(13,7,16,7,93),rd(5,12,26,12,88),rd(1.2,14,30,14,86),
+   ev(21,'F','裝機衛教','PCA 裝機;ESP 導管接幫浦 6 mL/h'),ev(13,'F','訪視','APS 訪視'),ev(13,'C','噁心','噁心嘔吐,當科給 ondansetron 4 mg IV',{grade:2}),ev(12.9,'C','嘔吐','嘔吐 1 次',{grade:1}),ev(9,'E','導管固定','ESP 導管敷料鬆脫,重新固定'),ev(5,'F','訪視','APS 訪視,噁心改善'),ev(5,'C','噁心','輕微噁心',{grade:1})]},
+ {id:5,code:'A-6C-08',bld:'A',ward:'6C',bed:'08',name:'林秀英',mrn:'2026100977',age:84,sex:'女',ht:150,wt:46,dept:'骨科',doc:'林志明',surgeon:'吳醫師',surg:'左髖部骨折 ORIF',scat:6,opH:21,anes:'SA + FICB',asa:3,allergy:'無',cr:1.3,egfr:38,liver:'正常',osa:'無',anticoag:'enoxaparin 20 mg SC,今日 06:00',plt:180,inr:1.1,hb:10.2,vit:{rr:18,spo2:95,hr:80,bp:'140/78',temp:36.9,nurseNrs:3,urine:'自解',gas:'已排氣',amb:'未下床'},consent:true,oneDay:false,hand:'高齡、eGFR 38,避免 morphine;跌倒高風險',
+  mods:[{type:'NB',block:'FICB',side:'L',recipe:'R0.25%+bos 30×1',timeH:21.5,place:'OR',by:'林醫師'}],
+  fas:'B',poss:0,mp:[5,5,5,3],sat:'G',qual:['痠痛'],site:{hip_L:3},
+  evs:[sc(20,1,2),sc(16,2,3,'病房'),sc(12,2,4),sc(7.5,3,5,'病房'),
+   ev(21.5,'F','阻斷','FICB 左側 30 mL,OR'),ev(16,'F','訪視','阻斷後評估:大腿前麻木,MP 左下肢 3'),ev(7.5,'M','+PO','acetaminophen 500 mg q6h 已由當科開立'),ev(7.4,'F','訪視','APS 訪視;提醒病房 q4h 評估')]},
+ {id:6,code:'I-3A-30',bld:'I',ward:'3A',bed:'30',name:'黃建宏',mrn:'2026100418',age:71,sex:'男',ht:172,wt:88,dept:'泌尿科',doc:'李政宏',surgeon:'李政宏',surg:'腹腔鏡根治性腎切除',scat:3,opH:18,anes:'GA',asa:3,allergy:'無',cr:1.4,egfr:52,liver:'正常',osa:'OSA 已診斷,未用 CPAP',anticoag:'無',plt:205,inr:1.0,hb:11.0,vit:{rr:8,spo2:90,hr:64,bp:'110/66',temp:36.5,nurseNrs:2,urine:'Foley',gas:'未排氣',amb:'未下床'},consent:true,oneDay:false,hand:'OSA;已停 continuous,naloxone ×1,APS 醫師床邊',
+  mods:[{type:'IVPCA',drug:'F',mode:'PCA',C:0,B:1.2,L:8,U:14,startH:17,by:'李醫師',paused:true}],
+  fas:'C',poss:3,mp:[5,5,5,5],sat:'F',qual:[],site:{labd_L:2},
+  evs:[sc(17,4,6),sc(13,3,5,'QR'),sc(9,3,4,'病房'),sc(5,2,3),sc(0.7,2,3,'病房',{poss:3,rr:8}),
+   rd(17,0,0,0,100),rd(9,16,20,10,84),rd(5,22,30,15,78),rd(0.7,28,36,19,72),
+   ev(17,'F','裝機衛教','PCA 裝機(C0.5 B1.2 L8 U14)'),ev(9,'F','訪視','APS 訪視'),ev(5,'F','訪視','APS 訪視,嗜睡傾向,衛教家屬'),ev(0.7,'S','RR 8 / POSS 3','病房回報嗜睡叫不醒,RR 8、SpO2 90%,POSS 3',{grade:3}),ev(0.68,'M','C0.5→0','停 continuous,PCA 暫停'),ev(0.65,'M','naloxone','naloxone 0.04 mg IV ×1,RR 回升 14'),ev(0.6,'F','通知當科','已通知泌尿科主治;APS 醫師床邊處理')]},
+ {id:7,code:'B-8B-11',bld:'B',ward:'8B',bed:'11',name:'吳淑芬',mrn:'2026100560',age:55,sex:'女',ht:162,wt:66,dept:'一般外科',doc:'陳國華',surgeon:'陳國華',surg:'開腹右半結腸切除',scat:3,opH:40,anes:'GA + PCEA',asa:2,allergy:'無',cr:0.9,egfr:85,liver:'正常',osa:'無',anticoag:'enoxaparin 40 mg SC,今日 06:00',plt:240,inr:1.0,hb:11.4,vit:{rr:17,spo2:97,hr:86,bp:'126/78',temp:37.1,nurseNrs:4,urine:'Foley',gas:'未排氣',amb:'已下床'},consent:true,oneDay:false,hand:'兩個幫浦(PCEA + IV-PCA),少見組合;PCEA 接頭曾滲漏',
+  mods:[{type:'PCEA',drug:'E',mode:'PCA+CONT',C:5,B:3,L:20,U:30,startH:40,by:'劉醫師',entry:'T9-10',depth:5,cath:7,mark:12,test:'3 mL',level:'T6',block:{ru:'T6',lu:'T7',rl:'T12',ll:'L1'}},{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:10,U:10,startH:39,by:'劉醫師'}],
+  fas:'B',poss:1,mp:[5,5,4,4],sat:'G',qual:['悶脹','壓痛'],site:{abd_L:5,abd_U:3},
+  evs:[sc(39,3,5),sc(35,4,6),sc(31,3,5),sc(27,4,6,'QR'),sc(23,3,5),sc(19,4,5),sc(15,5,7,'QR'),sc(11,4,6),sc(7,4,6,'病房'),sc(3,5,7),sc(1,4,6,'QR'),
+   rd(39,0,0,0,200),rd(23,95,20,12,105),rd(7,185,36,22,15),rd(3,200,40,24,0),rd(2.9,0,0,0,200),
+   rd(39,0,0,0,100,1),rd(23,8,12,8,92,1),rd(7,15,22,15,85,1),rd(1,18,26,18,82,1),
+   ev(40,'F','裝機','PCEA T9-10 + IV-PCA M 裝機'),ev(23,'F','訪視','APS 訪視,兩幫浦抄錄'),ev(15,'C','搔癢','輕微搔癢',{grade:1}),ev(7,'F','訪視','APS 訪視'),ev(3,'E','導管滲漏','PCEA 接頭滲漏,重新接妥;換藥袋、計數歸零'),ev(2.95,'F','訪視','APS 訪視,處理滲漏'),ev(1,'C','疼痛未改善','病人回報活動痛 6',{grade:1})]},
+ {id:8,code:'H-5B-07',bld:'H',ward:'5B',bed:'07',name:'劉志偉',mrn:'2026101022',age:59,sex:'男',ht:175,wt:82,dept:'神經外科',doc:'周家豪',surgeon:'周家豪',surg:'腰椎融合 L4-5 PLIF',scat:5,opH:24,anes:'GA + ESP',asa:2,allergy:'無',cr:1.0,egfr:84,liver:'正常',osa:'無',anticoag:'無',plt:250,inr:1.0,hb:12.5,vit:{rr:16,spo2:97,hr:78,bp:'128/80',temp:36.8,nurseNrs:3,urine:'自解',gas:'已排氣',amb:'已下床'},consent:true,oneDay:false,hand:'長期 tramadol 使用者(慢性腰痛)',
+  mods:[{type:'IVPCA',drug:'M',mode:'PCA',C:0,B:1,L:8,U:12,startH:23,by:'周醫師'},{type:'NB',block:'ESP-L',side:'Bil',recipe:'R0.25%+bos+Dx2.5 20×2',timeH:25,place:'OR',by:'周醫師'}],
+  fas:'B',poss:1,mp:[5,5,5,5],sat:'G',qual:['痠痛','鈍痛'],site:{lback:4},
+  evs:[sc(23,3,5),sc(19,3,6,'QR'),sc(15,3,5),sc(11,4,6,'病房'),sc(7,3,5),sc(3.5,5,7,'QR'),sc(1,3,5),
+   rd(23,0,0,0,100),rd(15,10,26,10,90),rd(7,20,50,20,80),rd(3.5,26,66,26,74),rd(1,36,92,36,64),
+   ev(23,'F','裝機衛教','PCA 裝機,衛教'),ev(15,'F','訪視','APS 訪視'),ev(7,'F','訪視','APS 訪視,衛教勿頻繁按壓'),ev(3.3,'M','RB2','rescue bolus 2 mL(APS)'),ev(3.25,'F','訪視','APS 訪視;近 4 h 命中上限,評估降階 / 加口服')]},
+];
+P.forEach(p=>{p.evs.sort((a,b)=>a.t-b.t);p.closed=false;p.mods.forEach((m,i)=>{m.id=i;m.start=now()-(m.startH!=null?m.startH:m.timeH)*HR})});
+let NEXT_ID=100;
+
+/* ═════════ 共用工具 ═════════ */
+const byId=id=>P.find(p=>p.id===id);
+const pumpOf=p=>p.mods.find(m=>MODT[m.type].pump);
+const pumpsOf=p=>p.mods.filter(m=>MODT[m.type].pump);
+const blocksOf=p=>p.mods.filter(m=>m.type==='NB');
+const lastScore=p=>{const v=p.evs.filter(e=>e.type==='SCORE');return v.length?v[v.length-1]:null};
+const scoresIn=(p,h,at=now())=>p.evs.filter(e=>e.type==='SCORE'&&e.t>at-h*HR&&e.t<=at);
+const evtsIn=(p,h,at=now(),cat)=>p.evs.filter(e=>e.type==='EVT'&&(!cat||e.cat===cat)&&e.t>at-h*HR&&e.t<=at);
+const reads=(p,mod=0)=>p.evs.filter(e=>e.type==='READ'&&(e.mod||0)===mod);
+function readAt(p,t,mod=0){const r=reads(p,mod);if(!r.length||t<r[0].t)return null;if(t>=r[r.length-1].t)return r[r.length-1];let i=0;while(r[i+1].t<t)i++;const a=r[i],b=r[i+1];
+  if(b.total<a.total)return (t-a.t<b.t-t)?a:b;   /* 換袋 / 計數歸零:不跨段內插 */
+  const f=(t-a.t)/(b.t-a.t);return {t,total:a.total+(b.total-a.total)*f,dem:a.dem+(b.dem-a.dem)*f,del:a.del+(b.del-a.del)*f,res:a.res+(b.res-a.res)*f}}
+function delta(p,h,at=now(),mod=0){const b=readAt(p,at,mod),a=readAt(p,at-h*HR,mod);if(!a||!b||b.t<=a.t)return null;const hh=(b.t-a.t)/HR;if(hh<0.5)return null;
+  let dem=b.dem-a.dem,del=b.del-a.del,total=b.total-a.total;if(dem<0||del<0||total<0){dem=Math.max(0,b.dem);del=Math.max(0,b.del);total=Math.max(0,b.total)}
+  return {dem,del,total,res:b.res,h:hh}}
+const pad=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
+const mdhm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${hm(t)}`};
+const ago=t=>{const m=Math.round((now()-t)/MIN);return m<1?'剛剛':m<60?m+' 分前':(m/60).toFixed(m<600?1:0)+' h 前'};
+let masked=true,pushOn=true,curPid=null,ROLE='APS',ME='',MYWARD='';
+const maskName=n=>!n?'':masked?(n[0]+'○'+n.slice(2)):n;
+const canWrite=()=>ROLE==='APS'||ROLE==='APSN';
+const canAssess=()=>ROLE!=='DOC';
+const modLabel=m=>m.type==='IVPCA'?`IV-PCA·${m.drug}`:MODT[m.type].label;
+const paramStr=m=>m.type==='cNB'?m.recipe:`C${m.C} B${m.B} L${m.L} U${m.U}`;
+const recipeFull=m=>m.type==='IVPCA'?`${RECIPES[m.drug].drug} ${RECIPES[m.drug].conc}`:m.type==='PCEA'?'PCEA 配方 [待提供]':m.recipe;
+const blockStr=m=>`${m.block} ${m.side}`;
+function lightOf(p){if(p.closed)return 'stale';if(evtsIn(p,4,now(),'S').length)return 'red';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}
+const LIGHT_ORDER={red:0,stale:1,yellow:2,green:3};
+const cls=s=>s>=ALERT.nrsRed?'red':s>=ALERT.nrsYel?'yellow':'green';
+function toast(kind,html,ms){const t=document.createElement('div');t.className='toast '+kind;t.innerHTML=html;$(kind==='teams'||kind==='crit'?'toasts-top':'toasts').appendChild(t);setTimeout(()=>t.remove(),ms||4200)}
+function teams(level,html){ /* D13 分級路由:🔴 永不靜音;其餘受推播開關 */
+  if(level==='crit'){toast('crit',`<div class="tt">Workflows · Teams 🔴 危急推播(模擬)· 永不靜音 · APS 值班 + 病房站</div>${html}`,8000);return}
+  if(!pushOn)return;toast('teams',`<div class="tt">Workflows · Teams ${level==='warn'?'🟠':'🟡'} 推播(模擬)· APS</div>${html}`,6500)}
+function go(id){hideTip();closeDetail();closeKpi();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('fab').hidden=(id!=='scr-dash');window.scrollTo(0,0)}
+
+/* ═════════ KPI 引擎(視窗化;at = 計算時點,供下鑽趨勢回算) ═════════ */
+function sfxGrades(p,h,at=now()){const g={};evtsIn(p,h,at,'C').forEach(e=>{if(e.grade!=null&&SFX_TAGS.has(e.tag))g[e.tag]=Math.max(g[e.tag]||0,e.grade)});return g}
+function latestField(p,key,at=now()){const s=scoresIn(p,48,at).filter(e=>e[key]!=null);return s.length?s[s.length-1][key]:p[key]}
+const KPI={
+ AQS:{label:'AQS 止痛品質分數',short:'AQS',all:true,unit:'/100',lp:true,
+  val:(p,at)=>aqs(p,at).score,fmt:v=>v==null?'--':String(Math.round(v)),
+  sub:(p,at)=>{const a=aqs(p,at);return a.capped?'🔴 窗內有安全事件,上限 50':a.missing.length?'資料不足:'+a.missing.join('、'):'六面向加權 · 24 h 滾動'},
+  bad:(v,p,at)=>v!=null&&(v<60||aqs(p,at).capped),
+  exp:'六面向加權(疼痛控制 35 / 功能 15 / 副作用 20 / 幫浦效率或阻斷效果 10 / 服務時效 10 / 病人觀點 10),缺資料的面向不計入並重新標準化;窗內任一 S 事件 → 上限 50。影子模式 ≥3 個月,以護理師 E/G/F/P 校準權重後才可用於科級品質,不作警報。'},
+ K1:{label:'Demand : Delivery',short:'D:D',pump:true,unit:'次/h',lp:true,
+  val:(p,at)=>{const d=delta(p,4,at);return d?d.dem/d.h:null},
+  fmt:(v,p,at)=>{const d=delta(p,4,at);return d?`${Math.round(d.dem)} / ${Math.round(d.del)}`:'--'},
+  sub:(p,at)=>{const d=delta(p,4,at);if(!d)return '尚無抄錄';const r=d.dem?d.del/d.dem:1;return `近 ${d.h.toFixed(0)} h · ${(d.dem/d.h).toFixed(1)} 次/h · 給藥率 ${Math.round(r*100)}%`},
+  bad:(v,p,at)=>{const d=delta(p,4,at);return !!d&&d.dem/d.h>=ALERT.demHigh&&(d.dem?d.del/d.dem:1)<ALERT.deliverLow},
+  exp:'相鄰兩次幫浦抄錄的 Δdemand / Δdelivery;按壓頻繁且給藥率低 = 被 lockout 擋住,止痛可能不足;按壓少卻痛 = 不會按或怕按。趨勢圖畫每小時按壓次數。'},
+ K2:{label:'近 4 h 消耗 vs 上限',short:'4h/U',pump:true,unit:'%',lp:true,
+  val:(p,at)=>{const d=delta(p,4,at),m=pumpOf(p);return d&&m&&m.U?d.total/m.U*100:null},
+  fmt:(v,p,at)=>{const d=delta(p,4,at),m=pumpOf(p);return d&&m?`${d.total.toFixed(1)} / ${m.U} mL`:'--'},
+  sub:(p,at)=>{const v=KPI.K2.val(p,at);return v==null?'尚無抄錄':`${Math.round(v)}% 上限 · 連續命中 → 檢討參數`},
+  bad:v=>v!=null&&v>=ALERT.limitHit*100,
+  exp:'近 4 h 給藥量 ÷ 4 h 上限 U。連續接近或命中上限代表現有 bolus / lockout 跟不上需求,或病人按壓習慣問題;先看 POSS / RR 再決定調高。'},
+ K3:{label:'24 h 消耗量',short:'24h',pump:true,unit:'mL',gate:true,
+  val:(p,at)=>{const d=delta(p,24,at);return d?d.total:null},fmt:v=>v==null?'--':v.toFixed(1)+' mL',
+  sub:()=>'mg / mcg 換算待配方確認(N-D12)',bad:()=>false,
+  exp:'24 h 內幫浦總給藥 mL。濃度確認前不換算 mg / mcg,不計 MME。'},
+ K4:{label:'NRS 控制率(24 h)',short:'控制率',all:true,unit:'%',lp:true,
+  val:(p,at)=>{const s=scoresIn(p,24,at);return s.length?s.filter(e=>e.rest<=3).length/s.length*100:null},fmt:v=>v==null?'--':Math.round(v)+'%',
+  sub:(p,at)=>{const s=scoresIn(p,24,at);return `${s.length} 次評估中休息痛 ≤3 的比例`},bad:v=>v!=null&&v<ALERT.ctrlLow,
+  exp:'24 h 內所有評估(APS、病房、病人 QR)中休息痛 ≤3 的比例;活動痛另於 AQS 的 A 面向計入。'},
+ K5:{label:'調整 / rescue 次數',short:'調整',pump:true,unit:'次',lp:true,
+  val:(p,at)=>evtsIn(p,24,at,'M').length,fmt:v=>v+' 次',sub:()=>'24 h 內 M 事件數(參數、配方、rescue、+PO)',bad:v=>v>=3,
+  exp:'24 h 內止痛調整事件數,反映不穩定度;高值不一定壞,但要看調整後 NRS 是否下降。'},
+ K6:{label:'距上次評估',short:'逾時',all:true,unit:'h',lp:true,
+  val:(p,at)=>{const s=scoresIn(p,96,at);return s.length?(at-s[s.length-1].t)/HR:null},fmt:v=>v==null?'--':(v<1?Math.round(v*60)+' 分':v.toFixed(1)+' h'),
+  sub:()=>`> ${ALERT.overdueH} h 轉灰態(逾期不是穩定)`,bad:v=>v!=null&&v>ALERT.overdueH,
+  exp:'距最近一次任何來源評估的時間;超過門檻卡片轉灰並列入 🟡 清單。'},
+ K7:{label:'副作用負擔',short:'副作用',all:true,unit:'分',lp:true,
+  val:(p,at)=>{const g=sfxGrades(p,24,at);let s=0;Object.values(g).forEach(x=>s+=x);const poss=latestField(p,'poss',at);if(poss>=2)s+=2;return s},
+  fmt:(v,p,at)=>{const n=Object.keys(sfxGrades(p,24,at)).length;return n?`${n} 項`:'無'},
+  sub:(p,at)=>{const g=sfxGrades(p,24,at);const t=Object.entries(g).map(([k,v])=>`${k}${v}`).join(' · ');return t||'24 h 內無副作用紀錄'},bad:v=>v>=3,
+  exp:'24 h 內各副作用最高等級(0–3)加總,POSS ≥2 另加 2;等級 3 的單一副作用即應處理。'},
+ K8:{label:'預估藥袋耗盡',short:'藥袋',pump:true,unit:'h',lp:true,
+  val:(p,at)=>{const d=delta(p,4,at);if(!d||d.total<=0)return null;return d.res/(d.total/d.h)},fmt:v=>v==null?'--':(v>48?'>48 h':v.toFixed(1)+' h'),
+  sub:(p,at)=>{const d=delta(p,4,at);return d?`餘量 ${Math.round(d.res)} mL ÷ 近 4 h 速率`:'尚無抄錄'},bad:v=>v!=null&&v<ALERT.resLowH,
+  exp:'藥袋餘量 ÷ 近 4 h 平均消耗速率,用來排程換袋、減少夜間呼叫(營運指標)。'},
+ RT:{label:'反應時間中位數',short:'反應',all:true,unit:'分',lp:true,
+  val:(p,at)=>{const ps=[];p.evs.filter(e=>e.type==='SCORE'&&e.src==='QR'&&e.rest>=ALERT.nrsRed&&e.t<=at&&e.t>at-24*HR).forEach(v=>{const nx=p.evs.find(e=>e.type==='EVT'&&(e.cat==='M'||e.cat==='F')&&e.t>=v.t&&e.t-v.t<=90*MIN);if(nx)ps.push((nx.t-v.t)/MIN)});if(!ps.length)return null;ps.sort((a,b)=>a-b);return ps[Math.floor(ps.length/2)]},
+  fmt:v=>v==null?'--':Math.round(v)+' 分',sub:()=>'病人回報 ≥7 → 下一筆 M / F 事件',bad:v=>v!=null&&v>ALERT.rtSlow,
+  exp:'病人 QR 回報重度疼痛到 APS 處置或聯繫的中位時間(D7:中位數不用平均)。'},
+ AD:{label:'評估依從率',short:'依從',all:true,unit:'%',lp:true,
+  val:(p,at)=>{let n=0;for(let k=0;k<6;k++){if(scoresIn(p,4,at-k*4*HR).length)n++}return n/6*100},fmt:v=>Math.round(v)+'%',
+  sub:()=>'24 h 內每 4 h 區間有評估的比例',bad:v=>v<ALERT.adLow,
+  exp:'病房常規 q4h 評估的落實程度;缺評估本身是訊號。'},
+ NB1:{label:'阻斷時效',short:'時效',block:true,unit:'h',lp:true,
+  val:(p,at)=>{const b=blocksOf(p)[0];if(!b||at<b.start)return null;const off=p.evs.find(e=>e.type==='SCORE'&&e.t>b.start&&e.t<=at&&e.rest>=ALERT.nrsYel);return ((off?off.t:at)-b.start)/HR},
+  fmt:(v,p,at)=>{if(v==null)return '--';const b=blocksOf(p)[0];const off=p.evs.find(e=>e.type==='SCORE'&&e.t>b.start&&e.t<=at&&e.rest>=ALERT.nrsYel);return (off?'':'≥')+v.toFixed(1)+' h'},
+  sub:(p,at)=>{const b=blocksOf(p)[0];if(!b)return '';const off=p.evs.find(e=>e.type==='SCORE'&&e.t>b.start&&e.t<=at&&e.rest>=ALERT.nrsYel);return off?`施打 → 首次休息痛 ≥${ALERT.nrsYel}(${hm(off.t)})`:'持續中:尚未出現休息痛 ≥4'},
+  bad:v=>v!=null&&v<ALERT.nb1Short,
+  exp:'施打時間到第一次休息痛 ≥4(或首次 rescue)的時數;太短代表阻斷不完全或消退早,提前加口服。'},
+ NB2:{label:'反彈痛',short:'反彈',block:true,unit:'',lp:true,
+  val:(p,at)=>{const b=blocksOf(p)[0];if(!b)return null;const s=p.evs.filter(e=>e.type==='SCORE'&&e.t>b.start&&e.t<=at);for(let i=1;i<s.length;i++){if(s[i-1].rest<=3&&s[i].rest>=ALERT.nrsRed&&s[i].t-s[i-1].t<=4*HR)return 1}return 0},
+  fmt:v=>v==null?'--':v?'有':'無',sub:()=>`阻斷後 4 h 內 NRS 自 ≤3 跳至 ≥${ALERT.nrsRed}`,bad:v=>v===1,
+  exp:'阻斷消退時疼痛急升;出現即建議當科預先加口服止痛,並列 🟠 推播。'},
+ NB3:{label:'運動恢復',short:'運動',block:true,unit:'',lp:false,
+  val:(p,at)=>{const mp=latestField(p,'mp',at)||p.mp||[5,5,5,5];return Math.min(...mp)},fmt:v=>v==null?'--':(v>=4?'已恢復':'MP '+v),
+  sub:p=>`四肢 MP ${(p.mp||[]).join(' / ')} · 跌倒防護`,bad:v=>v!=null&&v<4,
+  exp:'四肢 MRC 肌力最低值;下肢阻斷後 MP <4 先不下床,列跌倒防護。'},
+};
+function aqs(p,at=now()){
+  const parts={},missing=[];const sc=scoresIn(p,24,at);
+  if(sc.length){const pr=sc.filter(e=>e.rest<=3).length/sc.length,pm=sc.filter(e=>(e.cough!=null?e.cough:(e.move!=null?e.move:e.rest))<=4).length/sc.length;parts.A={pts:20*pr+15*pm,w:AQS_W.A,zh:'疼痛控制'}}else missing.push('疼痛');
+  const fas=latestField(p,'fas',at);if(fas)parts.B={pts:{A:15,B:8,C:0}[fas],w:AQS_W.B,zh:'功能'};else missing.push('功能');
+  const g=sfxGrades(p,24,at);let c=20;Object.values(g).forEach(v=>c-=v>=3?20:v*2.5);const poss=latestField(p,'poss',at);if(poss>=2)c-=5;parts.C={pts:Math.max(0,c),w:AQS_W.C,zh:'副作用'};
+  if(pumpOf(p)){if(delta(p,4,at)){let d=10;if(KPI.K1.bad(null,p,at))d-=4;const k2=KPI.K2.val(p,at);if(k2!=null&&k2>=100)d-=3;parts.D={pts:Math.max(0,d),w:AQS_W.D,zh:'幫浦效率'}}else missing.push('幫浦抄錄')}
+  else if(blocksOf(p).length){let d=10;if(KPI.NB2.val(p,at)===1)d-=5;const nb1=KPI.NB1.val(p,at);if(nb1!=null&&nb1<ALERT.nb1Short)d-=3;parts.D={pts:Math.max(0,d),w:AQS_W.D,zh:'阻斷效果'}}
+  let e=10*KPI.AD.val(p,at)/100;const k6=KPI.K6.val(p,at);if(k6!=null&&k6>ALERT.overdueH)e-=5;const rt=KPI.RT.val(p,at);if(rt!=null&&rt>ALERT.rtSlow)e-=3;parts.E={pts:Math.max(0,e),w:AQS_W.E,zh:'服務時效'};
+  const sat=latestField(p,'sat',at);if(sat)parts.F={pts:{E:10,G:7,F:3,P:0}[sat],w:AQS_W.F,zh:'病人觀點'};else missing.push('滿意度');
+  const W=Object.values(parts).reduce((a,x)=>a+x.w,0),S=Object.values(parts).reduce((a,x)=>a+x.pts,0);
+  let score=W?S/W*100:null;const capped=evtsIn(p,24,at,'S').length>0;if(capped&&score!=null)score=Math.min(score,50);
+  return {score,parts,missing,capped};
+}
+function pcaState(p){const m=pumpOf(p);if(!m)return null;const d=delta(p,4),ls=lastScore(p);if(!d||!ls)return {k:'',t:'PCA 狀態:尚無抄錄'};
+  const high=ls.rest>=ALERT.nrsYel,dem=d.dem/d.h>=ALERT.demHigh,lim=(d.dem?d.del/d.dem:1)<ALERT.deliverLow;
+  if(high&&dem&&lim)return{k:'warn',t:'需求高·受限 → 檢討 B↑ / L↓(先看 POSS/RR)'};if(high&&!dem)return{k:'warn',t:'痛·按少 → 衛教 / 評估為何不按'};if(!high&&dem)return{k:'',t:'不痛·按多 → 代按 / 焦慮 / 習慣?'};return{k:'',t:'穩定 → 可考慮降階'}}
+function kpiList(p){const pump=!!pumpOf(p),blk=blocksOf(p).length>0;
+  const tierB=pump?['AQS','K1','K2','K4','K7']:['AQS','NB1','NB2','K4','K7'];
+  const tierC=['K3','K5','K6','K8','RT','AD','NB1','NB2','NB3'].filter(k=>!tierB.includes(k)&&((KPI[k].all)||(KPI[k].pump&&pump)||(KPI[k].block&&blk)));
+  return {tierB,tierC}}
+
+/* ═════════ 卡通人形(區域式身體圖)產生器 ═════════
+   base 座標為「病人右側、正面圖像左側」;左側鏡射;背面圖左右互換。viewBox 200×440。 */
+const REGIONS=[
+ {id:'head',zh:'頭 / 臉',g:'頭頸',v:'f',sh:['e',100,40,25,30]},{id:'head_b',zh:'後腦',g:'頭頸',v:'b',sh:['e',100,40,25,30]},
+ {id:'neck',zh:'頸前',g:'頭頸',v:'f',sh:['r',90,68,20,16,4]},{id:'neck_b',zh:'頸後',g:'頭頸',v:'b',sh:['r',90,68,20,16,4]},
+ {id:'shoulder',zh:'肩',g:'上肢',v:'fb',side:1,sh:['e',64,98,15,12]},
+ {id:'chest',zh:'前胸',g:'胸',v:'f',side:1,sh:['r',74,86,22,52,6]},{id:'sternum',zh:'胸骨正中',g:'胸',v:'f',sh:['r',96,86,8,52,2]},
+ {id:'flank',zh:'側胸',g:'胸',v:'f',side:1,sh:['r',64,112,10,26,3]},{id:'uback',zh:'上背',g:'胸',v:'b',sh:['r',74,86,52,54,6]},
+ {id:'abd_U',zh:'上腹',g:'腹',v:'f',sh:['r',74,140,52,26,4]},{id:'umb',zh:'臍周',g:'腹',v:'f',sh:['e',100,172,8,8]},{id:'abd_L',zh:'下腹',g:'腹',v:'f',sh:['r',74,180,52,24,4]},
+ {id:'labd',zh:'側腹',g:'腹',v:'f',side:1,sh:['r',64,140,10,64,3]},{id:'lback',zh:'腰背',g:'腹',v:'b',sh:['r',74,140,52,64,4]},
+ {id:'hip',zh:'髖',g:'下肢',v:'fb',side:1,sh:['r',60,204,14,26,5]},
+ {id:'groin',zh:'鼠蹊',g:'會陰骨盆',v:'f',side:1,sh:['r',76,206,18,18,4]},{id:'perineum',zh:'會陰',g:'會陰骨盆',v:'f',sh:['r',94,214,12,14,4]},
+ {id:'butt',zh:'臀',g:'會陰骨盆',v:'b',side:1,sh:['r',74,204,25,34,8]},
+ {id:'uarm',zh:'上臂',g:'上肢',v:'fb',side:1,sh:['r',48,110,16,44,7]},{id:'elbow',zh:'手肘',g:'上肢',v:'fb',side:1,sh:['e',56,160,9,9]},
+ {id:'farm',zh:'前臂',g:'上肢',v:'fb',side:1,sh:['r',48,168,16,44,7]},{id:'wrist',zh:'手腕',g:'上肢',v:'fb',side:1,sh:['r',50,212,12,8,3]},{id:'hand',zh:'手',g:'上肢',v:'fb',side:1,sh:['e',56,232,10,14]},
+ {id:'thigh_out',zh:'大腿外側',g:'下肢',v:'f',side:1,sh:['r',70,232,14,74,4]},{id:'thigh_in',zh:'大腿內側',g:'下肢',v:'f',side:1,sh:['r',84,232,14,74,4]},{id:'thigh_b',zh:'大腿後側',g:'下肢',v:'b',side:1,sh:['r',70,240,28,66,4]},
+ {id:'knee_out',zh:'膝外側',g:'下肢',v:'f',side:1,sh:['r',70,306,14,24,5]},{id:'knee_in',zh:'膝內側',g:'下肢',v:'f',side:1,sh:['r',84,306,14,24,5]},{id:'knee_b',zh:'膝後',g:'下肢',v:'b',side:1,sh:['r',70,306,28,24,5]},
+ {id:'shin_out',zh:'小腿外側',g:'下肢',v:'f',side:1,sh:['r',70,330,14,70,4]},{id:'shin_in',zh:'小腿內側',g:'下肢',v:'f',side:1,sh:['r',84,330,14,70,4]},{id:'calf',zh:'小腿後側',g:'下肢',v:'b',side:1,sh:['r',70,330,28,70,4]},
+ {id:'ankle_out',zh:'踝外側',g:'下肢',v:'f',side:1,sh:['r',70,400,14,12,3]},{id:'ankle_in',zh:'踝內側',g:'下肢',v:'f',side:1,sh:['r',84,400,14,12,3]},{id:'heel',zh:'腳跟',g:'下肢',v:'b',side:1,sh:['r',70,400,28,12,3]},
+ {id:'foot',zh:'足背',g:'下肢',v:'f',side:1,sh:['e',84,424,16,10]},{id:'sole',zh:'足底',g:'下肢',v:'b',side:1,sh:['e',84,424,16,10]},
+];
+const REG_BY=Object.fromEntries(REGIONS.map(r=>[r.id,r]));
+const SIDE_ZH={R:'右',L:'左'};
+function regZh(inst){const m=inst.match(/^(.*)_(R|L)$/);if(m&&REG_BY[m[1]])return SIDE_ZH[m[2]]+REG_BY[m[1]].zh;return REG_BY[inst]?REG_BY[inst].zh:inst}
+function regView(inst){const m=inst.match(/^(.*)_(R|L)$/);const r=REG_BY[m?m[1]:inst];return r?r.v:'f'}
+function regGroup(inst){const m=inst.match(/^(.*)_(R|L)$/);const r=REG_BY[m?m[1]:inst];return r?r.g:''}
+function shapeSvg(r,side,view,attrs){const [k,...a]=r.sh;const mirror=(side==='L'&&view==='f')||(side==='R'&&view==='b');
+  if(k==='r'){let [x,y,w,h,rx]=a;if(mirror)x=200-x-w;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||0}" ${attrs}/>`}
+  let [cx,cy,rx,ry]=a;if(mirror)cx=200-cx;return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" ${attrs}/>`}
+const SIL='M100 10c-14 0-25 13-25 30s11 32 25 32 25-15 25-32-11-30-25-30zM90 70h20v14H90zM50 100c0-10 22-16 50-16s50 6 50 16v108c0 12-10 18-16 18h-68c-6 0-16-6-16-18zM48 108h18v128c0 10-18 10-18 0zM134 108h18v128c0 10-18 10-18 0zM68 230h32v172c0 10-32 10-32 0zM100 230h32v172c0 10-32 10-32 0zM66 416h36v12c0 8-36 8-36 0zM98 416h36v12c0 8-36 8-36 0z';
+const nrsFill=v=>v>=7?'#e03a2f':v>=4?'#f2b705':v>=1?'#8fd3a5':'#dfe6ee';
+function bodySVG(opt){const view=opt.view||'f',crop=opt.crop||[0,0,200,440],sz=opt.size||'';let out='';
+  out+=`<path d="${SIL}" fill="#f7e9dc" stroke="#b9a08e" stroke-width="1.2" stroke-linejoin="round"/>`;
+  if(view==='f')out+=`<circle cx="91" cy="38" r="2.2" fill="#2b3440"/><circle cx="109" cy="38" r="2.2" fill="#2b3440"/><path d="M93 50q7 5 14 0" fill="none" stroke="#2b3440" stroke-width="1.5" stroke-linecap="round"/><path d="M75 34c4-16 46-16 50 0" fill="#5a4636"/>`;
+  else out+=`<path d="M75 36c2-22 48-22 50 0v10c-10-8-40-8-50 0z" fill="#5a4636"/>`;
+  REGIONS.filter(r=>r.v.includes(view)).forEach(r=>{(r.side?['R','L']:['']).forEach(s=>{const inst=s?r.id+'_'+s:r.id;const c=opt.fill?opt.fill(inst):null;const hi=opt.hi&&opt.hi.has(inst);
+    const fill=c||(hi?'#2f55a4':'rgba(255,255,255,0)');const stroke=hi?'#1c2b4a':'rgba(31,58,138,.35)';
+    out+=shapeSvg(r,s,view,`class="region" data-id="${inst}" fill="${fill}" stroke="${stroke}" stroke-width="${hi?1.6:.7}"${opt.click?` role="button" tabindex="0" aria-label="${regZh(inst)}"`:''}`)})});
+  const lab=view==='f'?['右','左']:['左','右'];out+=`<text x="8" y="14" font-size="11" fill="#66727f" font-weight="800">${lab[0]}</text><text x="192" y="14" font-size="11" fill="#66727f" font-weight="800" text-anchor="end">${lab[1]}</text>`;
+  return `<svg viewBox="${crop.join(' ')}" ${sz} role="img" aria-label="${view==='f'?'正面':'背面'}身體圖" xmlns="http://www.w3.org/2000/svg">${out}</svg>`}
+/* 病人端部位樹:大區 → 側別 → 細部(每格一張縮圖) */
+const PT_GROUPS=[
+ {g:'頭頸',ids:['head','neck'],view:'f',side:false,crop:[55,5,90,85],subs:[{zh:'頭 / 臉',ids:['head'],view:'f'},{zh:'後腦',ids:['head_b'],view:'b'},{zh:'頸前',ids:['neck'],view:'f'},{zh:'頸後',ids:['neck_b'],view:'b'}]},
+ {g:'胸',ids:['chest_R','chest_L','sternum'],view:'f',side:true,crop:[55,78,90,66],subs:[{zh:'前胸',ids:['chest'],view:'f'},{zh:'胸骨正中',ids:['sternum'],view:'f',noSide:true},{zh:'側胸',ids:['flank'],view:'f'},{zh:'上背',ids:['uback'],view:'b',noSide:true}]},
+ {g:'腹',ids:['abd_U','abd_L','umb'],view:'f',side:true,crop:[55,134,90,74],subs:[{zh:'上腹',ids:['abd_U'],view:'f',noSide:true},{zh:'臍周',ids:['umb'],view:'f',noSide:true},{zh:'下腹',ids:['abd_L'],view:'f',noSide:true},{zh:'側腹',ids:['labd'],view:'f'},{zh:'腰背',ids:['lback'],view:'b',noSide:true}]},
+ {g:'會陰骨盆',ids:['groin_R','groin_L','perineum'],view:'f',side:true,crop:[50,196,100,50],subs:[{zh:'鼠蹊',ids:['groin'],view:'f'},{zh:'會陰',ids:['perineum'],view:'f',noSide:true},{zh:'臀',ids:['butt'],view:'b'},{zh:'髖',ids:['hip'],view:'f'}]},
+ {g:'上肢',ids:['uarm_R','farm_R','hand_R','uarm_L','farm_L','hand_L'],view:'f',side:true,crop:[40,84,120,170],subs:[{zh:'肩',ids:['shoulder'],view:'f'},{zh:'上臂',ids:['uarm'],view:'f'},{zh:'手肘',ids:['elbow'],view:'f'},{zh:'前臂',ids:['farm'],view:'f'},{zh:'手腕',ids:['wrist'],view:'f'},{zh:'手',ids:['hand'],view:'f'}]},
+ {g:'下肢',ids:['thigh_out_R','thigh_in_R','shin_out_R','shin_in_R','thigh_out_L','thigh_in_L','shin_out_L','shin_in_L'],view:'f',side:true,crop:[50,224,100,216],subs:[{zh:'髖',ids:['hip'],view:'f'},{zh:'大腿前',ids:['thigh_out','thigh_in'],view:'f'},{zh:'大腿內側',ids:['thigh_in'],view:'f'},{zh:'大腿外側',ids:['thigh_out'],view:'f'},{zh:'大腿後側',ids:['thigh_b'],view:'b'},{zh:'膝前',ids:['knee_out','knee_in'],view:'f'},{zh:'膝內側',ids:['knee_in'],view:'f'},{zh:'膝外側',ids:['knee_out'],view:'f'},{zh:'膝後',ids:['knee_b'],view:'b'},{zh:'小腿前',ids:['shin_out','shin_in'],view:'f'},{zh:'小腿內側',ids:['shin_in'],view:'f'},{zh:'小腿外側',ids:['shin_out'],view:'f'},{zh:'小腿後側',ids:['calf'],view:'b'},{zh:'踝內側',ids:['ankle_in'],view:'f'},{zh:'踝外側',ids:['ankle_out'],view:'f'},{zh:'足背',ids:['foot'],view:'f'},{zh:'足底',ids:['sole'],view:'b'}]},
+];
+const SCAT_GROUP={1:'頭頸',2:'胸',3:'腹',4:'腹',5:'腹',6:'下肢'};
+const SCAT_SIDE_FROM_SURG=p=>/右/.test(p.surg)?'R':/左/.test(p.surg)?'L':'';
+function thumb(ids,view,crop){return bodySVG({view,crop,hi:new Set(ids)})}
+/* 火柴人(MP 四肢)小圖 */
+function stickSVG(mp){const c=v=>v>=4?'#3ba55d':v>=2?'#f2b705':'#e03a2f';const [ru,lu,rl,ll]=mp;
+  return `<svg viewBox="0 0 70 110" role="img" aria-label="四肢肌力火柴人"><circle cx="35" cy="14" r="9" fill="none" stroke="#2b3440" stroke-width="2.5"/><path d="M35 23v38" stroke="#2b3440" stroke-width="2.5" stroke-linecap="round"/>
+   <path d="M35 32L12 50" stroke="${c(ru)}" stroke-width="4" stroke-linecap="round"/><path d="M35 32l23 18" stroke="${c(lu)}" stroke-width="4" stroke-linecap="round"/>
+   <path d="M35 61L18 98" stroke="${c(rl)}" stroke-width="4" stroke-linecap="round"/><path d="M35 61l17 37" stroke="${c(ll)}" stroke-width="4" stroke-linecap="round"/>
+   <text x="6" y="44" font-size="9" font-weight="800" fill="#44525e">R${ru}</text><text x="52" y="44" font-size="9" font-weight="800" fill="#44525e">L${lu}</text><text x="4" y="106" font-size="9" font-weight="800" fill="#44525e">R${rl}</text><text x="52" y="106" font-size="9" font-weight="800" fill="#44525e">L${ll}</text></svg>`}
+function mpWidget(containerId,prefix,mp){const el=$(containerId);el.innerHTML=`<div id="${prefix}-fig">${stickSVG(mp)}</div><div class="g">${['RU 右上','LU 左上','RL 右下','LL 左下'].map((l,i)=>`<div><label for="${prefix}-${i}">${l}</label><select id="${prefix}-${i}">${[0,1,2,3,4,5].map(v=>`<option${v===mp[i]?' selected':''}>${v}</option>`).join('')}</select></div>`).join('')}</div>`;
+  for(let i=0;i<4;i++)$(`${prefix}-${i}`).onchange=()=>{$(`${prefix}-fig`).innerHTML=stickSVG(mpRead(prefix))}}
+const mpRead=prefix=>[0,1,2,3].map(i=>+$(`${prefix}-${i}`).value);
+
+/* ═════════ 登入 / 角色(分層權限示範) ═════════ */
+const ROLE_HINT={APS:'疼痛科 / APS 醫師:看全院所有科、所有病人;可做訪視紀錄、參數變更、登錄與結案。',APSN:'APS 護理師:看全院;可做訪視紀錄、幫浦抄錄、快速評估、登錄與結案。',WARD:'病房護理師:只看本病房;可做快速評估、副作用與設備事件。',DOC:'當科主治:分層權限,只看自己主治的病人(App 強制篩選、不可解除);唯讀,可收「建議加強止痛」。'};
+function roleChanged(){const r=$('f-role').value;$('f-docwrap').hidden=r!=='DOC';$('f-wardwrap').hidden=r!=='WARD';$('f-hint').textContent=ROLE_HINT[r]}
+function initLogin(){$('f-doc').innerHTML=Object.keys(DOCS).map(d=>`<option value="${d}">${d}(${DOCS[d]})</option>`).join('');$('f-ward').innerHTML=WARDS.map(w=>`<option>${w}</option>`).join('');roleChanged()}
+function login(){ROLE=$('f-role').value;ME=ROLE==='DOC'?$('f-doc').value:'';MYWARD=ROLE==='WARD'?$('f-ward').value:'';
+  const h=new Date().getHours();const who={APS:'APS 醫師',APSN:'APS 護理師',WARD:`${MYWARD} 護理師`,DOC:ME+' 醫師'}[ROLE];
+  $('greet').textContent=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
+  flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',light:''};buildFilters();go('scr-dash');render();
+  toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',3200)}
+function logout(){go('scr-login')}
+function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播開啟':'推播關閉';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
+function toggleMask(){masked=!masked;render();if(!$('detail-ov').hidden)drawDetail();toast('info',masked?'🙈 姓名遮蔽:開(點 logo 可切換)':'👁 姓名遮蔽:關',1800)}
+function manualRefresh(){const bar=$('syncbar');bar.classList.add('on');setTimeout(()=>{bar.classList.remove('on');render();if(!$('detail-ov').hidden)drawDetail();toast('info','↻ 燈號已重整(示範:正式版重新讀取 Census 快照)',2200)},600)}
+
+/* ═════════ 篩選列(棟別 / 科別 / 醫師 / 模式 / 燈號,AND 組合) ═════════ */
+let flt={bld:new Set(['全']),dept:'',doc:'',mode:'',light:''};
+function buildFilters(){
+  $('f-bld').innerHTML='<span class="lab">棟別</span>'+['全',...BLDS].map(x=>`<button class="chip${flt.bld.has(x)?' on':''}" data-b="${x}" onclick="toggleBld('${x}')">${x}</button>`).join('')+(canWrite()?'<button class="chip add" onclick="openUnit(null)">＋ 登錄</button>':'');
+  $('f-dept').innerHTML='<option value="">全部科別</option>'+DEPTS.map(d=>`<option${flt.dept===d?' selected':''}>${d}</option>`).join('');
+  $('f-docf').innerHTML='<option value="">全部醫師</option>'+Object.keys(DOCS).map(d=>`<option${flt.doc===d?' selected':''}>${d}</option>`).join('');
+  $('f-docf').disabled=ROLE==='DOC';
+  $('f-mode').innerHTML='<option value="">全部模式</option>'+['IV-PCA','PCEA','cNB','NB'].map(m=>`<option${flt.mode===m?' selected':''}>${m}</option>`).join('');
+  $('f-light').innerHTML='<option value="">全部燈號</option><option value="red">🔴 紅</option><option value="stale">⚪ 灰(逾期)</option><option value="yellow">🟡 黃</option><option value="green">🟢 綠</option>';
+  $('rolebar').innerHTML={APS:'疼痛科 / APS · 全院',APSN:'APS 護理師 · 全院',WARD:`病房護理師 · <span class="lock">🏥 僅 ${MYWARD} 病房</span>`,DOC:`當科主治 ${ME} · <span class="lock">🔒 僅本人病人(不可解除)</span>`}[ROLE]+' <span style="font-weight:600;color:#66727f">· Phase 0 為 App 層篩選,列級安全需 Dataverse</span>'}
+function toggleBld(x){if(x==='全')flt.bld=new Set(['全']);else{flt.bld.delete('全');if(flt.bld.has(x))flt.bld.delete(x);else flt.bld.add(x);if(!flt.bld.size)flt.bld.add('全')}
+  document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));render()}
+function applyFilters(){flt.dept=$('f-dept').value;flt.doc=ROLE==='DOC'?ME:$('f-docf').value;flt.mode=$('f-mode').value;flt.light=$('f-light').value;render()}
+function visible(p){if(p.closed)return false;if(ROLE==='DOC'&&p.doc!==ME)return false;if(ROLE==='WARD'&&p.ward!==MYWARD)return false;
+  if(!flt.bld.has('全')&&!flt.bld.has(p.bld))return false;if(flt.dept&&p.dept!==flt.dept)return false;if(flt.doc&&p.doc!==flt.doc)return false;
+  if(flt.mode&&!p.mods.some(m=>(m.type==='IVPCA'?'IV-PCA':m.type)===flt.mode))return false;if(flt.light&&lightOf(p)!==flt.light)return false;return true}
+
+/* ═════════ 儀表板病人卡 ═════════ */
+const PENCIL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>`;
+const podOf=p=>{const op=new Date(now()-p.opH*HR),t=new Date();op.setHours(0,0,0,0);t.setHours(0,0,0,0);return Math.max(0,Math.round((t-op)/(24*HR)))};
+function sfxBadges(p){const g=sfxGrades(p,24);const b=Object.entries(g).map(([k,v])=>`<span class="badge">${k}${v}</span>`);
+  const E=evtsIn(p,8,now(),'E');if(E.length)b.push(`<span class="badge e">⚠ ${esc(E[E.length-1].tag)}</span>`);
+  const S=evtsIn(p,4,now(),'S');if(S.length)b.push(`<span class="badge s">🔴 ${esc(S[S.length-1].tag)}</span>`);
+  const k6=KPI.K6.val(p,now());if(k6!=null&&k6>ALERT.overdueH)b.push(`<span class="badge g">⏱ 逾期 ${k6.toFixed(1)} h</span>`);
+  const k8=KPI.K8.val(p,now());if(k8!=null&&k8<ALERT.resLowH)b.push(`<span class="badge y">🧪 藥袋 ${k8.toFixed(1)} h</span>`);
+  const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge s">⏸ 幫浦暫停</span>`);
+  if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈痛</span>`);
+  return b.join('')}
+function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0};
+  const list=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p)})).sort((a,b)=>LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
+  list.forEach(({p,l,ls})=>{cnt[l]++;const pumps=pumpsOf(p),blks=blocksOf(p);
+    const card=document.createElement('div');card.className='pcard';
+    const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'尚無抄錄':'');
+    card.innerHTML=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><span class="bc-edit">${PENCIL}編輯</span></div>
+      <div class="bc-body">
+        <div class="sub">${esc(p.surg)} · POD${podOf(p)} · ${esc(p.dept)} ${esc(p.doc)}</div>
+        ${pumps.map((m,i)=>`<div class="pline${i===0?' first':''}"><span class="mchip">${modLabel(m)}</span> ${esc(recipeFull(m))}<br><span class="pchip">${esc(paramStr(m))}</span> <span class="pm" style="font-size:10.5px;color:#8b98a3">${m.mode||''}${m.paused?' · 暫停':''}</span></div>`).join('')}
+        ${blks.map((m,i)=>`<div class="pline block${(!pumps.length&&i===0)?' first':''}"><span class="mchip nb">NB</span> <b>${esc(blockStr(m))}</b> · <span class="mono" style="font-size:11.5px">${esc(m.recipe)}</span> · 施打後 ${((now()-m.start)/HR).toFixed(0)} h</div>`).join('')}
+        <div class="state">評估 ${ls?hm(ls.t)+'('+ago(ls.t)+')':'--'}${ls&&ls.src?' · '+ls.src:''}${dd?' · '+dd:''}</div>
+        <div class="icons">${sfxBadges(p)}</div>
+        <div class="nrs2"><div class="nrs ${ls?cls(ls.rest):'stale'}">${ls?ls.rest:'--'}</div><div class="mv">動 ${ls&&ls.move!=null?ls.move:'--'}</div></div>
+      </div>`;
+    card.querySelector('.bc-head').onclick=e=>{if(e.target.closest('.bc-edit'))openUnit(p.id);else openInfo(p.id)};
+    card.querySelector('.bc-body').onclick=()=>openDetail(p.id);
+    g.appendChild(card)});
+  if(!list.length)g.innerHTML='<div class="emptymsg">此篩選條件下沒有病人</div>';
+  $('c-red').textContent=cnt.red;$('c-yel').textContent=cnt.yellow;$('c-sta').textContent=cnt.stale;$('c-grn').textContent=cnt.green}
+
+/* ═════════ 詳情浮動卡:趨勢圖(可切窗 / 刻度)+ 事件層 + 按壓條 + KPI 三層 ═════════ */
+let win=1440,tick=null,chartOffset=0,curEvts=[],tipEvt=null,advOpen=false;
+const WINS=[{m:240,l:'4h',off:30,tk:30},{m:720,l:'12h',off:60,tk:60},{m:1440,l:'24h',off:120,tk:120},{m:4320,l:'72h',off:360,tk:360},{m:0,l:'全程',off:120,tk:0}];
+function openDetail(id){curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;$('fab').hidden=true;
+  $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('detail-btns').hidden=!canAssess()}
+function closeDetail(){const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on'))$('fab').hidden=false}
+function setWin(m){win=m;tick=null;chartOffset=0;hideTip();drawDetail()}
+function setTick(v){tick=v?+v:null;drawDetail()}
+function winMin(){if(win)return win;const p=byId(curPid);const st=Math.min(...p.mods.map(m=>m.start));return Math.max(240,Math.ceil((now()-st)/HR/6)*6*60+120)}
+function winCfg(){return WINS.find(w=>w.m===win)||WINS[2]}
+function panChart(d){const w=winMin();chartOffset=d===0?0:chartOffset+d*w/2;hideTip();drawDetail()}
+function drawDetail(){
+  const p=byId(curPid);const pumps=pumpsOf(p),blks=blocksOf(p);
+  $('d-title').textContent=`${p.code} (${maskName(p.name)})`;
+  $('d-sub').textContent=[...pumps.map(m=>modLabel(m)+' '+paramStr(m)),...blks.map(blockStr)].join(' ＋ ')+(pumps.length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
+  const cfg=winCfg(),W=winMin();const off=win?cfg.off:120;
+  const wEnd=now()+off*MIN+chartOffset*MIN,wStart=wEnd-W*MIN;
+  const tk=tick||(win?cfg.tk:Math.max(60,Math.round(W/12/60)*60));
+  $('winrow').innerHTML=WINS.map(w=>`<button class="${w.m===win?'on':''}" onclick="setWin(${w.m})">${w.l}</button>`).join('')+`<select aria-label="刻度" onchange="setTick(this.value)"${W>720?' disabled':''}><option value="">刻度 ${tk} 分</option>${[15,30,60,120].map(v=>`<option value="${v}"${tick===v?' selected':''}>${v} 分</option>`).join('')}</select>`;
+  const half=W/2;const halfLab=half>=60?(half/60)+' h':half+' 分';$('nav-prev').textContent=`往前 ${halfLab}`;$('nav-next').textContent=`往後 ${halfLab}`;
+  $('d-range').textContent=`${mdhm(wStart)} ~ ${mdhm(wEnd)}`;
+  const svg=$('chart');const Wd=340,H=250,L=24,R=10,T=70,B=46;const PB=H-B;   /* PB = 繪圖區底;下方 214 時間標籤、221–243 按壓條 */
+  const X=t=>L+(t-wStart)/(W*MIN)*(Wd-L-R),Y=s=>T+(10-s)/10*(PB-T);
+  let out='';
+  for(let i=0;i<=10;i+=2)out+=`<text x="4" y="${Y(i)+3}" font-size="8" fill="#8fa2bd">${i}</text><line x1="${L}" x2="${Wd-R}" y1="${Y(i)}" y2="${Y(i)}" stroke="#2a3f63" stroke-width="${i?0.5:1}" stroke-dasharray="${i?'2 3':''}"/>`;
+  out+=`<line x1="${L}" x2="${L}" y1="${T}" y2="${PB}" stroke="#6f84a6" stroke-width="1"/>`;
+  const nowT=now();const first=Math.ceil(wStart/(tk*MIN))*tk*MIN;let lastLabX=-99;
+  for(let t=first;t<=wEnd;t+=tk*MIN){const x=X(t);const isNow=Math.abs(t-nowT)<=tk*MIN/2;
+    out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${PB}" stroke="#2a3f63" stroke-width=".6" stroke-dasharray="2 3"/>`;
+    if(x-lastLabX>34){const d=new Date(t);const lab=(W>=1440&&d.getHours()===0&&d.getMinutes()===0)?`${d.getMonth()+1}/${d.getDate()}`:hm(t);out+=`<text x="${x.toFixed(1)}" y="214" font-size="${isNow?9.5:8.5}" font-weight="${isNow?'bold':'normal'}" fill="${isNow?'#f2b705':'#8fa2bd'}" text-anchor="middle">${lab}</text>`;lastLabX=x}}
+  /* 按壓頻率條:相鄰抄錄的 Δdemand ÷ Δh */
+  out+=`<text x="4" y="236" font-size="7.5" fill="#8fa2bd">按壓/h</text>`;
+  const rdz=reads(p,0).filter(r=>r.t>=wStart-48*HR&&r.t<=wEnd);
+  for(let i=1;i<rdz.length;i++){const a=rdz[i-1],b=rdz[i];if(b.dem<a.dem)continue;const h=(b.t-a.t)/HR;if(h<=0)continue;const rate=(b.dem-a.dem)/h;const x1=Math.max(L,X(a.t)),x2=Math.min(Wd-R,X(b.t));if(x2-x1<2)continue;const hh=Math.min(22,rate/8*22);
+    out+=`<rect x="${x1.toFixed(1)}" y="${(243-hh).toFixed(1)}" width="${(x2-x1-1).toFixed(1)}" height="${hh.toFixed(1)}" fill="#c9a227" opacity=".8"/>${x2-x1>18?`<text x="${((x1+x2)/2).toFixed(1)}" y="${(Math.min(240,243-hh-2)).toFixed(1)}" font-size="7.5" fill="#e8d28a" text-anchor="middle">${rate.toFixed(1)}</text>`:''}`}
+  if(!pumps.length)out+=`<text x="${Wd/2}" y="236" font-size="8" fill="#5f7394" text-anchor="middle">無幫浦模組</text>`;
+  /* 事件層:五類垂直虛線 + 線頂方框(字母 + 簡寫) */
+  const evts=p.evs.filter(e=>e.type==='EVT'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);curEvts=evts;
+  const lanes=[];let boxes='';
+  evts.forEach((e,i)=>{const x=X(e.t),col=CAT[e.cat].ch;const raw=String(e.tag);const label=e.cat+' '+(raw.length>7?raw.slice(0,6)+'…':raw);const w=Math.max(34,Math.min(78,label.length*6.4+10));
+    let lane=lanes.findIndex(rx=>x-w/2-rx>3);if(lane<0){lane=lanes.length;lanes.push(x+w/2)}else lanes[lane]=x+w/2;if(lane>2)lane=2;
+    const by=2+lane*21;
+    out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${by+18}" y2="${PB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".85"/>`;
+    boxes+=`<g class="evbox" data-i="${i}" role="button" tabindex="0" aria-label="${CAT[e.cat].zh} ${esc(raw)} ${hm(e.t)}"><rect class="hit" x="${(x-Math.max(w/2,22)).toFixed(1)}" y="${by-2}" width="${Math.max(w,46).toFixed(1)}" height="22" fill="transparent"/><rect x="${(x-w/2).toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/><text x="${x.toFixed(1)}" y="${by+12.8}" font-size="9" font-weight="bold" fill="#10213d" text-anchor="middle">${esc(label)}</text></g>`});
+  /* 分數線:休息(白實線)+ 活動 / 咳嗽(虛線) */
+  const scs=p.evs.filter(e=>e.type==='SCORE'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);
+  if(scs.length){
+    const mv=scs.filter(e=>(e.cough!=null?e.cough:e.move)!=null);const mvv=e=>e.cough!=null?e.cough:e.move;
+    if(mv.length>1)out+='<polyline fill="none" stroke="#9fb3d1" stroke-width="1.2" stroke-dasharray="4 3" points="'+mv.map(e=>X(e.t).toFixed(1)+','+Y(mvv(e)).toFixed(1)).join(' ')+'"/>';
+    mv.forEach(e=>{out+=`<rect x="${(X(e.t)-3).toFixed(1)}" y="${(Y(mvv(e))-3).toFixed(1)}" width="6" height="6" fill="#9fb3d1" stroke="#10213d" stroke-width="1"/>`});
+    if(scs.length>1)out+='<polyline fill="none" stroke="#fff" stroke-width="1.6" points="'+scs.map(e=>X(e.t).toFixed(1)+','+Y(e.rest).toFixed(1)).join(' ')+'"/>';
+    scs.forEach(e=>{const c=e.rest>=ALERT.nrsRed?'#ff5c57':e.rest>=ALERT.nrsYel?'#ffd23e':'#4cd97b';const qr=e.src==='QR';
+      out+=`<circle cx="${X(e.t).toFixed(1)}" cy="${Y(e.rest).toFixed(1)}" r="${qr?5:6}" fill="${c}" stroke="#10213d" stroke-width="${qr?2:1.2}"/>`;
+      if(e.rest>=ALERT.nrsYel||scs.length<=12)out+=`<text x="${(X(e.t)+7).toFixed(1)}" y="${(Y(e.rest)-6).toFixed(1)}" font-size="9.5" font-weight="bold" fill="${c}">${e.rest}</text>`});
+  }else if(!evts.length)out+=`<text x="${Wd/2}" y="${(T+PB)/2}" fill="#8fa2bd" font-size="11" text-anchor="middle">此區間無回報</text>`;
+  p.mods.forEach(m=>{if(m.start>=wStart&&m.start<=wEnd){const x=X(m.start);out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${PB}" stroke="#aebcd2" stroke-width="1" stroke-dasharray="1 2"/><text x="${(x+2).toFixed(1)}" y="${T+9}" font-size="7.5" fill="#aebcd2">${m.type==='NB'?'阻斷':'裝機'}</text>`}});
+  if(nowT>=wStart&&nowT<=wEnd){const nx=X(nowT);out+=`<line x1="${nx.toFixed(1)}" x2="${nx.toFixed(1)}" y1="${T}" y2="${PB}" stroke="#f2b705" stroke-width="1.5"/>`}
+  out+=boxes;svg.innerHTML=out;
+  if(tipEvt){const i=curEvts.indexOf(tipEvt);if(i>=0){const gg=svg.querySelectorAll('.evbox')[i];if(gg)gg.classList.add('sel')}else hideTip()}
+  const cnt={};evts.forEach(e=>cnt[e.cat]=(cnt[e.cat]||0)+1);
+  $('evsum').innerHTML=evts.length?'本區間事件:'+CATS.filter(c=>cnt[c]).map(c=>`<b style="color:${CAT[c].ui}">${c}×${cnt[c]}</b>`).join(' · '):'';
+  drawKpis(p)}
+const AQS_COL={A:'#2E5BBA',B:'#1E8E5A',C:'#C0392B',D:'#C77A12',E:'#6C3FB8',F:'#0e6e8c'};
+function kpiTile(k,p){const K=KPI[k],at=now(),v=K.val(p,at),bad=K.bad(v,p,at);
+  if(k==='AQS'){const a=aqs(p,at);const segs=['A','B','C','D','E','F'].map(d=>{const pt=a.parts[d];const pc=pt?Math.round(pt.pts/pt.w*100):0;return `<i style="--w:${AQS_W[d]}" title="${pt?pt.zh:'資料不足'}"><b style="--c:${pt?AQS_COL[d]:'#c9d1da'};--p:${pc}%"></b></i>`}).join('');
+    return `<button class="kpi wide" onclick="openKpi('AQS')"><div class="l"><div class="aqs-num${a.capped?' cap':''}">${K.fmt(v)}</div><div class="sub">${K.unit}</div></div><div class="r"><div class="lab">${K.label} <span class="lp">LP</span><i>›</i></div><div class="segbar">${segs}</div><div class="seglab"><span>疼痛</span><span>功能</span><span>副作用</span><span>效率</span><span>時效</span><span>病人</span></div><div class="sub">${esc(K.sub(p,at))}</div></div></button>`}
+  return `<button class="kpi" onclick="openKpi('${k}')"><div class="lab"><span>${K.label}${K.lp?' <span class="lp">LP</span>':''}${K.gate?' <span class="gate">N-D12</span>':''}</span><i>›</i></div><div class="val${bad?' bad':''}">${K.fmt(v,p,at)}</div><div class="sub">${esc(K.sub(p,at))}</div></button>`}
+function drawKpis(p){const {tierB,tierC}=kpiList(p);$('kpis').innerHTML=tierB.map(k=>kpiTile(k,p)).join('')+(advOpen?tierC.map(k=>kpiTile(k,p)).join(''):'');
+  $('advbtn').textContent=advOpen?'收合進階 ▴':`進階 ▾(${tierC.length} 項)`;
+  const st=pcaState(p);const ch=$('statechip');if(st){ch.hidden=false;ch.className='statechip'+(st.k?' '+st.k:'');ch.textContent=st.t;ch.title='PCA 狀態(四象限分類,影子模式)'}else ch.hidden=true}
+function toggleAdv(){advOpen=!advOpen;drawKpis(byId(curPid))}
+/* 事件方框 tooltip:手指按住顯示、放開消失;滑鼠懸停;鍵盤 Enter / Esc */
+function showTip(i){const e=curEvts[i];if(!e)return;tipEvt=e;const col=CAT[e.cat].ui,name=CAT[e.cat].zh;
+  $('evtip-body').innerHTML=`<div class="h"><span class="d" style="background:${col}"></span>${name}<span class="t">· ${mdhm(e.t)}</span></div><div class="big" style="color:${col}">${esc(e.tag)}${e.grade!=null?' · 等級 '+e.grade:''}</div><div>${esc(e.text)}</div>`;
+  $('evtip').classList.add('on');document.querySelectorAll('#chart .evbox').forEach(g=>g.classList.toggle('sel',+g.dataset.i===i))}
+function hideTip(){tipEvt=null;const t=$('evtip');if(t)t.classList.remove('on');document.querySelectorAll('#chart .evbox.sel').forEach(g=>g.classList.remove('sel'))}
+const evIdx=ev=>{const g=ev.target&&ev.target.closest?ev.target.closest('.evbox'):null;return g?+g.dataset.i:-1};
+function bindChart(){const c=$('chart');
+  c.addEventListener('pointerdown',ev=>{const i=evIdx(ev);if(i>=0){ev.preventDefault();showTip(i)}});
+  c.addEventListener('pointerover',ev=>{if(ev.pointerType==='mouse'){const i=evIdx(ev);if(i>=0)showTip(i)}});
+  c.addEventListener('pointerout',ev=>{if(ev.pointerType==='mouse'&&evIdx(ev)>=0&&!(ev.relatedTarget&&ev.relatedTarget.closest&&ev.relatedTarget.closest('.evbox')))hideTip()});
+  ['pointerup','pointercancel','pointerleave'].forEach(t=>c.addEventListener(t,ev=>{if(ev.pointerType!=='mouse'||t==='pointerleave')hideTip()}));
+  c.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){const i=evIdx(ev);if(i>=0){ev.preventDefault();showTip(i)}}else if(ev.key==='Escape')hideTip()})}
+
+/* ═════════ KPI 下鑽:單一 KPI vs 時間(每 4 h 回算,資料來自 KpiSnapshots 的概念) ═════════ */
+function kpiSeries(k,p){const K=KPI[k];const st=Math.min(...p.mods.map(m=>m.start));const from=Math.max(st,now()-72*HR);const pts=[];
+  for(let t=now();t>=from;t-=4*HR)pts.push([t,K.val(p,t)]);return pts.reverse()}
+const FORMULA={K1:'Δdemand / Δdelivery(相鄰抄錄);demand/h = Δdemand ÷ Δh;給藥率 = Δdelivery ÷ Δdemand',K2:'Σ delivered mL(近 4 h)÷ U × 100%',K3:'Σ delivered mL(近 24 h)',K4:'count(休息 NRS ≤3) ÷ count(評估)(24 h)',K5:'count(M 事件,24 h)',K6:'now − 最近 SCORE.t',K7:'Σ max(grade) per 副作用(24 h)+ (POSS ≥2 ? 2 : 0)',K8:'餘量 mL ÷ (近 4 h 消耗 ÷ 4 h)',RT:'median(首筆 M/F.t − QR SCORE(≥7).t),限 90 分內',AD:'count(4 h 區間內有評估) ÷ 6(24 h)',NB1:'首次(休息 NRS ≥4).t − 阻斷.t',NB2:'∃ i: rest[i−1] ≤3 ∧ rest[i] ≥7 ∧ Δt ≤4 h(阻斷後)',NB3:'min(MP RU, LU, RL, LL)',AQS:'AQS = Σ(面向得分) ÷ Σ(可得面向權重) × 100;S 事件 → min(AQS, 50)'};
+function openKpi(k){const p=byId(curPid),K=KPI[k],at=now(),v=K.val(p,at);
+  $('k-title').textContent=K.label;$('k-sub').textContent=`${p.code} ${maskName(p.name)} · 自模組起始,每 4 h 回算(近 72 h)`;
+  $('k-big').textContent=K.fmt(v,p,at);$('k-big').className='big'+(K.bad(v,p,at)?' bad':'');$('k-now').textContent=K.sub(p,at);
+  const s=kpiSeries(k,p).filter(x=>x[1]!=null);const svg=$('k-chart');const W=340,H=170,L=30,R=12,T=14,B=26;
+  if(s.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" fill="#8b98a3" font-size="12" text-anchor="middle">資料點不足,無法畫趨勢</text>`}
+  else{const t0=s[0][0],t1=s[s.length-1][0];let vmin=Math.min(...s.map(x=>x[1])),vmax=Math.max(...s.map(x=>x[1]));
+    if(k==='AQS'||K.unit==='%'){vmin=0;vmax=100}else{vmin=Math.min(0,vmin);vmax=vmax<=vmin?vmin+1:vmax*1.15}
+    const X=t=>L+(t-t0)/(t1-t0)*(W-L-R),Y=vv=>T+(vmax-vv)/(vmax-vmin)*(H-T-B);let out='';
+    for(let i=0;i<=4;i++){const vv=vmin+(vmax-vmin)*i/4,y=Y(vv);out+=`<line x1="${L}" x2="${W-R}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#e1e6ec" stroke-width="${i?0.8:1.2}"/><text x="${L-4}" y="${(y+3).toFixed(1)}" font-size="8.5" fill="#8b98a3" text-anchor="end">${Math.round(vv*10)/10}</text>`}
+    const pts=s.map(x=>[X(x[0]),Y(x[1])]);
+    out+=`<path d="M${pts[0][0].toFixed(1)},${Y(vmin).toFixed(1)} `+pts.map(q=>`L${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ')+` L${pts[pts.length-1][0].toFixed(1)},${Y(vmin).toFixed(1)} Z" fill="#2E5BBA" opacity=".10"/>`;
+    out+=`<polyline fill="none" stroke="#2E5BBA" stroke-width="2" stroke-linejoin="round" points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}"/>`;
+    const last=pts[pts.length-1];out+=`<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4.5" fill="#2E5BBA" stroke="#fff" stroke-width="2"/>`;
+    p.evs.filter(e=>e.type==='EVT'&&(e.cat==='M'||e.cat==='S')&&e.t>=t0&&e.t<=t1).forEach(e=>{out+=`<rect x="${(X(e.t)-2).toFixed(1)}" y="${H-B+3}" width="4" height="7" rx="1" fill="${CAT[e.cat].ui}"><title>${esc(e.cat+' '+e.tag)}</title></rect>`});
+    for(let t=Math.ceil(t0/(12*HR))*12*HR;t<=t1;t+=12*HR){const d=new Date(t);out+=`<text x="${X(t).toFixed(1)}" y="${H-6}" font-size="8.5" fill="#8b98a3" text-anchor="middle">${d.getHours()===0?(d.getMonth()+1)+'/'+d.getDate():hm(t)}</text>`}
+    svg.innerHTML=out}
+  let parts='';if(k==='AQS'){const a=aqs(p,at);parts='<div class="parts">'+['A','B','C','D','E','F'].map(d=>{const pt=a.parts[d];return `<div>${pt?pt.zh:'(缺資料)'} <b>${pt?Math.round(pt.pts)+' / '+pt.w:'--'}</b></div>`}).join('')+'</div>'+(a.capped?'<div class="warnbox">🔴 24 h 內有安全事件 → 上限 50,不可被其他面向平均掉</div>':'')}
+  $('k-exp').innerHTML=`<div>${esc(K.exp)}</div>${parts}<div class="f">${esc(FORMULA[k]||'')}</div><div style="font-size:11.5px;color:var(--muted)">${K.lp?'<span class="lp">[LP]</span> 門檻為示範值,正式版讀 AlertConfig,科部簽核後生效。':''}${K.gate?' <span class="gate">N-D12</span> 濃度確認前不換算 mg / mcg。':''} 圖底小方塊 = M(藍)/ S(紫)事件時點。</div>`;
+  $('kpi-ov').hidden=false}
+function closeKpi(){const o=$('kpi-ov');if(o)o.hidden=true}
+
+/* ═════════ 資訊三分頁 ═════════ */
+function swTab(t){['pt','mod','pa'].forEach(k=>{$('tab-'+k).classList.toggle('on',k===t);$('pane-'+k).hidden=k!==t});dermOn=false;$('pane-derm').hidden=true;$('bodybox').hidden=false;$('sw-derm').textContent='皮節模式'}
+const kv=(k,v,warn)=>`<div><span class="k">${k}</span><span class="v${warn?' warn':''}">${v==null||v===''?'--':esc(String(v))}</span></div>`;
+function openInfo(id){curPid=id;const p=byId(id);
+  $('kv-basic').innerHTML=kv('姓名',maskName(p.name))+kv('病歷號',p.mrn)+kv('棟-病房-床',p.code)+kv('年齡 / 性別',`${p.age} / ${p.sex}`)+kv('身高 / 體重',p.ht?`${p.ht} cm / ${p.wt} kg`:'--')+kv('BMI',p.ht?(p.wt/((p.ht/100)**2)).toFixed(1):'--')+kv('當科 / 主治',`${p.dept} / ${p.doc}`)+kv('開刀醫師',p.surgeon);
+  $('kv-surg').innerHTML=kv('術式',p.surg)+kv('手術分類',`${p.scat}. ${SCAT[p.scat]}`)+kv('手術時間',mdhm(now()-p.opH*HR))+kv('POD',`POD${podOf(p)}`)+kv('麻醉方式',p.anes)+kv('ASA',p.asa);
+  $('kv-risk').innerHTML=kv('過敏',p.allergy,p.allergy&&p.allergy!=='無')+kv('Cr / eGFR',`${p.cr} / ${p.egfr}`,p.egfr<60)+kv('肝功能',p.liver)+kv('OSA / STOP-BANG',p.osa,/高|OSA/.test(p.osa||''))+kv('抗凝血劑(導管移除時機)',p.anticoag,p.anticoag&&p.anticoag!=='無')+kv('PLT / INR',`${p.plt} / ${p.inr}`)+kv('Hb',p.hb,p.hb<10)+kv('慢性鴉片類',/tramadol|opioid/i.test(p.hand||'')?'有':'無');
+  const v=p.vit,poss=latestField(p,'poss');$('kv-vit').innerHTML=kv('RR',v.rr,v.rr<ALERT.rrLow)+kv('SpO2',v.spo2!==''?v.spo2+'%':'',v.spo2<ALERT.spo2Low)+kv('HR / BP',`${v.hr} / ${v.bp}`)+kv('Temp',v.temp!==''?v.temp+' °C':'',v.temp>=38)+kv('護理 NRS',v.nurseNrs)+kv('排尿 / 排氣',`${v.urine} / ${v.gas}`)+kv('下床',v.amb)+kv('鎮靜分數',poss,poss>=2);
+  $('kv-consent').innerHTML=kv('電子同意書',p.consent?'已簽':'未簽')+kv('一日止痛',p.oneDay?'是':'否(定義 ❓)')+kv('QR 綁定','已列印')+kv('建立模組數',p.mods.length);$('i-hand').value=p.hand||'';
+  drawMods(p);drawAssess(p);swTab('pt');go('scr-info')}
+function drawMods(p){$('modlist').innerHTML=p.mods.map(m=>{const pump=MODT[m.type].pump;
+  const head=`<h5><span class="mchip${m.type==='NB'?' nb':''}">${modLabel(m)}</span> ${pump?esc(recipeFull(m)):esc(blockStr(m)+' · '+(BLOCKS[m.block]||''))} ${m.paused?'<span class="badge s">⏸ 暫停</span>':''}</h5>`;
+  if(pump){const extra=m.type==='PCEA'?`<div class="kv" style="margin-top:8px">${kv('進針',m.entry)}${kv('皮下 / 深度',`${m.depth} cm / ${m.cath} cm`)}${kv('skin mark',m.mark+' cm')}${kv('Test dose',m.test)}${kv('Level(皮節模組)',m.level)}${kv('施打者',m.by)}</div>`:m.type==='cNB'?`<div class="kv" style="margin-top:8px">${kv('術式',`${m.block} ${m.side} · ${BLOCKS[m.block]||''}`)}${kv('導管',m.cath)}${kv('施打者',m.by)}</div>`:`<div class="kv" style="margin-top:8px">${kv('組套',PRESETS.includes(`${m.C}/${m.B}/${m.L}/${m.U}`)?`${m.C}/${m.B}/${m.L}/${m.U}`:'自訂(偏離組套,需理由)')}${kv('施打者',m.by)}</div>`;
+    const params=m.type==='cNB'?`<div class="kv" style="margin-top:8px">${kv('輸注',m.recipe)}</div>`:`<div class="params4" style="margin-top:8px">${['C','B','L','U'].map(k=>`<div><label for="mod${m.id}-${k}">${k} ${({C:'mL/h',B:'mL',L:'min',U:'mL/4h'})[k]}</label><input id="mod${m.id}-${k}" value="${m[k]}" inputmode="decimal"${canWrite()?'':' readonly'}></div>`).join('')}</div>`;
+    return `<div class="modcard">${head}<div class="kv">${kv('PumpMode',m.mode)}${kv('起始',mdhm(m.start))}</div>${params}${extra}</div>`}
+  return `<div class="modcard">${head}<div class="kv">${kv('配方',m.recipe)}${kv('地點 / 施打',`${m.place||'--'} · ${mdhm(m.start)}`)}${kv('施打者',m.by)}${kv('阻斷時效',KPI.NB1.fmt(KPI.NB1.val(p,now()),p,now()))}${kv('反彈痛',KPI.NB2.fmt(KPI.NB2.val(p,now())))}${kv('運動恢復',KPI.NB3.fmt(KPI.NB3.val(p,now())))}</div></div>`}).join('')}
+function saveMods(){const p=byId(curPid);if(!canWrite()){toast('info','此角色唯讀');return}const msg=[];
+  p.mods.forEach(m=>{if(!MODT[m.type].pump||m.type==='cNB')return;['C','B','L','U'].forEach(k=>{const el=$(`mod${m.id}-${k}`);if(!el)return;const v=parseFloat(el.value);if(!isNaN(v)&&v!==m[k]){p.evs.push({t:now(),type:'EVT',cat:'M',tag:`${k}${m[k]}→${v}`,text:`${modLabel(m)} ${k} ${m[k]} → ${v}(資訊分頁修改)`});msg.push(`${k}${m[k]}→${v}`);m[k]=v}})});
+  toast('ok',msg.length?`✅ 參數異動已寫入 M 事件:${msg.join('、')}`:'✅ 已儲存(無異動)');render();drawMods(p)}
+let dermOn=false;
+function drawAssess(p){const ls=lastScore(p);const poss=latestField(p,'poss');const rr=ls&&ls.rr!=null?ls.rr:p.vit.rr;
+  $('kv-quant').innerHTML=kv('NRS 休息 / 活動',ls?`${ls.rest} / ${ls.move!=null?ls.move:'--'}`:'--',ls&&ls.rest>=ALERT.nrsYel)+kv('深呼吸 / 咳嗽痛',ls&&ls.cough!=null?ls.cough:'--')+kv('FAS',latestField(p,'fas'))+kv('POSS',poss,poss>=2)+kv('RR',rr,rr!==''&&rr<ALERT.rrLow)+kv('滿意度',SAT[latestField(p,'sat')]||'--')+kv('最近評估',ls?`${mdhm(ls.t)} · ${ls.src}`:'--')+kv('替代量表','FACES / VRS / CPOT(依需要)');
+  mpWidget('mpfig','i-mp',p.mp||[5,5,5,5]);
+  $('qualbox').innerHTML=Object.entries(QUAL).map(([g,arr])=>`<div class="chipgrp"><div class="gl">${g} <span style="font-weight:600">· ${QUAL_HINT[g]}</span></div><div class="qchips">${arr.map(q=>`<button type="button" class="qchip sm${(p.qual||[]).includes(q)?' on':''}" onclick="toggleQual('${q}',this)">${q}</button>`).join('')}</div></div>`).join('')
+   +`<div class="chipgrp"><div class="gl">全域屬性</div><div class="qchips"><button type="button" class="qchip sm${p.incision!=='off'?' on':''}" onclick="pAttr('incision','on')">切口處</button><button type="button" class="qchip sm${p.incision==='off'?' on':''}" onclick="pAttr('incision','off')">切口以外</button><button type="button" class="qchip sm${p.depth==='deep'?' on':''}" onclick="pAttr('depth','deep')">深部</button><button type="button" class="qchip sm${p.depth!=='deep'?' on':''}" onclick="pAttr('depth','sup')">表淺</button></div></div>`;
+  drawBody(p)}
+function toggleQual(q,btn){const p=byId(curPid);p.qual=p.qual||[];const i=p.qual.indexOf(q);if(i>=0)p.qual.splice(i,1);else p.qual.push(q);btn.classList.toggle('on')}
+function pAttr(k,v){const p=byId(curPid);p[k]=v;drawAssess(p)}
+function drawBody(p){const fill=id=>p.site[id]!=null?nrsFill(p.site[id]):null;
+  $('bodywrap').innerHTML=bodySVG({view:'f',fill,click:true})+bodySVG({view:'b',fill,click:true});
+  $('bodywrap').querySelectorAll('.region').forEach(r=>{const h=()=>{const id=r.dataset.id;if(p.site[id]!=null)delete p.site[id];else{const ls=lastScore(p);p.site[id]=ls?ls.rest:5}drawBody(p)};r.onclick=h;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();h()}}});
+  const ids=Object.keys(p.site);$('rlist').innerHTML=ids.length?ids.map(id=>`<span class="rchip"><span class="n" style="background:${nrsFill(p.site[id])};color:${p.site[id]>=4?'#fff':'#1f262c'}">${p.site[id]}</span>${regZh(id)}${regView(id)==='b'?'(背)':''}<button onclick="delSite('${id}')" aria-label="移除 ${regZh(id)}">✕</button></span>`).join(''):'<span style="font-size:12.5px;color:var(--muted)">尚未標記部位</span>'}
+function delSite(id){const p=byId(curPid);delete p.site[id];drawBody(p)}
+function toggleDerm(){dermOn=!dermOn;const p=byId(curPid);$('pane-derm').hidden=!dermOn;$('bodybox').hidden=dermOn;$('sw-derm').textContent=dermOn?'區域模式':'皮節模式';
+  if(dermOn){const pc=p.mods.find(m=>m.type==='PCEA');const blk=pc&&pc.block?pc.block:{ru:'',lu:'',rl:'',ll:''};const f=v=>v||'無';$('derm-lab').textContent=pc?`PCEA Level:R't ${f(blk.ru)}–${f(blk.rl)} / L't ${f(blk.lu)}–${f(blk.ll)}`:'無 PCEA 皮節評估(NB 可自訂感覺範圍)';drawDerm(blk);window.scrollTo(0,0)}}
+function saveInfo(){const p=byId(curPid);p.hand=$('i-hand').value;const mp=mpRead('i-mp');if(mp.join()!==(p.mp||[]).join()){p.mp=mp;p.evs.push({t:now(),type:'EVT',cat:'F',tag:'MP 評估',text:'四肢肌力 '+mp.join('/')})}
+  toast('ok','✅ 已儲存變更(示範:正式版寫入 SharePoint 並保留歷程)');render()}
+
+/* ═════════ 皮節圖(沿用母專案的向量幾何:Catmull-Rom 樣條身體輪廓 + 封閉皮節路徑) ═════════ */
+const DG=(()=>{
+  const CX=300;
+  const spline=pts=>{const n=pts.length;const m=pts.map((p,i)=>i===0?(pts[1][1]-p[1])/(pts[1][0]-p[0]):i===n-1?(p[1]-pts[n-2][1])/(p[0]-pts[n-2][0]):(pts[i+1][1]-pts[i-1][1])/(pts[i+1][0]-pts[i-1][0]));
+    return y=>{if(y<=pts[0][0])return pts[0][1];if(y>=pts[n-1][0])return pts[n-1][1];let i=0;while(y>pts[i+1][0])i++;
+      const[y0,x0]=pts[i],[y1,x1]=pts[i+1],h=y1-y0,t=(y-y0)/h,t2=t*t,t3=t2*t;
+      return(2*t3-3*t2+1)*x0+(t3-2*t2+t)*h*m[i]+(-2*t3+3*t2)*x1+(t3-t2)*h*m[i+1]}};
+  const xT=spline([[55,140],[110,150],[180,147],[330,170],[440,142],[480,138]]);
+  const xO=spline([[480,138],[560,140],[640,146],[740,160],[800,176],[860,172],[950,176],[1000,182],[1060,190],[1085,186],[1100,178],[1115,170]]);
+  const xI=spline([[548,300],[600,296],[640,292],[740,280],[800,262],[860,256],[950,254],[1000,250],[1060,248],[1085,246],[1100,249],[1115,254]]);
+  const f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
+  const Pth=pts=>'M'+pts.map(f).join('L')+'Z';
+  const seg=pts=>pts.map(p=>'L'+f(p)).join('');
+  const edge=(fn,y0,y1)=>{const n=Math.max(6,Math.round(Math.abs(y1-y0)/6));return Array.from({length:n+1},(_,k)=>{const y=y0+(y1-y0)*k/n;return[fn(y),y]})};
+  const quad=(p0,c,p1,n=10)=>Array.from({length:n+1},(_,k)=>{const t=k/n,u=1-t;return[u*u*p0[0]+2*u*t*c[0]+t*t*p1[0],u*u*p0[1]+2*u*t*c[1]+t*t*p1[1]]});
+  const N=18;
+  const curve=(y,dip,smooth=true)=>Array.from({length:N+1},(_,k)=>{const t=k/N;return[xT(y)+(CX-xT(y))*t,y+dip*(smooth?0.5-0.5*Math.cos(Math.PI*t):Math.pow(t,1.5))]});
+  const d={},label={};
+  const TY=[55,95,130,165,200,235,270,305,340,375,410,445,480],DIP=[16,9,9,9,9,9,9,9,9,9,9,9,68];
+  const tc=TY.map((y,i)=>curve(y,DIP[i],i<12));
+  for(let i=0;i<12;i++){const top=tc[i],bot=tc[i+1];label['T'+(i+1)]=[CX,(top[N][1]+bot[N][1])/2];d['T'+(i+1)]=Pth([...top,...bot.slice().reverse()])}
+  const bow=(yo,yi,amt)=>{const p0=[xO(yo),yo],p1=[xI(yi),yi];return quad(p0,[(p0[0]+p1[0])/2,(p0[1]+p1[1])/2+amt],p1,12)};
+  const B0=tc[12],B1=bow(600,690,14),B2=bow(700,790,14),B3=bow(790,880,12);
+  const band=(top,bot)=>Pth([...top,...edge(xI,top[top.length-1][1],bot[bot.length-1][1]).slice(1,-1),...bot.slice().reverse(),...edge(xO,bot[0][1],top[0][1]).slice(1,-1)]);
+  d.L1=band(B0,B1);d.L2=band(B1,B2);d.L3=band(B2,B3);
+  const mid=y=>(xO(y)+xI(y))/2+6;
+  const SPLIT=[...quad([xO(850),850],[mid(950)+14,892],[mid(950),950],8),...Array.from({length:11},(_,k)=>{const y=950+(1115-950)*(k+1)/11;return[mid(y),y]})];
+  const S1IN=[...quad([xO(960),960],[xO(985)+6,982],[xO(1000)+22,1000],6),...Array.from({length:8},(_,k)=>{const y=1000+115*(k+1)/8;return[xO(y)+22,y]})];
+  d.L4=Pth([...B3,...edge(xI,880,1115).slice(1),...SPLIT.slice().reverse(),...edge(xO,850,790).slice(1,-1)]);
+  d.L5=Pth([...SPLIT,...S1IN.slice().reverse(),...edge(xO,960,850).slice(1,-1)]);
+  d.S1=Pth([...S1IN,[xO(1115),1115],...edge(xO,1115,960).slice(1,-1)]);
+  Object.assign(label,{L1:[216,576],L2:[212,698],L3:[212,792],L4:[238,940],L5:[198,925],S1:[200,1050]});
+  const outline='M278,0C279,20 279,40 280,55C240,53 190,51 140,55'+seg(edge(xT,55,480))+seg(edge(xO,480,1115))+'L254,1115'+seg(edge(xI,1115,548))
+    +'M140,55C124,44 106,48 98,64C82,110 70,220 66,330C63,430 60,520 62,565C64,590 84,596 100,590C114,586 122,575 122,558C124,500 127,440 132,340C137,240 143,160 150,110M280,55Q294,58 300,72';
+  return{names:['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','L1','L2','L3','L4','L5','S1'],d,label,outline};
+})();
+function dermSet(u,l){const a=DERM.indexOf(u),b=DERM.indexOf(l),s=new Set();if(a<0||b<0)return s;for(let i=Math.min(a,b);i<=Math.max(a,b);i++)s.add(DERM[i]);return s}
+function drawDerm(blk){
+  const R=dermSet(blk.ru,blk.rl),L=dermSet(blk.lu,blk.ll);
+  const half=set=>DG.names.map(n=>`<path d="${DG.d[n]}" fill="${set.has(n)?'rgba(226,58,47,.58)':'#fff'}" stroke="#2a2a2a" stroke-width="1.8" stroke-linejoin="round"/>`).join('');
+  const lab=(n,x,y,fs)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="bold" fill="#1d2a36" text-anchor="middle" dominant-baseline="middle" paint-order="stroke" stroke="#fff" stroke-width="4" stroke-linejoin="round">${n}</text>`;
+  let labels='';DG.names.forEach(n=>{const[x,y]=DG.label[n];labels+=n[0]==='T'?lab(n,x,y,19):lab(n,x,y,n==='S1'?15:17)+lab(n,600-x,y,n==='S1'?15:17)});
+  const MIRROR='matrix(-1 0 0 1 600 0)';
+  $('dermsvg').innerHTML=`<rect width="600" height="1180" fill="#fff"/>
+    <g>${half(R)}</g><g transform="${MIRROR}">${half(L)}</g>
+    <path d="${DG.outline}" fill="none" stroke="#111" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="${DG.outline}" fill="none" stroke="#111" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round" transform="${MIRROR}"/>
+    <circle cx="222" cy="188" r="6" fill="#222"/><circle cx="378" cy="188" r="6" fill="#222"/><circle cx="300" cy="403" r="5" fill="none" stroke="#222" stroke-width="2"/>
+    ${labels}
+    <text x="40" y="34" font-size="22" font-weight="bold" fill="#44525e">右 R't</text><text x="560" y="34" font-size="22" font-weight="bold" fill="#44525e" text-anchor="end">左 L't</text>`;
+}
+
+/* ═════════ APS 訪視紀錄表單(紙本數位化) ═════════ */
+let fRest=null,fMove=null,fCough=null;
+function buildScale(rowId,valId,sel,setter){const row=$(rowId);row.innerHTML='';for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.textContent=i;if(sel===i)b.className='sel '+(i<=3?'g':i<=6?'y':'');b.onclick=()=>{setter(i);buildScale(rowId,valId,i,setter);$(valId).textContent=i};row.appendChild(b)}}
+function fillHM(hid,mid,d){$(hid).innerHTML=Array.from({length:24},(_,i)=>`<option${i===d.getHours()?' selected':''}>${pad(i)}</option>`).join('');$(mid).innerHTML=Array.from({length:60},(_,i)=>`<option${i===d.getMinutes()?' selected':''}>${pad(i)}</option>`).join('')}
+function openForm(id){if(!canWrite()){toast('info','此角色無訪視紀錄權限(示範)');return}curPid=id||P[0].id;
+  $('m-pid').innerHTML=P.filter(p=>!p.closed).map(p=>`<option value="${p.id}"${p.id===curPid?' selected':''}>${p.code}</option>`).join('');
+  formPidSync();const d=new Date();$('m-date').value=ymd(d);fillHM('m-hh','m-mm',d);go('scr-form')}
+function formPidSync(){curPid=+$('m-pid').value;const p=byId(curPid);$('m-name').textContent=p.name;   /* D15:操作情境強制全名 */
+  fRest=fMove=fCough=null;buildScale('m-rest','m-restval',null,v=>fRest=v);buildScale('m-move','m-moveval',null,v=>fMove=v);buildScale('m-cough','m-coughval',null,v=>fCough=v);['m-restval','m-moveval','m-coughval'].forEach(i=>$(i).textContent='未評估');
+  $('m-coughwrap').hidden=!p.mods.some(m=>m.type!=='IVPCA');
+  $('m-fas').value='';$('m-poss').value='';$('m-rr').value='';$('m-spo2').value=p.vit.spo2!==''?p.vit.spo2+' %':'';
+  mpWidget('m-mpfig','m-mp',p.mp||[5,5,5,5]);
+  $('m-sat').innerHTML=['E','G','F','P'].map(s=>`<button type="button" class="qchip" data-s="${s}" onclick="pickSat(this)">${s} ${SAT[s]}</button>`).join('');
+  ['m-nau','m-vom','m-diz','m-itc'].forEach(i=>$(i).value='0');$('m-uri').value='自解';$('m-numb').checked=false;
+  const pm=pumpOf(p);$('m-pumpsec').hidden=!pm;
+  if(pm){const r=reads(p,0).slice(-1)[0];$('m-pumpname').textContent=`${modLabel(pm)} · 上次抄錄 ${r?mdhm(r.t):'--'}(Total ${r?r.total:'--'} / Demand ${r?r.dem:'--'} / Delivery ${r?r.del:'--'} / 餘 ${r?r.res:'--'})`;
+    ['m-total','m-dem','m-del','m-res'].forEach(i=>$(i).value='');['C','B','L','U'].forEach(k=>$('m-'+k).value=pm[k]);$('m-equip').value='';$('m-rb').value=''}
+  $('m-recipe').value='';$('m-nbplus').value='';$('m-po').value='';['m-edu','m-notify','m-amb','m-remove'].forEach(i=>$(i).checked=false);$('m-note').value=''}
+function pickSat(btn){document.querySelectorAll('#m-sat .qchip').forEach(b=>b.classList.toggle('on',b===btn))}
+function submitVisit(){const p=byId(curPid);const t0=now();const msg=[],crit=[];
+  if(fRest==null){toast('info','請至少評估 NRS 休息');return}
+  const satBtn=document.querySelector('#m-sat .qchip.on');const sat=satBtn?satBtn.dataset.s:null;
+  const poss=$('m-poss').value===''?null:+$('m-poss').value,rr=$('m-rr').value===''?null:+$('m-rr').value;
+  const score={t:t0,type:'SCORE',rest:fRest,move:fMove,src:'APS',mp:mpRead('m-mp')};if(fCough!=null)score.cough=fCough;if($('m-fas').value)score.fas=$('m-fas').value;if(poss!=null)score.poss=poss;if(rr!=null)score.rr=rr;if(sat)score.sat=sat;
+  p.evs.push(score);p.mp=score.mp;if(sat)p.sat=sat;if(score.fas)p.fas=score.fas;if(poss!=null)p.poss=poss;if(rr!=null)p.vit.rr=rr;msg.push(`NRS ${fRest}/${fMove==null?'-':fMove}`);
+  p.evs.push({t:t0+1,type:'EVT',cat:'F',tag:'訪視',text:'APS 訪視紀錄'+($('m-note').value?':'+$('m-note').value:'')});
+  if((rr!=null&&rr<ALERT.rrLow)||(poss!=null&&poss>=ALERT.possHigh)){const tag=`RR ${rr==null?'-':rr} / POSS ${poss==null?'-':poss}`;p.evs.push({t:t0+2,type:'EVT',cat:'S',tag,text:'訪視發現呼吸抑制 / 過度鎮靜徵象',grade:3});crit.push(tag)}
+  [['m-nau','噁心'],['m-vom','嘔吐'],['m-diz','暈眩'],['m-itc','搔癢']].forEach(([id,tag])=>{const g=+$(id).value;if(g>0){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag,text:`${tag} ${GRADE[g]}`,grade:g});msg.push(`${tag}${g}`)}});
+  if($('m-uri').value==='滯留'){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag:'尿滯留',text:'排尿:滯留',grade:2});msg.push('尿滯留')}
+  if($('m-numb').checked)p.evs.push({t:t0+3,type:'EVT',cat:'C',tag:'麻木',text:'麻木不適(NB)',grade:1});
+  const pm=pumpOf(p);
+  if(pm&&!$('m-pumpsec').hidden){const tot=$('m-total').value,dm=$('m-dem').value,dl=$('m-del').value,rs=$('m-res').value;
+    if(tot!==''&&dm!==''&&dl!==''){p.evs.push({t:t0+4,type:'READ',total:+tot,dem:+dm,del:+dl,res:rs===''?0:+rs,mod:0});msg.push('幫浦抄錄')}
+    ['C','B','L','U'].forEach(k=>{const v=parseFloat($('m-'+k).value);if(!isNaN(v)&&v!==pm[k]){p.evs.push({t:t0+5,type:'EVT',cat:'M',tag:`${k}${pm[k]}→${v}`,text:`${modLabel(pm)} ${k} ${pm[k]} → ${v}`});msg.push(`${k}${pm[k]}→${v}`);pm[k]=v}});
+    if($('m-equip').value){const tag=$('m-equip').value;p.evs.push({t:t0+6,type:'EVT',cat:'E',tag:tag.split(' ')[0],text:tag});msg.push('設備');if(/歸零/.test(tag))p.evs.push({t:t0+7,type:'READ',total:0,dem:0,del:0,res:100,mod:0})}
+    const rb=parseFloat($('m-rb').value);if(rb>0){p.evs.push({t:t0+8,type:'EVT',cat:'M',tag:`RB${rb}`,text:`rescue bolus ${rb} mL(APS)`});msg.push(`RB${rb}`)}
+    if($('m-recipe').value&&pm.type==='IVPCA'&&$('m-recipe').value!==pm.drug){p.evs.push({t:t0+9,type:'EVT',cat:'M',tag:`配方 ${pm.drug}→${$('m-recipe').value}`,text:`配方更換 ${RECIPES[pm.drug].drug} → ${RECIPES[$('m-recipe').value].drug}`});pm.drug=$('m-recipe').value;msg.push('換配方')}}
+  if($('m-nbplus').value){p.evs.push({t:t0+10,type:'EVT',cat:'M',tag:'NB 補打',text:$('m-nbplus').value});msg.push('NB 補打')}
+  if($('m-po').value){p.evs.push({t:t0+11,type:'EVT',cat:'M',tag:'+PO',text:'建議當科加 '+$('m-po').value});msg.push('+PO');teams('info',`ℹ️ 建議當科加強止痛:${p.code} ${esc($('m-po').value)}(當科頻道,可選)`)}
+  if($('m-edu').checked)p.evs.push({t:t0+12,type:'EVT',cat:'F',tag:'衛教',text:'衛教:本人按壓、勿代按'});
+  if($('m-notify').checked)p.evs.push({t:t0+13,type:'EVT',cat:'F',tag:'通知當科',text:'已通知 / 回報當科'});
+  if($('m-amb').checked){p.vit.amb='已下床';p.evs.push({t:t0+14,type:'EVT',cat:'F',tag:'可下床',text:'可下床活動'})}
+  p.evs.sort((a,b)=>a.t-b.t);
+  toast('ok',`✅ 已記錄 ${p.code} ${msg.join('、')}(示範:正式版寫入 Events 清單 append-only,作廢以 IsVoid)`);
+  if(crit.length)teams('crit',`🚨 安全事件 ${p.code} (${esc(p.name)}) ${crit.join(' ')}:呼吸抑制 / 過度鎮靜,請立即床邊評估。`);
+  render();if($('m-remove').checked){openUnit(p.id,true);return}go('scr-dash')}
+
+/* ═════════ 快速評估(詳情卡內,取代卡片大按鈕) ═════════ */
+let qRest=null,qMove=null,qSym=null;
+function openQuick(id){if(!canAssess()){toast('info','當科主治為唯讀');return}curPid=id;const p=byId(id);$('q-who').textContent=`${p.code} ${p.name}`;$('q-mode').textContent=p.mods.map(m=>MODT[m.type].pump?modLabel(m)+' '+paramStr(m):blockStr(m)).join(' ＋ ');
+  qRest=qMove=null;qSym=null;buildScale('q-rest','q-restval',null,v=>qRest=v);buildScale('q-move','q-moveval',null,v=>qMove=v);$('q-restval').textContent='未評估';$('q-moveval').textContent='未評估';
+  $('q-sym').innerHTML=['無',...SYMS].map(s=>`<button type="button" class="qchip sm${s==='無'?' on':''}" onclick="pickQ(this,'${s}')">${s}</button>`).join('');go('scr-quick')}
+function pickQ(btn,s){qSym=s==='無'?null:s;document.querySelectorAll('#q-sym .qchip').forEach(b=>b.classList.toggle('on',b===btn))}
+function submitQuick(){if(qRest==null){toast('info','請評估 NRS 休息');return}const p=byId(curPid);const t0=now();p.evs.push({t:t0,type:'SCORE',rest:qRest,move:qMove,src:ROLE==='WARD'?'病房':'APS'});
+  if(qSym)p.evs.push({t:t0+1,type:'EVT',cat:'C',tag:qSym,text:'快速評估:'+qSym,grade:1});
+  toast('ok',`✅ ${p.code} 快速評估 NRS ${qRest}/${qMove==null?'-':qMove}${qSym?' · '+qSym:''} 已記錄`);render();go('scr-dash')}
+
+/* ═════════ 病人端(Forms 模擬:選項附卡通縮圖、分支、Automate 串回) ═════════ */
+let pt={pid:null,rest:null,move:null,g:null,side:'',subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
+function openPatientView(){const first=P.filter(p=>!p.closed)[0];initPatientForm(first?first.id:null);go('scr-patient')}
+function initPatientForm(pid){$('pt-pid').innerHTML=P.filter(p=>!p.closed).map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${p.code} ${p.name}</option>`).join('');ptPidChanged()}
+function ptPidChanged(){const p=byId(+$('pt-pid').value);if(!p)return;pt={pid:p.id,rest:null,move:null,g:SCAT_GROUP[p.scat]||null,side:SCAT_SIDE_FROM_SURG(p),subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
+  $('pt-key').value=`PT-${String(p.mrn||'').slice(-6)}-${p.id}`;
+  buildPtScale('pt-rest','rest');buildPtScale('pt-move','move');drawPtRegions();
+  $('pt-other').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="qchip sm" onclick="ptToggle('other','${g.g}',this)">${g.g}</button>`).join('');
+  $('pt-qual').innerHTML=Object.values(QUAL).flat().map(q=>`<button type="button" class="qchip sm" onclick="ptToggle('qual','${q}',this)">${q}</button>`).join('');
+  const syms=[...SYMS,...((blocksOf(p).length||p.mods.some(m=>m.type==='cNB'))?SYMS_NB:[])];
+  $('pt-sym').innerHTML=syms.map((s,i)=>`<div class="chk"><input type="checkbox" id="pts${i}" value="${s}"><label for="pts${i}" style="margin:0">${s}</label></div>`).join('');
+  $('pt-pcawrap').hidden=!pumpOf(p);$('pt-nohelp').innerHTML=['是','否','沒有按'].map(s=>`<button type="button" class="qchip sm" onclick="ptPick('nohelp','${s}',this)">${s}</button>`).join('');
+  $('pt-who').innerHTML=['本人','家屬代填'].map(s=>`<button type="button" class="qchip sm${s==='本人'?' on':''}" onclick="ptPick('who','${s}',this)">${s}</button>`).join('');$('pt-call').checked=false;
+  $('pt-form').hidden=false;$('pt-done').hidden=true}
+function buildPtScale(rowId,key){const row=$(rowId);row.innerHTML='';for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.textContent=i;if(pt[key]===i)b.className='sel';b.onclick=()=>{pt[key]=i;buildPtScale(rowId,key)};row.appendChild(b)}}
+function drawPtRegions(){$('pt-reg').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="ptcard${pt.g===g.g?' on':''}" onclick="ptGroup('${g.g}')">${thumb(g.ids,g.view,g.crop)}<div class="t">${g.g}</div></button>`).join('');
+  const g=PT_GROUPS.find(x=>x.g===pt.g);$('pt-sidewrap').hidden=!(g&&g.side);$('pt-subwrap').hidden=!g;
+  if(!g)return;
+  if(g.side)$('pt-side').innerHTML=[['R','右側'],['L','左側'],['B','兩側'],['','不確定']].map(([k,l])=>`<button type="button" class="qchip sm${pt.side===k?' on':''}" onclick="ptSide('${k}')">${l}</button>`).join('');
+  const sides=pt.side==='B'?['R','L']:pt.side?[pt.side]:['R'];
+  $('pt-sub').innerHTML=g.subs.map((s,i)=>{const ids=s.ids.flatMap(id=>(REG_BY[id]&&REG_BY[id].side&&!s.noSide)?sides.map(sd=>id+'_'+sd):[id]);
+    return `<button type="button" class="ptcard${pt.subs.has(i)?' on':''}" onclick="ptSub(${i})">${thumb(ids,s.view,g.crop)}<div class="t">${s.zh}${s.view==='b'?'(背面)':''}</div></button>`}).join('')}
+function ptGroup(g){pt.g=g;pt.subs=new Set();drawPtRegions()}
+function ptSide(k){pt.side=k;drawPtRegions()}
+function ptSub(i){if(pt.subs.has(i))pt.subs.delete(i);else pt.subs.add(i);drawPtRegions()}
+function ptToggle(key,v,btn){if(pt[key].has(v))pt[key].delete(v);else pt[key].add(v);btn.classList.toggle('on')}
+function ptPick(key,v,btn){pt[key]=v;btn.parentElement.querySelectorAll('.qchip').forEach(b=>b.classList.toggle('on',b===btn))}
+function ptSiteIds(){const g=PT_GROUPS.find(x=>x.g===pt.g);if(!g)return[];const sides=pt.side==='B'?['R','L']:pt.side?[pt.side]:['R'];
+  const subs=[...pt.subs].map(i=>g.subs[i]);const src=subs.length?subs:[{ids:[...new Set(g.ids.map(id=>id.replace(/_(R|L)$/,'')))],noSide:false}];
+  const out=new Set();src.forEach(s=>s.ids.forEach(id=>{const r=REG_BY[id];if(r&&r.side&&!s.noSide)sides.forEach(sd=>out.add(id+'_'+sd));else out.add(id)}));return [...out]}
+function submitPatient(){if(pt.rest==null){toast('info','「疼痛分數」為必答題');return}const p=byId(pt.pid),t0=now();
+  const syms=[...document.querySelectorAll('#pt-sym input:checked')].map(b=>b.value);const sites=ptSiteIds();
+  p.evs.push({t:t0,type:'SCORE',rest:pt.rest,move:pt.move,src:'QR',sites,qual:[...pt.qual],who:pt.who});
+  sites.forEach(id=>{p.site[id]=pt.rest});if(pt.qual.size)p.qual=[...new Set([...(p.qual||[]),...pt.qual])];
+  syms.forEach(s=>p.evs.push({t:t0+1,type:'EVT',cat:'C',tag:s,text:'病人自述:'+s+(pt.who==='家屬代填'?'(家屬代填)':''),grade:1}));
+  if(pt.nohelp==='是')p.evs.push({t:t0+2,type:'EVT',cat:'C',tag:'按了沒效',text:'病人回報:按了 PCA 沒改善',grade:2});
+  if(pt.nohelp==='沒有按')p.evs.push({t:t0+2,type:'EVT',cat:'C',tag:'沒有按',text:'病人回報:疼痛但沒有按 PCA(衛教對象)',grade:1});
+  const last=SYMS_NB.filter(s=>syms.includes(s));if(last.length)p.evs.push({t:t0+3,type:'EVT',cat:'S',tag:'LAST 自覺',text:'病人自述 '+last.join('、')+'(疑 LAST 徵兆)',grade:3});
+  p.evs.sort((a,b)=>a.t-b.t);
+  $('pt-form').hidden=true;$('pt-done').hidden=false;$('pt-donemsg').innerHTML=`已收到您的訊息!我們會持續關注您的動態。<br>${(pt.rest>=ALERT.nrsRed||$('pt-call').checked)?'醫護人員將儘快前往。':'如急需協助請直接通知護理站,祝您早日康復。'}`;
+  render();
+  const nm=`${p.code} (${esc(maskName(p.name))})`;
+  if(last.length)setTimeout(()=>teams('crit',`🚨 ${nm} 自述 ${last.join('、')}:疑 LAST 徵兆,立即床邊評估、備 lipid emulsion。`),900);
+  else if(pt.rest>=ALERT.nrsRed)setTimeout(()=>teams('warn',`🟠 疼痛未控:${nm} 休息痛 ${pt.rest}${sites.length?' · '+sites.map(regZh).join('、'):''}${pt.nohelp==='是'?' · 按了沒效':''}。`),900);
+  if($('pt-call').checked)setTimeout(()=>teams('warn',`🟠 需要人員:${nm} 要求醫護前往(病房站 + APS)。`),1800);
+  if(syms.includes('想睡'))setTimeout(()=>teams('warn',`🟠 ${nm} 自述想睡:請護理立即評估 POSS / RR(呼吸抑制不能靠自填)。`),2400);
+  else if(syms.length)setTimeout(()=>teams('info',`🟡 ${nm} 回報不適:${syms.join('、')}`),2400)}
+function resetPatient(){ptPidChanged()}
+
+/* ═════════ 登錄 / 結案(兩段式) ═════════ */
+let closeArmed=false;
+function openUnit(id,toClose){if(!canWrite()){toast('info','此角色無登錄 / 結案權限(示範)');return}curPid=id;const isNew=id==null;const p=isNew?null:byId(id);
+  $('u-title').textContent=isNew?'病人登錄':`${p.code} 病人設定`;
+  $('u-bld').innerHTML=BLDS.map(b=>`<option${p&&p.bld===b?' selected':''}>${b}</option>`).join('');$('u-dept').innerHTML=DEPTS.map(d=>`<option${p&&p.dept===d?' selected':''}>${d}</option>`).join('');$('u-doc').innerHTML=Object.keys(DOCS).map(d=>`<option${p&&p.doc===d?' selected':''}>${d}</option>`).join('');$('u-scat').innerHTML=Object.entries(SCAT).map(([k,v])=>`<option value="${k}"${p&&p.scat==+k?' selected':''}>${k}. ${v}</option>`).join('');
+  $('u-name').value=p?p.name:'';$('u-mrn').value=p?p.mrn:'';$('u-ward').value=p?p.ward:'';$('u-bed').value=p?p.bed:'';$('u-surg').value=p?p.surg:'';$('u-modt').value=p&&p.mods[0]?p.mods[0].type:'IVPCA';$('u-modt').disabled=!isNew;
+  closeArmed=false;$('closebox').hidden=true;$('bd-clear').classList.remove('armed');$('bd-clear').hidden=isNew;$('bd-clear-lab').textContent='結案(幫浦移除 / 阻斷結案)';$('u-save').textContent='儲存變更';
+  go('scr-unit');if(toClose)armClose()}
+function armClose(){const p=byId(curPid);if(!closeArmed){closeArmed=true;$('bd-clear').classList.add('armed');$('bd-clear-lab').textContent='再點一次確認進入結案';return}
+  const pm=pumpOf(p);$('closebox').hidden=false;$('close-h').textContent=pm?'幫浦移除 → 結案':'阻斷結案';$('c-time').value=mdhm(now());
+  if(pm){const r=reads(p,0).slice(-1)[0];$('c-l1').textContent='總消耗 mL(濃度確認後加 mg/mcg)';$('c-v1').value=r?r.total+' mL':'--'}else{$('c-l1').textContent='阻斷時效';$('c-v1').value=KPI.NB1.fmt(KPI.NB1.val(p,now()),p,now())}
+  $('c-sat').value=p.sat||'G';$('c-po').value='';$('c-se').value=Object.entries(sfxGrades(p,48)).map(([k,v])=>`${k} ${v} 級`).join('、');$('u-save').textContent='確認結案';$('bd-clear-lab').textContent='已進入結案流程';setTimeout(()=>$('closebox').scrollIntoView({behavior:'smooth',block:'center'}),50)}
+function saveUnit(){const n=$('u-name').value.trim();if(!n){toast('info','請輸入姓名');return}
+  if(curPid==null){const p={id:NEXT_ID++,code:`${$('u-bld').value}-${$('u-ward').value||'?'}-${$('u-bed').value||'?'}`,bld:$('u-bld').value,ward:$('u-ward').value,bed:$('u-bed').value,name:n,mrn:$('u-mrn').value,age:'--',sex:'',ht:0,wt:0,dept:$('u-dept').value,doc:$('u-doc').value,surgeon:$('u-doc').value,surg:$('u-surg').value||'(待填)',scat:+$('u-scat').value,opH:0,anes:'',asa:'',allergy:'待 HIS',cr:'',egfr:'',liver:'',osa:'',anticoag:'',plt:'',inr:'',hb:'',vit:{rr:'',spo2:'',hr:'',bp:'',temp:'',nurseNrs:'',urine:'',gas:'',amb:''},consent:false,oneDay:false,hand:'',fas:null,poss:null,mp:[5,5,5,5],sat:null,qual:[],site:{},closed:false,mods:[],evs:[]};
+    const t=$('u-modt').value;const m=t==='NB'?{type:'NB',block:'RSB',side:'Bil',recipe:'[待填]',start:now(),place:'',by:''}:t==='cNB'?{type:'cNB',block:'ESP',side:'R',recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,start:now(),by:''}:{type:t,drug:t==='PCEA'?'E':'F',mode:'PCA',C:0,B:1,L:8,U:12,start:now(),by:''};m.id=0;p.mods.push(m);
+    p.evs.push({t:now(),type:'EVT',cat:'F',tag:'登錄',text:'病人登錄,一人一 QR 綁定列印'});P.push(p);toast('ok',`✅ 已登錄 ${p.code} ${n}(示範:正式版寫入 Patients / Modalities 並產生一人一 QR)`);render();go('scr-dash');return}
+  const p=byId(curPid);
+  if(closeArmed&&!$('closebox').hidden){p.closed=true;p.evs.push({t:now(),type:'EVT',cat:'F',tag:'結案',text:`${$('close-h').textContent}:${$('c-why').value};滿意度 ${$('c-sat').value};${$('c-po').value}`});toast('ok',`🗂 ${p.code} 已結案(示範:正式版寫入結案欄位與登出紀錄,卡片移出儀表板;事件表不刪除)`);render();go('scr-dash');return}
+  p.name=n;p.mrn=$('u-mrn').value;p.bld=$('u-bld').value;p.ward=$('u-ward').value;p.bed=$('u-bed').value;p.code=`${p.bld}-${p.ward}-${p.bed}`;p.dept=$('u-dept').value;p.doc=$('u-doc').value;p.surg=$('u-surg').value;p.scat=+$('u-scat').value;
+  toast('ok',`✅ ${p.code} 病人資料已更新`);render();go('scr-dash')}
+
+/* ═════════ 自動刷新與推播模擬(正式版:事件驅動 + 15 分鐘後備掃描) ═════════ */
+setInterval(()=>{if(!$('scr-dash').classList.contains('on')&&$('detail-ov').hidden)return;
+  const bar=$('syncbar');bar.classList.add('on');setTimeout(()=>bar.classList.remove('on'),1800);
+  const live=P.filter(p=>!p.closed);if(!live.length)return;const onDetail=!$('detail-ov').hidden;const r=Math.random();
+  const pick=()=>live[Math.floor(Math.random()*live.length)];
+  if(r<0.55){const p=pick();const ls=lastScore(p);const s=Math.max(0,Math.min(10,(ls?ls.rest:4)+[-2,-1,-1,0,1,1,2][Math.floor(Math.random()*7)]));
+    p.evs.push({t:now(),type:'SCORE',rest:s,move:Math.min(10,s+2),src:'QR'});render();if(onDetail)drawDetail();
+    toast('info',`📥 病人回報:${p.code} 休息 NRS ${s}`,2500);
+    if(s>=ALERT.nrsRed)setTimeout(()=>teams('warn',`🟠 疼痛未控:${p.code} (${esc(maskName(p.name))}) 休息痛 ${s},持續超過 ${ALERT.persistMin} 分(示範)。`),1200)}
+  else if(r<0.78){const p=pick();const rr=14+Math.floor(Math.random()*6);p.vit.rr=rr;p.vit.spo2=94+Math.floor(Math.random()*4);toast('info',`🔄 HIS 生命徵象同步:${p.code} RR ${rr} · SpO2 ${p.vit.spo2}%`,2500)}
+  else if(r<0.84){const p=pick();if(!pumpOf(p))return;p.evs.push({t:now(),type:'EVT',cat:'E',tag:'幫浦阻塞',text:'幫浦阻塞警報(病房回報)'});render();if(onDetail)drawDetail();teams('warn',`🟠 設備:${p.code} 幫浦阻塞警報,請檢查管路。`)}
+},40000);
+
+/* ═════════ 初始化 ═════════ */
+initLogin();bindChart();
+
+</script>

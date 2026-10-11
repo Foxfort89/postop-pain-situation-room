@@ -15,6 +15,7 @@
 | 每一輪討論的結論與待答問題 | `docs/DISCUSSION-LOG.zh-TW.md` |
 | 框架原文(十模組 + Profile 規格 + 示範版改造指南) | `docs/framework/pain-war-room-framework.md` |
 | 縮寫與術語 | `docs/GLOSSARY.zh-TW.md` |
+| 看示範版 | `demo/index.html`,線上 https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 開新 AI 對話接手 | `docs/prompts/session-prompts.zh-TW.md` |
 
 ## 目錄結構(規劃期)
@@ -23,7 +24,7 @@
 |---|---|
 | `docs/` | 規劃、決策、討論紀錄、框架、術語 |
 | `docs/verified/` | 臨床數字查核紀錄(待建立;建立前所有閾值 `[LP]`) |
-| `demo/` | HTML 互動示範版(待建立,另建新 Artifact,不覆蓋母專案) |
+| `demo/` | HTML 互動示範版 v1(`index.html`,假資料);線上版 https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | `app/`、`flows/`、`data/`、`patient-form/` | App 建好後才出現(同母專案慣例) |
 
 ## 安全框架
