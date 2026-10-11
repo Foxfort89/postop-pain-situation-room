@@ -1,4 +1,4 @@
-<title>術後疼痛戰情室</title>
+<title>疼痛戰情室</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
 <style>
@@ -67,10 +67,19 @@ select:disabled{opacity:.75}
 /* ===== 儀表板 header + 篩選列 ===== */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:5px 8px 4px 10px;display:flex;align-items:center;gap:6px}
-.logo{font-weight:900;font-size:14.5px;color:#53b4e6;letter-spacing:.3px;line-height:1;flex:none;cursor:pointer;user-select:none}
-.logo svg{display:block;width:72px;height:10px;margin-top:3px}
-.lights{flex:1;display:flex;gap:4px;min-width:0}
-.light{flex:1;min-width:0}
+.logo{font-weight:900;font-size:15px;color:#53b4e6;letter-spacing:.3px;line-height:1;flex:none;cursor:pointer;user-select:none;display:flex;align-items:center;gap:5px}
+.logo .mark{width:24px;height:24px;flex:none}
+.lights{flex:1;display:flex;gap:5px;min-width:0;align-items:center}
+.tl{flex:1;display:flex;min-width:0;background:#fff;border:2px solid #e3e7ea;border-radius:20px;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);overflow:hidden}
+.tl .light{flex:1;min-width:0;border:none;border-radius:0;box-shadow:none;background:transparent;min-height:34px;padding:2px 2px}
+.tl .light+.light{border-left:1px solid #e3e7ea}
+.tl .light.on{background:var(--lbg);box-shadow:inset 0 0 0 2px var(--lc)}
+.light.stale{flex:none;min-width:50px;border-radius:12px;border:2px dashed #b9c2ca;background:#f4f6f8;color:#5a6673;font-size:13px;min-height:36px;padding:2px 6px;box-shadow:none}
+.light.stale.on{border-style:solid;border-color:#7d8790;background:#e9ecf0;box-shadow:none}
+.light.safe{flex:none;min-width:46px;border-radius:12px;border:2px solid var(--cat-s);background:#ece4fa;color:#4e2d8a;font-size:13px;min-height:36px;padding:2px 6px;box-shadow:none}
+.light.safe.on{background:var(--cat-s);color:#fff}
+.light.safe.on::after{color:#fff}
+.pcard.alert{outline:3px solid var(--cat-s);outline-offset:-1px}
 .light{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:900;font-size:15px;background:#fff;border:2px solid #e3e7ea;border-radius:20px;padding:2px 4px;min-height:38px;color:#1f262c;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
 .light .dot{width:13px;height:13px}
 .light.on{border-color:var(--lc);background:var(--lbg);box-shadow:0 0 0 2px var(--lring)}
@@ -385,6 +394,8 @@ input.date{padding-right:46px;
 
 .light .clk{width:14px;height:14px;flex:none}
 .btn.ghost.warn{background:#fdecea;color:#8a2a22}
+
+.tl .light.on::after{content:none}
 </style>
 
 <div class="phone">
@@ -394,8 +405,8 @@ input.date{padding-right:46px;
 <section class="screen on" id="scr-login">
   <div class="login-wrap">
     <div class="login-card">
-      <h1>術後疼痛戰情室</h1>
-      <div class="en">Postoperative Pain Dashboard · APS</div>
+      <h1>疼痛戰情室</h1>
+      <div class="en">Pain Service Dashboard · APS</div>
       <div class="login-fields">
         <label for="f-role">登入身分(示範分層權限)</label>
         <select id="f-role" onchange="roleChanged()">
@@ -438,14 +449,16 @@ input.date{padding-right:46px;
 <section class="screen" id="scr-dash">
   <div class="topbar">
     <div class="hdr">
-      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}">術後疼痛戰情室
-        <svg viewBox="0 0 72 10" fill="none" stroke="#53b4e6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1 3h5l2-1.5 3 6.5 2-5.5 3 4.5 4-1.5 6 2.5 8 .5 10 .5h14"/><circle cx="66" cy="8" r="1.8" fill="#3ba55d" stroke="none"/><path d="M69 8h2" stroke="#3ba55d"/></svg>
+      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#53b4e6" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.4" fill="#53b4e6"/><circle cx="15.4" cy="9.6" r="1.4" fill="#53b4e6"/><path d="M6.3 14.6l1.4-1.7 1.3 3.2 1.3-3.4 1.2 2.4" stroke="#53b4e6" stroke-width="1.9"/><path d="M11.5 15.1c1.4 2.3 4.4 2.3 6.2-.6" stroke="#3ba55d" stroke-width="2.1"/></svg><span>疼痛戰情室</span>
       </div>
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
-        <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft);--lring:rgba(224,58,47,.25)" onclick="toggleLight('red')" aria-pressed="false"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
-        <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft);--lring:rgba(242,183,5,.3)" onclick="toggleLight('yellow')" aria-pressed="false"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
-        <button class="light" data-l="stale" title="逾期未評估(不是結案)" aria-label="逾期未評估" style="--lc:#7d8790;--lbg:var(--stale-soft);--lring:rgba(125,135,144,.3)" onclick="toggleLight('stale')" aria-pressed="false"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="#7d8790" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="c-sta">0</span></button>
-        <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft);--lring:rgba(59,165,93,.3)" onclick="toggleLight('green')" aria-pressed="false"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
+        <div class="tl" title="紅 / 黃 / 綠 = 最新休息痛 NRS(≥7 / 4–6 / ≤3),不是 KPI">
+          <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft)" onclick="toggleLight('red')" aria-pressed="false" aria-label="紅燈 NRS ≥7"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
+          <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft)" onclick="toggleLight('yellow')" aria-pressed="false" aria-label="黃燈 NRS 4–6"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
+          <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft)" onclick="toggleLight('green')" aria-pressed="false" aria-label="綠燈 NRS ≤3"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
+        </div>
+        <button class="light stale" data-l="stale" title="逾期未評估(不是結案)" aria-label="逾期未評估" onclick="toggleLight('stale')" aria-pressed="false"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="#7d8790" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="c-sta">0</span></button>
+        <button class="light safe" data-l="safe" id="l-safe" title="安全事件(4 h 內)" aria-label="安全事件" onclick="toggleLight('safe')" aria-pressed="false" hidden>🚨<span id="c-safe">0</span></button>
       </div>
       <div class="hdr-right"><div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播</span></div></div>
       <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
@@ -466,7 +479,7 @@ input.date{padding-right:46px;
   </div>
   <div class="syncbar" id="syncbar">ⓘ 正在同步最新資料…</div>
   <div class="grid" id="grid"></div>
-  <div class="hint">燈號:紅 / 黃 / 綠 = 最新休息痛;灰(⏱)= 逾期未評估,不是結案。結案 / 出院在詳情卡「結案 · 登出此病人」或鉛筆。燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
+  <div class="hint">燈號:紅 / 黃 / 綠 = 最新休息痛 NRS(不是 KPI);⏱ = 逾期未評估;🚨 = 4 h 內安全事件(卡片紫框,排最前)。結案 / 出院在詳情卡「結案 · 登出此病人」或鉛筆。燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
 </section>
 
 <!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
@@ -869,7 +882,8 @@ const modLabel=m=>m.type==='IVPCA'?`IV-PCA·${m.drug}`:MODT[m.type].label;
 const paramStr=m=>m.type==='cNB'?m.recipe:`C${m.C} B${m.B} L${m.L} U${m.U}`;
 const recipeFull=m=>m.type==='IVPCA'?`${RECIPES[m.drug].drug} ${RECIPES[m.drug].conc}`:m.type==='PCEA'?'PCEA 配方 [待提供]':m.recipe;
 const blockStr=m=>`${m.block} ${m.side}`;
-function lightOf(p){if(p.closed)return 'stale';if(evtsIn(p,4,now(),'S').length)return 'red';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}
+function lightOf(p){if(p.closed)return 'stale';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}   /* 燈號 = 最新休息痛 NRS,不是 KPI */
+const safetyActive=p=>!p.closed&&evtsIn(p,4,now(),'S').length>0;
 const LIGHT_ORDER={red:0,stale:1,yellow:2,green:3};
 const cls=s=>s>=ALERT.nrsRed?'red':s>=ALERT.nrsYel?'yellow':'green';
 function toast(kind,html,ms){const t=document.createElement('div');t.className='toast '+kind;t.innerHTML=html;$(kind==='teams'||kind==='crit'?'toasts-top':'toasts').appendChild(t);setTimeout(()=>t.remove(),ms||4200)}
@@ -1045,7 +1059,7 @@ function manualRefresh(){render();if(!$('detail-ov').hidden)drawDetail()}
 let dense=true,filtersOpen=false,GREET='';
 function setDense(v){dense=v;$('dn-cp').classList.toggle('on',v);$('dn-full').classList.toggle('on',!v);render()}
 function toggleFilters(){filtersOpen=!filtersOpen;$('filters').hidden=!filtersOpen;$('ftog').setAttribute('aria-expanded',filtersOpen);$('fchev').textContent=filtersOpen?'▴':'▾'}
-function toggleLight(c){if(flt.lights.has(c))flt.lights.delete(c);else flt.lights.add(c);if(flt.lights.size>=4)flt.lights.clear();
+function toggleLight(c){if(flt.lights.has(c))flt.lights.delete(c);else flt.lights.add(c);if(['red','yellow','green','stale'].every(k=>flt.lights.has(k)))['red','yellow','green','stale'].forEach(k=>flt.lights.delete(k));
   document.querySelectorAll('#lights .light').forEach(b=>{const on=flt.lights.has(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render()}
 function clearFilters(){flt.bld=new Set(['全']);flt.dept='';flt.mode='';if(ROLE!=='DOC')flt.doc='';flt.lights.clear();buildFilters();document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});render()}
 function filterCount(){let n=0;if(!flt.bld.has('全'))n++;if(flt.dept)n++;if(flt.doc&&ROLE!=='DOC')n++;if(flt.mode)n++;return n}
@@ -1086,11 +1100,12 @@ function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.lengt
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈</span>`);
   Object.entries(sfxGrades(p,24)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
   return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
-function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0};
-  const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p)}));base.forEach(x=>cnt[x.l]++);
-  const list=base.filter(x=>!flt.lights.size||flt.lights.has(x.l)).sort((a,b)=>LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
-  list.forEach(({p,l,ls})=>{const pumps=pumpsOf(p),blks=blocksOf(p);
-    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'');
+function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
+  const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
+  const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');
+  const list=base.filter(x=>!flt.lights.size||(nrsSel.length&&nrsSel.includes(x.l))||(safeSel&&x.sa)).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
+  list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);
+    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'');
     const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'未抄錄':'');
     const head=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
     if(dense){
@@ -1113,7 +1128,7 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
     card.querySelector('.bc-body').onclick=()=>openDetail(p.id);
     g.appendChild(card)});
   if(!list.length)g.innerHTML='<div class="emptymsg">此篩選條件下沒有病人</div>';
-  $('c-red').textContent=cnt.red;$('c-yel').textContent=cnt.yellow;$('c-sta').textContent=cnt.stale;$('c-grn').textContent=cnt.green}
+  $('c-red').textContent=cnt.red;$('c-yel').textContent=cnt.yellow;$('c-sta').textContent=cnt.stale;$('c-grn').textContent=cnt.green;$('c-safe').textContent=cnt.safe;$('l-safe').hidden=!cnt.safe&&!flt.lights.has('safe')}
 
 /* ═════════ 詳情浮動卡:趨勢圖(可切窗 / 刻度)+ 事件層 + 按壓條 + KPI 三層 ═════════ */
 let win=1440,tick=null,chartOffset=0,curEvts=[],tipEvt=null,advOpen=false;
