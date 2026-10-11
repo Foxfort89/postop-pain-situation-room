@@ -602,6 +602,14 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 @keyframes hdrSweep{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
 @keyframes beacon{0%,100%{opacity:1}50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.pcard.alert .bc-head,.pcard.alert .bc-head::after,.pcard.alert .bc-head .who::before{animation:none}.pcard.alert .bc-head{filter:brightness(1.15);box-shadow:inset 0 0 12px 2px rgba(255,255,255,.5)}}
+
+/* ===== v2.18 卡片頂部:床號 → 姓名 → 年齡性別(M/F)同一列 ===== */
+.bc-head .who{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap;overflow:hidden}
+.bc-head .who .wcode{flex:none}
+.bc-head .who .wname{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.8em;font-weight:800}
+.bc-head .who .wage{flex:none;font-size:.72em;font-weight:800;opacity:.92;font-variant-numeric:tabular-nums}
+.pcard.cp .bc-head .who{gap:5px}
+@media (max-width:380px){.pcard.cp .mrow{gap:3px}.pcard.cp .mrow .pchip{font-size:10.5px;letter-spacing:-.2px;padding:0 3px}.pcard.cp .mtag{padding:0 4px;font-size:9.5px}}
 </style>
 
 <div class="phone">
@@ -1395,6 +1403,7 @@ function modRow(m,full){const fam=modFam(m),tag=`<span class="mtag ${fam}" title
   if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>${full?`<div class="msub r2 mono">${esc(m.recipe)}</div>`:''}`;
   if(m.type==='cNB')return `${tag}${blk}<span class="pchip">${esc(m.recipe)}</span>`;
   return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}<span class="pchip">${esc(paramStr(m))}</span>${m.paused?'<span class="msub">⏸ 暫停</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
+const SEX_EN={'男':'M','女':'F'};
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
   const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
   const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');$('lights').classList.toggle('filtering',flt.lights.size>0);
@@ -1402,7 +1411,7 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
   list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);const mods=[...pumps,...blks];const pm=mods[0];const more=mods.length>1?`<span class="mmore" title="另有 ${mods.length-1} 個模組(少見)">+${mods.length-1}</span>`:'';
     const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
     const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'未抄錄':'');
-    const head=`<div class="bc-head ${l}"><span class="who">${esc(p.code)}<small>${esc(maskName(p.name))} · ${p.age}${p.sex}</small></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
+    const head=`<div class="bc-head ${l}"><span class="who"><span class="wcode">${esc(p.code)}</span><span class="wname">${esc(maskName(p.name))}</span><span class="wage">${p.age}${SEX_EN[p.sex]||p.sex}</span></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
     if(dense){
       card.innerHTML=head+`<div class="bc-body">
         <div class="top"><div class="t1">${esc(p.surg)}</div><div>POD${podOf(p)} · 評估 ${ls?hm(ls.t):'--'}${ls&&ls.src?' '+ls.src:''}</div><div>${ls?ago(ls.t):'尚無評估'}${dd?' · '+dd:''}</div></div>
