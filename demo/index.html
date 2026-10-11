@@ -708,6 +708,12 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .mrow.full.first{padding-right:66px}
 @media (max-width:380px){.mrow.full.first{padding-right:62px}.pcard.cp .top{padding-right:58px}}
 @media (max-width:380px){.pcard.cp .nrs{width:38px;height:38px;font-size:18px}.pcard.cp .nrs2{right:5px;gap:1px}.trend,.trend svg{width:9px;height:9px}.pcard.cp .top{padding-right:52px}.mvb{font-size:10.5px;height:15px;padding:0 4px 0 2px}}
+
+/* ===== v2.26 趨勢箭號一律黑色;病人端部位卡:大區不預選、不上色,細部示意 = 淺橘紅,選取 = 橘紅框 ===== */
+.trend.up,.trend.down,.trend.flat{fill:#1d2a36}
+.ptcard.on{border-color:#e8664a!important;background:linear-gradient(180deg,#fff6f3,#ffe9e2)!important;box-shadow:0 0 0 2px rgba(232,102,74,.25),var(--sh1)!important}
+.ptcard.on svg{background:#fff4f0!important}
+.ptcard.on .t{color:#b23d22}
 </style>
 
 <div class="phone">
@@ -1050,7 +1056,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
         <div class="ptq"><div class="ql">示範:切換病人 QR(正式版一人一 QR,不會出現此題)</div><select id="pt-pid" onchange="ptPidChanged()"></select></div>
         <div class="ptq"><div class="ql">1. 現在的疼痛分數(休息時)<span class="req"> *</span></div><div class="qh">0 = 完全不痛,10 = 想像中最痛</div><div class="ptscale" id="pt-rest"></div></div>
         <div class="ptq"><div class="ql">2. 活動時的疼痛分數(咳嗽、翻身、下床)</div><div class="ptscale" id="pt-move"></div></div>
-        <div class="ptq"><div class="ql">3. 主要疼痛部位(單選)</div><div class="qh">已依手術部位預選,不同請點選其他圖示</div><div class="ptcards" id="pt-reg"></div></div>
+        <div class="ptq"><div class="ql">3. 主要疼痛部位(單選)</div><div class="qh">先點選大致部位,下方會出現細部位置供點選</div><div class="ptcards" id="pt-reg"></div></div>
         <div class="ptq" id="pt-sidewrap" hidden><div class="ql">3a. 哪一側?</div><div class="qchips" id="pt-side"></div></div>
         <div class="ptq" id="pt-subwrap" hidden><div class="ql">3b. 細部位置(可複選)</div><div class="ptcards" id="pt-sub"></div></div>
         <div class="ptq"><div class="ql">4. 其他也會痛的部位(可複選)</div><div class="qchips" id="pt-other"></div></div>
@@ -1431,8 +1437,8 @@ function bodySVG(opt){const view=opt.view||'f',crop=opt.crop||[0,0,200,440],M='m
   const items=[];REGIONS.filter(r=>r.v.includes(view)).forEach(r=>{(r.side?['R','L']:['']).forEach(s=>{const inst=s?r.id+'_'+s:r.id;const mirror=(s==='L'&&view==='f')||(s==='R'&&view==='b');items.push({inst,d:REG_SHAPES[r.id](),mirror})})});
   let over='';
   items.forEach(it=>{const t=it.mirror?` transform="${M}"`:'';
-    const c=opt.fill?opt.fill(it.inst):null;const hi=opt.hi&&opt.hi.has(it.inst);const fill=c||(hi?'#2f55a4':'#f7e9dc');
-    over+=`<path class="region" data-id="${it.inst}" d="${it.d}"${t} fill="${fill}" stroke="${hi?'#1c2b4a':'#ffffff'}" stroke-width="${hi?1.2:.8}"${opt.click?` role="button" tabindex="0" aria-label="${regZh(it.inst)}"`:''}><title>${regZh(it.inst)}</title></path>`});
+    const c=opt.fill?opt.fill(it.inst):null;const hi=opt.hi&&opt.hi.has(it.inst);const fill=c||(hi?(opt.hiFill||'#2f55a4'):'#f7e9dc');
+    over+=`<path class="region" data-id="${it.inst}" d="${it.d}"${t} fill="${fill}" stroke="${hi?(opt.hiStroke||'#1c2b4a'):'#ffffff'}" stroke-width="${hi?1.2:.8}"${opt.click?` role="button" tabindex="0" aria-label="${regZh(it.inst)}"`:''}><title>${regZh(it.inst)}</title></path>`});
   const lab=view==='f'?['右','左']:['左','右'];
   return `<svg viewBox="${crop.join(' ')}" role="img" aria-label="${view==='f'?'正面':'背面'}身體圖" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="${cid}"><path d="${BODY_D}"/></clipPath><linearGradient id="${cid}g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#7a5a44" stop-opacity=".16"/><stop offset=".22" stop-color="#7a5a44" stop-opacity="0"/><stop offset=".78" stop-color="#7a5a44" stop-opacity="0"/><stop offset="1" stop-color="#7a5a44" stop-opacity=".16"/></linearGradient></defs><path d="${BODY_D}" fill="#f7e9dc" stroke="#8f7868" stroke-width="2.2" stroke-linejoin="round"/><g clip-path="url(#${cid})">${over}</g><path d="${BODY_D}" fill="url(#${cid}g)" stroke="#8f7868" stroke-width=".9" stroke-linejoin="round" pointer-events="none"/>${view==='f'?FACE_F:FACE_B}<text x="6" y="14" font-size="11" fill="#66727f" font-weight="800">${lab[0]}</text><text x="194" y="14" font-size="11" fill="#66727f" font-weight="800" text-anchor="end">${lab[1]}</text></svg>`}
 /* 病人端部位樹:大區 → 側別 → 細部(每格一張縮圖) */
@@ -1446,7 +1452,8 @@ const PT_GROUPS=[
 ];
 const SCAT_GROUP={1:'頭頸',2:'胸',3:'腹',4:'腹',5:'腹',6:'下肢'};
 const SCAT_SIDE_FROM_SURG=p=>/右/.test(p.surg)?'R':/左/.test(p.surg)?'L':'';
-function thumb(ids,view,crop){return bodySVG({view,crop,hi:new Set(ids)})}
+/* 病人端縮圖:疼痛示意部位用淺橘紅;已選 = 較深橘紅 */
+function thumb(ids,view,crop,on){return bodySVG({view,crop,hi:new Set(ids),hiFill:on?'#f2876b':'#f9b9a6',hiStroke:on?'#c4502f':'#e8846a'})}
 /* 火柴人(MP 四肢)小圖 */
 function stickSVG(mp){const c=v=>v>=4?'#3ba55d':v>=2?'#f2b705':'#e03a2f';const [ru,lu,rl,ll]=mp;
   return `<svg viewBox="0 0 70 110" role="img" aria-label="四肢肌力火柴人"><circle cx="35" cy="14" r="9" fill="none" stroke="#2b3440" stroke-width="2.5"/><path d="M35 23v38" stroke="#2b3440" stroke-width="2.5" stroke-linecap="round"/>
@@ -1840,7 +1847,7 @@ function submitQuick(){if(qRest==null){toast('info','請評估 NRS 休息');retu
 let pt={pid:null,rest:null,move:null,g:null,side:'',subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
 function openPatientView(){const first=P.filter(p=>!p.closed)[0];initPatientForm(first?first.id:null);go('scr-patient')}
 function initPatientForm(pid){$('pt-pid').innerHTML=P.filter(p=>!p.closed).map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${p.code} ${p.name}</option>`).join('');ptPidChanged()}
-function ptPidChanged(){const p=byId(+$('pt-pid').value);if(!p)return;pt={pid:p.id,rest:null,move:null,g:SCAT_GROUP[p.scat]||null,side:SCAT_SIDE_FROM_SURG(p),subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
+function ptPidChanged(){const p=byId(+$('pt-pid').value);if(!p)return;pt={pid:p.id,rest:null,move:null,g:null,side:SCAT_SIDE_FROM_SURG(p),subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
   $('pt-key').value=`PT-${String(p.mrn||'').slice(-6)}-${p.id}`;
   buildPtScale('pt-rest','rest');buildPtScale('pt-move','move');drawPtRegions();
   $('pt-other').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="qchip sm" onclick="ptToggle('other','${g.g}',this)">${g.g}</button>`).join('');
@@ -1851,13 +1858,13 @@ function ptPidChanged(){const p=byId(+$('pt-pid').value);if(!p)return;pt={pid:p.
   $('pt-who').innerHTML=['本人','家屬代填'].map(s=>`<button type="button" class="qchip sm${s==='本人'?' on':''}" onclick="ptPick('who','${s}',this)">${s}</button>`).join('');$('pt-call').checked=false;
   $('pt-form').hidden=false;$('pt-done').hidden=true}
 function buildPtScale(rowId,key){const row=$(rowId);row.innerHTML='';for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.textContent=i;if(pt[key]===i)b.className='sel '+(i<=3?'g':i<=6?'y':'r');b.onclick=()=>{pt[key]=i;buildPtScale(rowId,key)};row.appendChild(b)}}
-function drawPtRegions(){$('pt-reg').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="ptcard${pt.g===g.g?' on':''}" onclick="ptGroup('${g.g}')">${thumb(g.ids,g.view,g.crop)}<div class="t">${g.g}</div></button>`).join('');
+function drawPtRegions(){$('pt-reg').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="ptcard${pt.g===g.g?' on':''}" onclick="ptGroup('${g.g}')">${bodySVG({view:g.view,crop:g.crop})}<div class="t">${g.g}</div></button>`).join('');
   const g=PT_GROUPS.find(x=>x.g===pt.g);$('pt-sidewrap').hidden=!(g&&g.side);$('pt-subwrap').hidden=!g;
   if(!g)return;
   if(g.side)$('pt-side').innerHTML=[['R','右側'],['L','左側'],['B','兩側'],['','不確定']].map(([k,l])=>`<button type="button" class="qchip sm${pt.side===k?' on':''}" onclick="ptSide('${k}')">${l}</button>`).join('');
   const sides=pt.side==='B'?['R','L']:pt.side?[pt.side]:['R'];
   $('pt-sub').innerHTML=g.subs.map((s,i)=>{const ids=s.ids.flatMap(id=>(REG_BY[id]&&REG_BY[id].side&&!s.noSide)?sides.map(sd=>id+'_'+sd):[id]);
-    return `<button type="button" class="ptcard${pt.subs.has(i)?' on':''}" onclick="ptSub(${i})">${thumb(ids,s.view,g.crop)}<div class="t">${s.zh}${s.view==='b'?'(背面)':''}</div></button>`}).join('')}
+    return `<button type="button" class="ptcard${pt.subs.has(i)?' on':''}" onclick="ptSub(${i})">${thumb(ids,s.view,g.crop,pt.subs.has(i))}<div class="t">${s.zh}${s.view==='b'?'(背面)':''}</div></button>`}).join('')}
 function ptGroup(g){pt.g=g;pt.subs=new Set();drawPtRegions()}
 function ptSide(k){pt.side=k;drawPtRegions()}
 function ptSub(i){if(pt.subs.has(i))pt.subs.delete(i);else pt.subs.add(i);drawPtRegions()}
