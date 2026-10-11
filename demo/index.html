@@ -523,6 +523,8 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .tl .light.on{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03))}
 .tl .light.on .dot{opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 7px 2px var(--lc),inset 0 -2px 3px rgba(0,0,0,.25)}
 .tl .light:active .dot{transform:scale(.96)}
+
+.logo{font-size:16px;letter-spacing:.5px}
 </style>
 
 <div class="phone">
@@ -558,7 +560,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 <section class="screen" id="scr-dash">
   <div class="topbar">
     <div class="hdr">
-      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#53b4e6" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.4" fill="#53b4e6"/><circle cx="15.4" cy="9.6" r="1.4" fill="#53b4e6"/><path d="M6.3 14.6l1.4-1.7 1.3 3.2 1.3-3.4 1.2 2.4" stroke="#53b4e6" stroke-width="1.9"/><path d="M11.5 15.1c1.4 2.3 4.4 2.3 6.2-.6" stroke="#3ba55d" stroke-width="2.1"/></svg><span>疼痛戰情室</span>
+      <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}"><span>疼痛戰情室</span>
       </div>
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
         <div class="tl" title="紅 / 黃 / 綠 = 最新休息痛 NRS(≥7 / 4–6 / ≤3),不是 KPI">
@@ -839,7 +841,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 <section class="screen" id="scr-patient">
   <div class="page" style="padding-top:14px">
     <div class="ptsheet" id="pt-form">
-      <div class="patient-hd"><div style="display:flex;align-items:center;gap:9px"><svg class="mark" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#53b4e6" stroke-width="2"/><circle cx="8.6" cy="9.6" r="1.4" fill="#53b4e6"/><circle cx="15.4" cy="9.6" r="1.4" fill="#53b4e6"/><path d="M6.3 14.6l1.4-1.7 1.3 3.2 1.3-3.4 1.2 2.4" stroke="#53b4e6" stroke-width="1.9"/><path d="M11.5 15.1c1.4 2.3 4.4 2.3 6.2-.6" stroke="#3ba55d" stroke-width="2.1"/></svg><div>疼痛回饋<small>掃描您的專屬 QR 後開啟 · 我們很在意您的感受</small></div></div><button class="pt-back" onclick="go('scr-dash')" aria-label="返回醫護端">⇄ 醫護端</button></div>
+      <div class="patient-hd"><div><div>疼痛回饋<small>掃描您的專屬 QR 後開啟 · 我們很在意您的感受</small></div></div><button class="pt-back" onclick="go('scr-dash')" aria-label="返回醫護端">⇄ 醫護端</button></div>
       <div style="padding:14px">
         <div class="ptbanner">⚠ 止痛幫浦請由病人本人按壓,家屬請勿代按。若有立即危險請直接通知護理站。</div>
         <p style="font-size:12px;color:#6b7a88;margin:0 0 10px">此表單不會自動收集您的姓名或電子郵件;病人代碼由 QR 帶入。</p>
