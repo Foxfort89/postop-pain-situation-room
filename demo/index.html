@@ -566,6 +566,12 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
   .lights.filtering .light:not(.on) .lens{background:radial-gradient(circle at 38% 28%,rgba(255,255,255,.12),rgba(255,255,255,0) 42%),color-mix(in srgb,var(--lc) 22%,#1b1e23);box-shadow:0 0 0 1.5px #07090b,0 0 0 2.5px rgba(255,255,255,.06),inset 0 2px 5px rgba(0,0,0,.7),inset 0 -1px 0 rgba(255,255,255,.05)}
 }
 .light:active .lens,.tl .light:active .lens{transform:scale(.94)}
+
+/* ===== v2.12 分數選取依 NRS 上色(0–3 綠 / 4–6 黃 / 7–10 紅;與卡片燈號同規則 [LP]),App 端與病人問卷一致 ===== */
+.scale button.sel,.ptscale button.sel,.ptscale button.sel.r{background:linear-gradient(180deg,#ec5a4f,#c92f25);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.scale button.sel.g,.ptscale button.sel.g{background:linear-gradient(180deg,#3fb27a,#1f8a55);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.scale button.sel.y,.ptscale button.sel.y{background:linear-gradient(180deg,#ffd54a,#f2b705);color:#3b2e00;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.scale button.sel,.ptscale button.sel{box-shadow:0 2px 5px rgba(16,24,40,.25),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
 </style>
 
 <div class="phone">
@@ -1632,7 +1638,7 @@ function ptPidChanged(){const p=byId(+$('pt-pid').value);if(!p)return;pt={pid:p.
   $('pt-pcawrap').hidden=!pumpOf(p);$('pt-nohelp').innerHTML=['是','否','沒有按'].map(s=>`<button type="button" class="qchip sm" onclick="ptPick('nohelp','${s}',this)">${s}</button>`).join('');
   $('pt-who').innerHTML=['本人','家屬代填'].map(s=>`<button type="button" class="qchip sm${s==='本人'?' on':''}" onclick="ptPick('who','${s}',this)">${s}</button>`).join('');$('pt-call').checked=false;
   $('pt-form').hidden=false;$('pt-done').hidden=true}
-function buildPtScale(rowId,key){const row=$(rowId);row.innerHTML='';for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.textContent=i;if(pt[key]===i)b.className='sel';b.onclick=()=>{pt[key]=i;buildPtScale(rowId,key)};row.appendChild(b)}}
+function buildPtScale(rowId,key){const row=$(rowId);row.innerHTML='';for(let i=0;i<=10;i++){const b=document.createElement('button');b.type='button';b.textContent=i;if(pt[key]===i)b.className='sel '+(i<=3?'g':i<=6?'y':'r');b.onclick=()=>{pt[key]=i;buildPtScale(rowId,key)};row.appendChild(b)}}
 function drawPtRegions(){$('pt-reg').innerHTML=PT_GROUPS.map(g=>`<button type="button" class="ptcard${pt.g===g.g?' on':''}" onclick="ptGroup('${g.g}')">${thumb(g.ids,g.view,g.crop)}<div class="t">${g.g}</div></button>`).join('');
   const g=PT_GROUPS.find(x=>x.g===pt.g);$('pt-sidewrap').hidden=!(g&&g.side);$('pt-subwrap').hidden=!g;
   if(!g)return;
