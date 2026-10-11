@@ -633,6 +633,35 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .bc-head .who .wname{font-size:.95em;font-weight:900;text-align:center;flex:0 1 auto}
 .bc-head .who .wage{font-size:.88em;font-weight:900;opacity:1}
 @media (max-width:380px){.bc-head .who .wname{font-size:.88em}.bc-head .who .wage{font-size:.8em}.bc-head .who{padding-right:4px;gap:3px}}
+
+/* ===== v2.21 安全事件:趨勢圖方框與詳卡警示列閃爍;已處理 · 解除警示(append-only) ===== */
+#chart .evbox.alarm rect:not(.hit){animation:sbox 1.4s ease-in-out infinite;stroke:#fff;stroke-width:1.2}
+#chart .evbox.alarm text{animation:stxt 1.4s ease-in-out infinite}
+@keyframes sbox{0%,100%{fill:#9085e9;filter:none}50%{fill:#c4b5ff;filter:drop-shadow(0 0 4px #c4b5ff) drop-shadow(0 0 8px rgba(196,181,255,.8))}}
+@keyframes stxt{0%,100%{fill:#10213d}50%{fill:#2a0f6b}}
+#chart .evbox.acked rect:not(.hit){opacity:.7}
+.safebar{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:0 10px 6px;padding:7px 8px 7px 10px;border-radius:10px;background:linear-gradient(180deg,#7c3aed,#5b21b6);color:#fff;font-size:12.5px;box-shadow:0 2px 8px rgba(91,33,182,.45),inset 0 1px 0 rgba(255,255,255,.25);animation:sbar 1.4s ease-in-out infinite}
+.safebar .sbtxt{min-width:0;line-height:1.35}
+.safebar .sbtxt b{font-weight:900}
+.safebar .sbbtn{flex:none;background:#fff;color:#4c1d95;font-weight:900;font-size:12.5px;border-radius:9px;padding:7px 10px;min-height:38px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.safebar .sbwho{flex:none;font-size:11px;font-weight:800;opacity:.9}
+@keyframes sbar{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25);box-shadow:0 0 16px 3px rgba(167,139,250,.75),inset 0 1px 0 rgba(255,255,255,.25)}}
+@media (prefers-reduced-motion:reduce){#chart .evbox.alarm rect:not(.hit),#chart .evbox.alarm text,.safebar{animation:none}#chart .evbox.alarm rect:not(.hit){fill:#c4b5ff}}
+.ack-ov{z-index:30}
+.ack-hd{background:linear-gradient(180deg,#7c3aed,#5b21b6)!important}
+.ackbody{padding:10px 14px 14px;display:flex;flex-direction:column;gap:8px}
+.ackq{font-weight:900;font-size:14px;color:#20262b;margin-top:2px}
+.ackq .req{color:#c0392b}.ackq .hint{font-weight:600;font-size:11.5px;color:#7b8794;margin-left:4px}
+.ackbody .qchips{display:flex;flex-wrap:wrap;gap:6px}
+.ackvit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.ackvit label{display:flex;flex-direction:column;font-size:12px;font-weight:800;color:#44525e;gap:3px}
+.ackvit input,.ackvit select{height:42px;border:1.5px solid #c9d3df;border-radius:9px;padding:0 8px;font-size:16px;font-weight:800;min-width:0;background:#f7f9fb}
+.ackchk{display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:700;color:#3b2a6b;background:#f3eefe;border:1px solid #d9cdfb;border-radius:9px;padding:8px}
+.ackchk input{width:22px;height:22px;flex:none;margin:0;accent-color:#6d28d9}
+.ackbody textarea{border:1.5px solid #c9d3df;border-radius:9px;padding:8px;font-size:14px;font-family:inherit;resize:vertical}
+.acknote{font-size:11.5px;color:#6b7785;line-height:1.5}
+#ack-go{font-size:18px;padding:10px;background:linear-gradient(180deg,#7c3aed,#5b21b6)}
+#ack-go:disabled{background:#c9ced6;color:#fff;box-shadow:none}
 </style>
 
 <div class="phone">
@@ -707,6 +736,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
     <button class="closex" onclick="closeDetail()" aria-label="關閉">✕</button>
     <div class="detail-card">
       <div class="detail-hd"><span id="d-title">--</span><small id="d-sub"></small></div>
+      <div class="safebar" id="d-safe" hidden></div>
       <div class="chartwrap">
         <div class="chart-sub" id="d-range"></div>
         <div class="winrow" id="winrow"></div>
@@ -736,6 +766,22 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 </div>
 
 <!-- ════════ KPI 下鑽 ════════ -->
+<div class="kpi-ov ack-ov" id="ack-ov" hidden>
+  <div class="kpi-card">
+    <button class="closex" onclick="closeAck()" aria-label="關閉">✕</button>
+    <div class="hd ack-hd"><span>已處理 · 解除警示</span><small id="ack-ev">--</small></div>
+    <div class="ackbody">
+      <div class="ackq">處置(可複選)<span class="req"> *</span></div>
+      <div class="qchips" id="ack-acts"></div>
+      <div class="ackq">床邊複評<span class="req"> *</span><span class="hint">(只記錄,不自動判讀)</span></div>
+      <div class="ackvit"><label>RR<input id="ack-rr" type="number" inputmode="numeric" min="0" max="60" placeholder="次/分"></label><label>SpO2<input id="ack-spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="%"></label><label>POSS<select id="ack-poss"><option value="">--</option><option>S</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+      <label class="ackchk"><input type="checkbox" id="ack-ok"> 已床邊確認呼吸與意識狀態,由我解除此警示(需臨床判斷)</label>
+      <textarea id="ack-note" rows="2" placeholder="備註(選填)"></textarea>
+      <div class="acknote">解除後:原安全事件仍保留在紀錄與趨勢圖(標 ✓);再發生新的安全事件會重新亮燈。</div>
+      <button class="btn primary" id="ack-go" onclick="saveAck()" disabled>確認解除</button>
+    </div>
+  </div>
+</div>
 <div class="kpi-ov" id="kpi-ov" hidden>
   <div class="kpi-card">
     <button class="closex" onclick="closeKpi()" aria-label="關閉">✕</button>
@@ -1144,7 +1190,10 @@ const paramStr=m=>m.type==='cNB'?m.recipe:`C${m.C} B${m.B} L${m.L} U${m.U}`;
 const recipeFull=m=>m.type==='IVPCA'?`${RECIPES[m.drug].drug} ${RECIPES[m.drug].conc}`:m.type==='PCEA'?'PCEA 配方 [待提供]':m.recipe;
 const blockStr=m=>`${m.block} ${m.side}`;
 function lightOf(p){if(p.closed)return 'stale';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}   /* 燈號 = 最新休息痛 NRS,不是 KPI */
-const safetyActive=p=>!p.closed&&evtsIn(p,4,now(),'S').length>0;
+/* 安全事件「已處理 · 解除警示」= 另寫一筆 F 事件(ack 指向原事件時間),原 S 事件永不修改(append-only) */
+const ackOf=(p,e)=>p.evs.find(a=>a.type==='EVT'&&a.ack===e.t&&!a.isVoid);
+const openSafety=p=>evtsIn(p,4,now(),'S').filter(e=>!ackOf(p,e));
+const safetyActive=p=>!p.closed&&openSafety(p).length>0;
 const LIGHT_ORDER={red:0,stale:1,yellow:2,green:3};
 const cls=s=>s>=ALERT.nrsRed?'red':s>=ALERT.nrsYel?'yellow':'green';
 function toast(kind,html,ms){const t=document.createElement('div');t.className='toast '+kind;t.innerHTML=html;$(kind==='teams'||kind==='crit'?'toasts-top':'toasts').appendChild(t);setTimeout(()=>t.remove(),ms||4200)}
@@ -1471,6 +1520,7 @@ function panChart(d){const w=winMin();chartOffset=d===0?0:chartOffset+d*w/2;hide
 function drawDetail(){
   const p=byId(curPid);const pumps=pumpsOf(p),blks=blocksOf(p);
   $('d-title').textContent=`${p.code} (${maskName(p.name)})`;
+  const os=openSafety(p),sb=$('d-safe');if(os.length&&!p.closed){const e=os[os.length-1];sb.hidden=false;sb.innerHTML=`<span class="sbtxt"><b>🚨 安全事件未解除</b> · ${esc(e.tag)} · ${hm(e.t)}(${ago(e.t)})</span>${canWrite()?`<button class="sbbtn" onclick="openAck(${e.t})">已處理 · 解除警示</button>`:'<span class="sbwho">需 APS 處理後解除</span>'}`}else{sb.hidden=true;sb.innerHTML=''}
   $('d-sub').textContent=[...pumps.map(m=>modLabel(m)+' '+paramStr(m)),...blks.map(blockStr)].join(' ＋ ')+(pumps.length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
   const cfg=winCfg(),W=winMin();const off=win?cfg.off:120;
   const wEnd=now()+off*MIN+chartOffset*MIN,wStart=wEnd-W*MIN;
@@ -1496,11 +1546,12 @@ function drawDetail(){
   /* 事件層:五類垂直虛線 + 線頂方框(字母 + 簡寫) */
   const evts=p.evs.filter(e=>e.type==='EVT'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);curEvts=evts;
   const lanes=[];let boxes='';
-  evts.forEach((e,i)=>{const x=X(e.t),col=CAT[e.cat].ch;const raw=String(e.tag);const label=e.cat+' '+(raw.length>7?raw.slice(0,6)+'…':raw);const w=Math.max(34,Math.min(78,label.length*6.4+10));
+  const openS=new Set(openSafety(p).map(e=>e.t));
+  evts.forEach((e,i)=>{const x=X(e.t),col=CAT[e.cat].ch;const raw=String(e.tag);const acked=e.cat==='S'&&ackOf(p,e);const label=e.cat+(acked?'✓':'')+' '+(raw.length>7?raw.slice(0,6)+'…':raw);const alarm=e.cat==='S'&&openS.has(e.t)&&!p.closed;const w=Math.max(34,Math.min(78,label.length*6.4+10));
     let lane=lanes.findIndex(rx=>x-w/2-rx>3);if(lane<0){lane=lanes.length;lanes.push(x+w/2)}else lanes[lane]=x+w/2;if(lane>2)lane=2;
     const by=2+lane*21;
     out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${by+18}" y2="${PB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".85"/>`;
-    boxes+=`<g class="evbox" data-i="${i}" role="button" tabindex="0" aria-label="${CAT[e.cat].zh} ${esc(raw)} ${hm(e.t)}"><rect class="hit" x="${(x-Math.max(w/2,22)).toFixed(1)}" y="${by-2}" width="${Math.max(w,46).toFixed(1)}" height="22" fill="transparent"/><rect x="${(x-w/2).toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/><text x="${x.toFixed(1)}" y="${by+12.8}" font-size="9" font-weight="bold" fill="#10213d" text-anchor="middle">${esc(label)}</text></g>`});
+    boxes+=`<g class="evbox${alarm?' alarm':''}${acked?' acked':''}" data-i="${i}" role="button" tabindex="0" aria-label="${CAT[e.cat].zh} ${esc(raw)} ${hm(e.t)}"><rect class="hit" x="${(x-Math.max(w/2,22)).toFixed(1)}" y="${by-2}" width="${Math.max(w,46).toFixed(1)}" height="22" fill="transparent"/><rect x="${(x-w/2).toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/><text x="${x.toFixed(1)}" y="${by+12.8}" font-size="9" font-weight="bold" fill="#10213d" text-anchor="middle">${esc(label)}</text></g>`});
   /* 分數線:休息(白實線)+ 活動 / 咳嗽(虛線) */
   const scs=p.evs.filter(e=>e.type==='SCORE'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);
   if(scs.length){
@@ -1532,6 +1583,19 @@ function toggleAdv(){advOpen=!advOpen;drawKpis(byId(curPid))}
 function showTip(i){const e=curEvts[i];if(!e)return;tipEvt=e;const col=CAT[e.cat].ui,name=CAT[e.cat].zh;
   $('evtip-body').innerHTML=`<div class="h"><span class="d" style="background:${col}"></span>${name}<span class="t">· ${mdhm(e.t)}</span></div><div class="big" style="color:${col}">${esc(e.tag)}${e.grade!=null?' · 等級 '+e.grade:''}</div><div>${esc(e.text)}</div>`;
   $('evtip').classList.add('on');document.querySelectorAll('#chart .evbox').forEach(g=>g.classList.toggle('sel',+g.dataset.i===i))}
+/* 解除警示 */
+const ACK_ACTS=['停 continuous','暫停 PCA','naloxone','給氧','床邊評估','通知當科','其他'];
+let ackT=null,ackSel=new Set();
+function openAck(t){const p=byId(curPid);const e=p.evs.find(x=>x.type==='EVT'&&x.cat==='S'&&x.t===t);if(!e||!canWrite())return;ackT=t;ackSel=new Set();
+  $('ack-ev').textContent=`${p.code} · ${e.tag} · ${mdhm(e.t)}`;$('ack-acts').innerHTML=ACK_ACTS.map((a,i)=>`<button type="button" class="qchip" onclick="ackTog(${i},this)">${a}</button>`).join('');
+  ['ack-rr','ack-spo2','ack-poss','ack-note'].forEach(id=>$(id).value='');$('ack-ok').checked=false;['ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>$(id).oninput=$(id).onchange=ackCheck);ackCheck();$('ack-ov').hidden=false}
+function ackTog(i,b){const a=ACK_ACTS[i];if(ackSel.has(a))ackSel.delete(a);else ackSel.add(a);b.classList.toggle('on');ackCheck()}
+function ackCheck(){$('ack-go').disabled=!(ackSel.size&&$('ack-rr').value!==''&&$('ack-spo2').value!==''&&$('ack-poss').value!==''&&$('ack-ok').checked)}
+function closeAck(){$('ack-ov').hidden=true;ackT=null}
+function saveAck(){const p=byId(curPid);if(ackT==null||!canWrite())return;const rr=$('ack-rr').value,sp=$('ack-spo2').value,po=$('ack-poss').value,note=$('ack-note').value.trim();
+  const who=ROLE==='APS'?'APS 醫師':'APS 護理';
+  p.evs.push(Object.assign({t:now(),type:'EVT',cat:'F',tag:'解除警示',text:`${who}解除安全警示;處置:${[...ackSel].join('、')};複評 RR ${rr}、SpO2 ${sp}%、POSS ${po}${note?';'+note:''}`},{ack:ackT,by:who,recheck:{rr:+rr,spo2:+sp,poss:po}}));
+  p.evs.sort((a,b)=>a.t-b.t);closeAck();drawDetail();render();toast('ok','已解除警示(原事件保留,紀錄已寫入)')}
 function hideTip(){tipEvt=null;const t=$('evtip');if(t)t.classList.remove('on');document.querySelectorAll('#chart .evbox.sel').forEach(g=>g.classList.remove('sel'))}
 const evIdx=ev=>{const g=ev.target&&ev.target.closest?ev.target.closest('.evbox'):null;return g?+g.dataset.i:-1};
 function bindChart(){const c=$('chart');
