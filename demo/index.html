@@ -66,19 +66,18 @@ select:disabled{opacity:.75}
 
 /* ===== 儀表板 header + 篩選列 ===== */
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:6px 10px 5px 12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.hdr-right{flex:1;text-align:right}
-.logo{font-weight:900;font-size:18px;color:#53b4e6;letter-spacing:.5px;line-height:1;flex:none;cursor:pointer;user-select:none}
-.logo svg{display:block;width:92px;height:12px;margin-top:3px}
-.lights{flex-basis:100%;display:flex;gap:6px;min-width:0;margin-top:2px}
-.light{flex:1}
-.light{display:flex;align-items:center;justify-content:center;gap:4px;font-weight:900;font-size:17px;background:#fff;border:2.5px solid #e3e7ea;border-radius:22px;padding:4px 8px;min-height:42px;min-width:56px;color:#1f262c;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
-.light .dot{width:16px;height:16px}
-.light.on{border-color:var(--lc);background:var(--lbg);box-shadow:0 0 0 3px var(--lring)}
-.light.on::after{content:'✓';font-size:11px;margin-left:1px;color:var(--lc)}
+.hdr{background:linear-gradient(#f7f8f9,#dfe3e7);padding:5px 8px 4px 10px;display:flex;align-items:center;gap:6px}
+.logo{font-weight:900;font-size:14.5px;color:#53b4e6;letter-spacing:.3px;line-height:1;flex:none;cursor:pointer;user-select:none}
+.logo svg{display:block;width:72px;height:10px;margin-top:3px}
+.lights{flex:1;display:flex;gap:4px;min-width:0}
+.light{flex:1;min-width:0}
+.light{display:flex;align-items:center;justify-content:center;gap:3px;font-weight:900;font-size:15px;background:#fff;border:2px solid #e3e7ea;border-radius:20px;padding:2px 4px;min-height:38px;color:#1f262c;box-shadow:inset 0 1px 3px rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
+.light .dot{width:13px;height:13px}
+.light.on{border-color:var(--lc);background:var(--lbg);box-shadow:0 0 0 2px var(--lring)}
+.light.on::after{content:'✓';font-size:10px;color:var(--lc)}
 .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08);flex:none}
-.hdr-right{font-size:12.5px;font-weight:800;color:#1d2a36;min-width:0}
-.hdr-right .sub{display:flex;align-items:center;gap:5px;justify-content:flex-end;color:#7f93a8;font-size:11.5px;font-weight:800;margin-top:3px}
+.hdr-right{flex:none;font-size:11px;font-weight:800;color:#1d2a36}
+.hdr-right .sub{display:flex;flex-direction:column;align-items:center;gap:1px;color:#7f93a8;font-size:10px;font-weight:800}
 .switch{width:30px;height:16px;border-radius:9px;background:#b9c2ca;position:relative;display:inline-block;transition:.2s;flex:none;cursor:pointer}
 .switch.on{background:var(--green)}
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:.2s}
@@ -437,19 +436,16 @@ input.date{padding-right:46px;
   <div class="topbar">
     <div class="hdr">
       <div class="logo" role="button" tabindex="0" title="點擊切換姓名遮蔽" onclick="toggleMask()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMask()}">術後疼痛戰情室
-        <svg viewBox="0 0 92 12" fill="none" stroke="#53b4e6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M1 8h18l3-6 4 10 3-8 3 4h26l3-4 3 6 3-2h14"/><path d="M82 4l4 4-4 4"/></svg>
+        <svg viewBox="0 0 72 10" fill="none" stroke="#53b4e6" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M1 3h5l2-1.5 3 6.5 2-5.5 3 4.5 4-1.5 6 2.5 8 .5 10 .5h14"/><circle cx="66" cy="8" r="1.8" fill="#3ba55d" stroke="none"/><path d="M69 8h2" stroke="#3ba55d"/></svg>
       </div>
-      <div class="hdr-right">
-        <div id="greet">午安</div>
-        <div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播開啟</span></div>
-      </div>
-      <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
         <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft);--lring:rgba(224,58,47,.25)" onclick="toggleLight('red')" aria-pressed="false"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
         <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft);--lring:rgba(242,183,5,.3)" onclick="toggleLight('yellow')" aria-pressed="false"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
         <button class="light" data-l="stale" style="--lc:#7d8790;--lbg:var(--stale-soft);--lring:rgba(125,135,144,.3)" onclick="toggleLight('stale')" aria-pressed="false"><span class="dot" style="background:var(--stale)"></span><span id="c-sta">0</span></button>
         <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft);--lring:rgba(59,165,93,.3)" onclick="toggleLight('green')" aria-pressed="false"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
       </div>
+      <div class="hdr-right"><div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播</span></div></div>
+      <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
     </div>
     <div class="fhandle">
       <div class="role" id="rolebar"></div>
@@ -1035,14 +1031,14 @@ function roleChanged(){const r=$('f-role').value;$('f-docwrap').hidden=r!=='DOC'
 function initLogin(){$('f-doc').innerHTML=Object.keys(DOCS).map(d=>`<option value="${d}">${d}(${DOCS[d]})</option>`).join('');$('f-ward').innerHTML=WARDS.map(w=>`<option>${w}</option>`).join('');roleChanged()}
 function login(){ROLE=$('f-role').value;ME=ROLE==='DOC'?$('f-doc').value:'';MYWARD=ROLE==='WARD'?$('f-ward').value:'';
   const h=new Date().getHours();const who={APS:'APS 醫師',APSN:'APS 護理師',WARD:`${MYWARD} 護理師`,DOC:ME+' 醫師'}[ROLE];
-  $('greet').textContent=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
+  GREET=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
   flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',lights:new Set()};document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});buildFilters();go('scr-dash');render();
   toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',3200)}
 function logout(){go('scr-login')}
-function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播開啟':'推播關閉';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
+function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播':'靜音';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
 function toggleMask(){masked=!masked;render();if(!$('detail-ov').hidden)drawDetail();toast('info',masked?'🙈 姓名遮蔽:開(點 logo 可切換)':'👁 姓名遮蔽:關',1800)}
 function manualRefresh(){render();if(!$('detail-ov').hidden)drawDetail()}
-let dense=true,filtersOpen=false;
+let dense=true,filtersOpen=false,GREET='';
 function setDense(v){dense=v;$('dn-cp').classList.toggle('on',v);$('dn-full').classList.toggle('on',!v);render()}
 function toggleFilters(){filtersOpen=!filtersOpen;$('filters').hidden=!filtersOpen;$('ftog').setAttribute('aria-expanded',filtersOpen);$('fchev').textContent=filtersOpen?'▴':'▾'}
 function toggleLight(c){if(flt.lights.has(c))flt.lights.delete(c);else flt.lights.add(c);if(flt.lights.size>=4)flt.lights.clear();
@@ -1058,7 +1054,7 @@ function buildFilters(){
   $('f-docf').innerHTML='<option value="">全部醫師</option>'+Object.keys(DOCS).map(d=>`<option${flt.doc===d?' selected':''}>${d}</option>`).join('');
   $('f-docf').disabled=ROLE==='DOC';
   $('f-mode').innerHTML='<option value="">全部模式</option>'+['IV-PCA','PCEA','cNB','NB'].map(m=>`<option${flt.mode===m?' selected':''}>${m}</option>`).join('');
-  $('rolebar').innerHTML={APS:'疼痛科 / APS · 全院',APSN:'APS 護理師 · 全院',WARD:`病房護理師 <span class="lock">🏥 僅 ${MYWARD}</span>`,DOC:`當科主治 ${ME} <span class="lock">🔒 僅本人病人</span>`}[ROLE];
+  $('rolebar').innerHTML=GREET+' · '+{APS:'全院',APSN:'全院',WARD:`<span class="lock">🏥 僅 ${MYWARD}</span>`,DOC:`<span class="lock">🔒 僅本人病人</span>`}[ROLE];
   const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n}
 function toggleBld(x){if(x==='全')flt.bld=new Set(['全']);else{flt.bld.delete('全');if(flt.bld.has(x))flt.bld.delete(x);else flt.bld.add(x);if(!flt.bld.size)flt.bld.add('全')}
   document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render()}
