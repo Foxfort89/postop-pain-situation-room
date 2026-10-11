@@ -574,8 +574,6 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .scale button.sel,.ptscale button.sel{box-shadow:0 2px 5px rgba(16,24,40,.25),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-1px)}
 
 /* ===== v2.16 首頁卡片:PCA / NB 二擇一 → 單列主模組(類別標籤 + 名稱 + 參數),卡片左緣色條標類別 ===== */
-.pcard.m-pca .bc-body{box-shadow:inset 4px 0 0 #3a6fd8}
-.pcard.m-nb .bc-body{box-shadow:inset 4px 0 0 #1e8e5a}
 .mrow{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;min-width:0;margin:3px 0 1px;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden}
 .mrow.full{flex-wrap:wrap;white-space:normal}
 .mrow.full.first{padding-right:56px}
@@ -595,6 +593,15 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .mtag{min-width:0}
 .mdrug{flex:none;font-weight:900;font-size:13px;color:#2f5fc4;font-family:var(--mono)}
 .mside{flex:none;font-weight:800;font-size:11.5px;color:#1b7f50;background:#e4f5ec;border-radius:6px;padding:0 4px}
+
+/* ===== v2.17 有安全警示的卡:頂部燈條閃亮(燈色仍 = NRS),不再有左緣色條 ===== */
+.pcard.alert .bc-head{position:relative;overflow:hidden;animation:hdrPulse 1.4s ease-in-out infinite}
+.pcard.alert .bc-head::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 20%,rgba(255,255,255,.55) 45%,transparent 70%);transform:translateX(-120%);animation:hdrSweep 2.8s ease-in-out infinite;pointer-events:none}
+.pcard.alert .bc-head .who::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:5px;vertical-align:2px;box-shadow:0 0 0 2px rgba(124,58,237,.9),0 0 8px 3px rgba(255,255,255,.9);animation:beacon 1.4s ease-in-out infinite}
+@keyframes hdrPulse{0%,100%{filter:brightness(1) saturate(1);box-shadow:inset 0 0 0 0 rgba(255,255,255,0)}50%{filter:brightness(1.22) saturate(1.25);box-shadow:inset 0 0 14px 2px rgba(255,255,255,.55)}}
+@keyframes hdrSweep{0%,35%{transform:translateX(-120%)}75%,100%{transform:translateX(120%)}}
+@keyframes beacon{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.pcard.alert .bc-head,.pcard.alert .bc-head::after,.pcard.alert .bc-head .who::before{animation:none}.pcard.alert .bc-head{filter:brightness(1.15);box-shadow:inset 0 0 12px 2px rgba(255,255,255,.5)}}
 </style>
 
 <div class="phone">
