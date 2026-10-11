@@ -525,6 +525,20 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .tl .light:active .dot{transform:scale(.96)}
 
 .logo{font-size:16px;letter-spacing:.5px}
+
+/* ===== 燈珠內寫總數(手機窄寬不再被切) ===== */
+.logo{font-size:clamp(13.5px,4.2vw,16px)}
+.tl{gap:0}
+.tl .light{padding:2px 3px;gap:0;min-height:34px;min-width:0}
+.tl .light+.light{border-left:1px solid rgba(0,0,0,.5)}
+.lens{width:25px;height:25px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;line-height:1;letter-spacing:-.3px;font-variant-numeric:tabular-nums;background:radial-gradient(circle at 36% 28%,rgba(255,255,255,.55),rgba(255,255,255,0) 42%),var(--lc);box-shadow:inset 0 -2px 3px rgba(0,0,0,.35),0 0 0 2px rgba(0,0,0,.4);text-shadow:0 1px 1px rgba(0,0,0,.4);transition:opacity .15s,box-shadow .15s,transform .15s}
+.light[data-l="yellow"] .lens{color:#3b2e00;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.tl.filtering .light:not(.on) .lens{opacity:.38;filter:saturate(.6)}
+.tl .light.on .lens{opacity:1;transform:scale(1.08);box-shadow:0 0 0 2px rgba(0,0,0,.4),0 0 7px 2px var(--lc),inset 0 -2px 3px rgba(0,0,0,.25)}
+.tl .light:active .lens{transform:scale(.96)}
+.light.stale{min-width:46px;padding:2px 5px}
+.light.safe{min-width:44px;padding:2px 5px}
+.hdr{gap:5px;padding:5px 6px 4px 8px}
 </style>
 
 <div class="phone">
@@ -564,9 +578,9 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
       </div>
       <div class="lights" id="lights" role="group" aria-label="燈號篩選(可多選)">
         <div class="tl" title="紅 / 黃 / 綠 = 最新休息痛 NRS(≥7 / 4–6 / ≤3),不是 KPI">
-          <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft)" onclick="toggleLight('red')" aria-pressed="false" aria-label="紅燈 NRS ≥7"><span class="dot" style="background:var(--red)"></span><span id="c-red">0</span></button>
-          <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft)" onclick="toggleLight('yellow')" aria-pressed="false" aria-label="黃燈 NRS 4–6"><span class="dot" style="background:var(--yellow)"></span><span id="c-yel">0</span></button>
-          <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft)" onclick="toggleLight('green')" aria-pressed="false" aria-label="綠燈 NRS ≤3"><span class="dot" style="background:var(--green)"></span><span id="c-grn">0</span></button>
+          <button class="light" data-l="red" style="--lc:var(--red);--lbg:var(--red-soft)" onclick="toggleLight('red')" aria-pressed="false" aria-label="紅燈 NRS ≥7"><span class="lens"><span id="c-red">0</span></span></button>
+          <button class="light" data-l="yellow" style="--lc:var(--yellow);--lbg:var(--yellow-soft)" onclick="toggleLight('yellow')" aria-pressed="false" aria-label="黃燈 NRS 4–6"><span class="lens"><span id="c-yel">0</span></span></button>
+          <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft)" onclick="toggleLight('green')" aria-pressed="false" aria-label="綠燈 NRS ≤3"><span class="lens"><span id="c-grn">0</span></span></button>
         </div>
         <button class="light stale" data-l="stale" title="逾期未評估(不是結案)" aria-label="逾期未評估" onclick="toggleLight('stale')" aria-pressed="false"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="#7d8790" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="c-sta">0</span></button>
         <button class="light safe" data-l="safe" id="l-safe" title="安全事件(4 h 內)" aria-label="安全事件" onclick="toggleLight('safe')" aria-pressed="false" hidden>🚨<span id="c-safe">0</span></button>
