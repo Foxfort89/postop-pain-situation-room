@@ -1198,26 +1198,42 @@ const GEN=[
  ['4I-121','廖淑芬',62,'女','心血管外科','左下肢股膕動脈繞道 Fem-pop bypass',6,19,'F',null,2,'flat',1.2,[],null],
  ['9B-103','賴建宏',58,'男','移植外科','活體腎移植(受贈者)',3,40,'F',null,8,'up',0.4,[['噁心',2,3]],['幫浦阻塞',2]],
  ['9B-116','徐佩君',41,'女','整形外科','DIEP 皮瓣乳房重建',2,18,'B',['TAP','Bil'],3,'flat',2.2,[],null],
+ ['8C-112','張雅婷',35,'女','婦產科','剖腹產 C/S',4,14,'M',null,4,'flat',1.0,[['搔癢',2,5]],null],
+ ['5H-115','劉淑惠',78,'女','骨科','右側全膝關節置換 TKR',6,30,'M',null,5,'flat',0.6,[],null,{s:{tag:'RR 9 / POSS 3',text:'病房回報叫不太醒,RR 9、SpO2 91%,POSS 3',h:0.4,rr:9,spo2:91,poss:3}}],
+ ['3I-120','高文彬',69,'男','胸腔外科','開胸右下肺葉切除',2,26,'E',null,4,'flat',1.4,[['噁心',1,6]],null,{s:{tag:'SpO2 89%',text:'病房回報 SpO2 89%(未給氧)、RR 12,嗜睡',h:1.2,rr:12,spo2:89,poss:2}}],
+ ['6A-118','何佩珊',57,'女','乳房外科','右乳部分切除 + 前哨淋巴',2,12,'B',['PECS','R'],2,'flat',2.0,[],null,{s:{tag:'LAST 疑似',text:'阻斷後口周麻木、耳鳴,意識清楚,生命徵象穩定',h:9.5,ack:9.0,acts:'床邊評估、監測、通知當科'}}],
+ ['9K-118','沈志強',64,'男','大腸直腸外科','開腹低位前切除',4,40,'E',null,3,'down',1.8,[],null,{s:{tag:'低血壓',text:'BP 82/48、HR 96,PCEA continuous 暫停',h:15,ack:14.4,acts:'停 continuous、床邊評估、通知當科'}}],
+ ['7A-115','王建明',52,'男','創傷外科','左股骨骨折髓內釘(車禍)',6,20,'C',['FICB','L'],3,'flat',2.2,[],['導管脫落',3]],
+ ['10K-122','林冠宇',41,'男','神經外科','腰椎融合 L4-5 TLIF',5,28,'F',null,6,'up',6.8,[],['幫浦低電量',7.5]],
+ ['4I-108','吳美華',73,'女','泌尿科','達文西根治性膀胱切除',4,46,'M',null,4,'flat',11,[['尿滯留',2,12]],null],
+ ['8B-121','鄭家豪',38,'男','整形外科','游離皮瓣下肢重建',6,8,'F',null,3,'flat',0.5,[],null,{s:{tag:'過度鎮靜',text:'POSS 3、RR 11,家屬代按 PCA',h:6.5,rr:11,poss:3}}],
+ ['3I-101','陳柏翰',28,'男','一般外科','腹腔鏡闌尾切除',3,2.2,'F',null,2,'flat',0.4,[],null,{noScore:true}],
 ];
 /* 保留原序號作亂數種子,刪減後其餘病人資料不變 */
-const GEN_SEED={'7C-108':1,'6H-110':4,'9K-105':7,'10K-107':9,'10K-118':10,'6A-114':12,'7A-109':13,'3I-105':14,'3I-112':15,'4I-121':16,'9B-103':17,'9B-116':18};
-GEN.forEach((g,gj)=>{const gi=GEN_SEED[g[0]]??gj;const [code,name,age,sex,dept,surg,scat,opH,mod,blk,base,trend,lastH,sfx,eq]=g;const rnd=mulberry(1000+gi);const cm=code.match(/^(\d+)([A-Z])-(\d+)$/);const floor=cm[1],bld=cm[2],bed=cm[3],ward=floor+bld;
-  const p={id:10+gi,code,bld,ward,floor,bed,name,mrn:String(2026110000+gi*37),age,sex,ht:age<16?135:sex==='男'?170:158,wt:age<16?30:sex==='男'?72:58,dept,doc:DOC_OF[dept],surgeon:DOC_OF[dept],surg,scat,opH,anes:mod==='B'?'GA + NB':mod==='E'?'GA + PCEA':'GA',asa:age>=70?3:2,allergy:'無',cr:0.9,egfr:age>=70?62:88,liver:'正常',osa:'無',anticoag:opH>24?'enoxaparin 40 mg SC,今日 06:00':'無',plt:220,inr:1.0,hb:12.0,
+const GEN_SEED={'7C-108':1,'6H-110':4,'9K-105':7,'10K-107':9,'10K-118':10,'6A-114':12,'7A-109':13,'3I-105':14,'3I-112':15,'4I-121':16,'9B-103':17,'9B-116':18,'8C-112':30,'5H-115':31,'3I-120':32,'6A-118':33,'9K-118':34,'7A-115':35,'10K-122':36,'4I-108':37,'8B-121':38,'3I-101':39};   /* 第 32 輪新增 10 位(seed 30–39,id 不重複) */
+GEN.forEach((g,gj)=>{const gi=GEN_SEED[g[0]]??gj;const [code,name,age,sex,dept,surg,scat,opH,mod,blk,base,trend,lastH,sfx,eq,x]=g;const rnd=mulberry(1000+gi);const cm=code.match(/^(\d+)([A-Z])-(\d+)$/);const floor=cm[1],bld=cm[2],bed=cm[3],ward=floor+bld;
+  const p={id:10+gi,code,bld,ward,floor,bed,name,mrn:String(2026110000+gi*37),age,sex,ht:age<16?135:sex==='男'?170:158,wt:age<16?30:sex==='男'?72:58,dept,doc:DOC_OF[dept],surgeon:DOC_OF[dept],surg,scat,opH,anes:mod==='B'?'GA + NB':mod==='C'?'GA + 連續神經阻斷':mod==='E'?'GA + PCEA':'GA',asa:age>=70?3:2,allergy:'無',cr:0.9,egfr:age>=70?62:88,liver:'正常',osa:'無',anticoag:opH>24?'enoxaparin 40 mg SC,今日 06:00':'無',plt:220,inr:1.0,hb:12.0,
     vit:{rr:16,spo2:97,hr:80,bp:'124/78',temp:36.8,nurseNrs:base,urine:'自解',gas:'已排氣',amb:opH>24?'已下床':'未下床'},consent:true,oneDay:false,hand:'',fas:base<=3?'A':base<=5?'B':'C',poss:base>=6?1:0,mp:[5,5,5,5],sat:base<=3?'G':base<=5?'F':'P',qual:base>=5?['刺痛']:['悶脹'],site:{},mods:[],evs:[]};
   const startH=Math.max(2,opH-1);const side=/右/.test(surg)?'R':'L';
-  if(mod!=='B'){const m=mod==='E'?{type:'PCEA',drug:'E',mode:'PCA+CONT',C:4,B:3,L:15,U:30,startH,by:'劉醫師',entry:'L1-2',depth:4.5,cath:8,mark:12,test:'3 mL',level:'T8',block:{ru:'T8',lu:'T8',rl:'L2',ll:'L2'}}:{type:'IVPCA',drug:mod==='M'?'M':'F',mode:'PCA',C:0,B:1,L:8,U:12,startH,by:'劉醫師'};p.mods.push(m)}
+  if(mod==='C')p.mods.push({type:'cNB',block:blk[0],side:blk[1],recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,startH,by:'張醫師',cath:'導管'});
+  if(mod!=='B'&&mod!=='C'){const m=mod==='E'?{type:'PCEA',drug:'E',mode:'PCA+CONT',C:4,B:3,L:15,U:30,startH,by:'劉醫師',entry:'L1-2',depth:4.5,cath:8,mark:12,test:'3 mL',level:'T8',block:{ru:'T8',lu:'T8',rl:'L2',ll:'L2'}}:{type:'IVPCA',drug:mod==='M'?'M':'F',mode:'PCA',C:0,B:1,L:8,U:12,startH,by:'劉醫師'};p.mods.push(m)}
   if(mod==='N')p.mods.push({type:'cNB',block:'ESP',side,recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,startH,by:'張醫師',cath:'T5 旁'});
-  if(blk)p.mods.push({type:'NB',block:blk[0],side:blk[1],recipe:blk[1]==='Bil'?'R0.25%+bos+Dx2.5 20×2':'R0.25%+bos+Dx2.5 20×1',timeH:opH,place:'OR',by:'劉醫師'});
+  if(blk&&mod!=='C')p.mods.push({type:'NB',block:blk[0],side:blk[1],recipe:blk[1]==='Bil'?'R0.25%+bos+Dx2.5 20×2':'R0.25%+bos+Dx2.5 20×1',timeH:opH,place:'OR',by:'劉醫師'});
   const srcs=['APS','病房','QR'];const pts=[];for(let h=startH;h>lastH;h-=4)pts.push(h);pts.push(lastH);const n=pts.length;
   pts.forEach((h,i)=>{const f=i/Math.max(1,n-1);let r=base;if(trend==='down')r=Math.round(base+3-3*f);if(trend==='up')r=Math.round(base-2+2*f);r=Math.max(0,Math.min(10,r+Math.round((rnd()-0.5)*2)));if(i===n-1)r=base;const src=srcs[i%3];p.evs.push(sc(h,r,Math.min(10,r+2),src));if(src==='APS')p.evs.push(ev(h-0.02,'F','訪視','APS 訪視,幫浦抄錄'))});
   const pm=p.mods.find(m=>m.type!=='NB');
   if(pm){const cap=pm.type==='PCEA'?200:100;let dem=0,del=0,tot=0,prev=startH;p.evs.push(rd(startH,0,0,0,cap));
-    pts.forEach((h,i)=>{if(i%2!==0||h>=startH)return;const gap=prev-h;const sco=p.evs.filter(e=>e.type==='SCORE'&&e.t<=now()-h*HR);const pain=sco.length?sco[sco.length-1].rest:3;const d=Math.round((0.6+pain*0.9)*gap*(0.7+rnd()*0.6));const dl=Math.min(d,Math.round(gap/4*pm.U/pm.B*0.9));dem+=d;del+=dl;tot=Math.min(cap,+(tot+dl*pm.B+pm.C*gap).toFixed(1));p.evs.push(rd(h,tot,dem,del,Math.max(0,cap-Math.round(tot))));prev=h})}
+    pts.forEach((h,i)=>{if(i%2!==0||h>=startH)return;const gap=prev-h;const sco=p.evs.filter(e=>e.type==='SCORE'&&e.t<=now()-h*HR);const pain=sco.length?sco[sco.length-1].rest:3;const isC=pm.type==='cNB';const d=isC?0:Math.round((0.6+pain*0.9)*gap*(0.7+rnd()*0.6));const dl=isC?0:Math.min(d,Math.round(gap/4*pm.U/pm.B*0.9));dem+=d;del+=dl;tot=Math.min(cap,+(tot+dl*pm.B+pm.C*gap).toFixed(1));p.evs.push(rd(h,tot,dem,del,Math.max(0,cap-Math.round(tot))));prev=h})}
   sfx.forEach(([tag,gr,h])=>p.evs.push(ev(h,'C',tag,`${tag} ${GRADE[gr]}`,{grade:gr})));
   if(eq)p.evs.push(ev(eq[1],'E',eq[0],eq[0]+'(病房回報)'));
   if(trend==='down'&&pm){const nb=pm.type==='PCEA'?4:1.2;p.evs.push(ev(lastH+4,'M',`B${pm.B}→${nb}`,'bolus 調高(示範)'));pm.B=nb}
   if(trend==='up'&&pm)p.evs.push(ev(lastH+0.3,'M','+PO','建議當科加 acetaminophen 500 mg q6h'));
-  p.evs.push(ev(startH,'F','裝機衛教','裝機,衛教本人按壓、勿代按'));
+  p.evs.push(ev(startH,'F','裝機衛教',pm&&pm.type==='cNB'?'導管接幫浦,衛教勿拉扯管路':'裝機,衛教本人按壓、勿代按'));
+  /* 示範多樣性:安全事件(未解除 / 已解除)、新轉入尚未評估 */
+  if(x&&x.noScore){p.evs=p.evs.filter(e=>e.type!=='SCORE'&&!(e.cat==='F'&&e.tag==='訪視'));p.hand='剛自恢復室轉入,尚未完成首次評估'}
+  if(x&&x.s){const s=x.s,se=ev(s.h,'S',s.tag,s.text,{grade:3});p.evs.push(se);if(s.rr)p.vit.rr=s.rr;if(s.spo2)p.vit.spo2=s.spo2;if(s.poss)p.poss=s.poss;
+    if(s.ack==null){if(pm&&pm.type!=='cNB'){pm.paused=true;p.evs.push(ev(s.h-0.03,'M','PCA 暫停','APS 指示暫停 PCA,床邊評估中'))}p.hand='安全事件處理中:'+s.text}
+    else p.evs.push(ev(s.ack,'F','解除警示',`APS 醫師解除安全警示;處置:${s.acts||'床邊評估'};複評 RR 16、SpO2 96%、POSS 1`,{ack:se.t,by:'APS 醫師',recheck:{rr:16,spo2:96,poss:'1'}}))}
   const sid=SITE_OF[scat]||(/膝/.test(surg)?'knee_out_'+side:/髖/.test(surg)?'hip_'+side:/肩/.test(surg)?'shoulder_'+side:'shin_out_'+side);p.site[sid]=base;
   P.push(p)});
 WARDS=[...new Set(P.map(p=>p.ward))].sort((a,b)=>parseInt(a)-parseInt(b)||a.localeCompare(b));
@@ -1558,7 +1574,7 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
   const list=base.filter(x=>!flt.lights.size||(nrsSel.length&&nrsSel.includes(x.l))||(safeSel&&x.sa)).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
   list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);const mods=[...pumps,...blks];const pm=mods[0];const more=mods.length>1?`<span class="mmore" title="另有 ${mods.length-1} 個模組(少見)">+${mods.length-1}</span>`:'';
     const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
-    const d=delta(p,4);const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pumps.length?'未抄錄':'');
+    const pcaPump=pumps.some(m=>m.type!=='cNB');const d=pcaPump?delta(p,4):null;const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pcaPump?'未抄錄':'');
     const head=`<div class="bc-head ${l}"><span class="who"><span class="wcode">${esc(p.code)}</span><span class="wname">${esc(maskName(p.name))}</span><span class="wage">${p.age}${SEX_EN[p.sex]||p.sex}</span></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
     if(dense){
       card.innerHTML=head+`<div class="bc-body">
