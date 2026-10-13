@@ -1110,6 +1110,9 @@ const RECIPES={
  E:{drug:'PCEA 配方',conc:'[待提供]',short:'PCEA',text:'硬膜外配方(院內配方待提供)'},
  N:{drug:'ropivacaine 0.2%',conc:'0.2%',short:'R0.2%',text:'連續神經阻斷輸注 ropivacaine 0.2%(示範)'}};
 const PRESETS=['0/0.8/8/10','0.3/0.8/8/15','0/1/8/12','0.5/1.2/8/14'];
+/* 首頁卡片只顯示阻斷「四大區塊」(第 33 輪):對應 docs/dict/nb-blocks 分類(頭頸 / 胸腔+上腹+下腹+脊椎 = 軀幹 / 上肢 / 下肢) */
+const BLOCK_REGION={SCPB:'頭頸',Scalp:'頭頸',ESP:'軀幹',SAPB:'軀幹',PECS:'軀幹',TPVB:'軀幹',PVB:'軀幹',ICNB:'軀幹',PIFB:'軀幹',RSB:'軀幹',OSTAP:'軀幹',QL:'軀幹',TAP:'軀幹','II/IH':'軀幹',Pudendal:'軀幹',Caudal:'軀幹','ESP-L':'軀幹',TLIP:'軀幹',ISB:'上肢',SCB:'上肢',ICB:'上肢',AXB:'上肢',FNB:'下肢',FICB:'下肢',PENG:'下肢',ACB:'下肢',iPACK:'下肢',PopB:'下肢',SNB:'下肢',LFCN:'下肢',Ankle:'下肢'};
+const blockRegion=m=>BLOCK_REGION[m.block]||'其他';
 const BLOCKS={RSB:'rectus sheath block',ACB:'adductor canal block',FICB:'fascia iliaca compartment block',ESP:'erector spinae plane block','ESP-L':'lumbar erector spinae plane block',TAP:'transversus abdominis plane block',ISB:'interscalene block',PopB:'popliteal sciatic block',SAPB:'serratus anterior plane block',SCPB:'superficial cervical plexus block'};
 const MODT={IVPCA:{label:'IV-PCA',pump:true},PCEA:{label:'PCEA',pump:true},cNB:{label:'cNB',pump:true},NB:{label:'NB',pump:false}};
 const SCAT={1:'頭、頸部',2:'胸腔',3:'上腹部(含腎臟)',4:'下腹部(含婦產、膀胱、會陰、輸尿管、直腸)',5:'脊椎',6:'四肢'};
@@ -1554,9 +1557,10 @@ const modFam=m=>m.type==='NB'||m.type==='cNB'?'nb':'pca';
 const cbluHTML=m=>`<span class="cblu" aria-label="${esc(paramStr(m))}">${['C','B','L','U'].map(k=>`<span class="cb"><i>${k}</i><b>${m[k]}</b></span>`).join('')}</span>`;
 const SIDE_SHORT={R:'右',L:'左',Bil:'雙側'};
 function modRow(m,full){const fam=modFam(m),tag=`<span class="mtag ${fam}" title="${fam==='pca'?'PCA 類':'神經阻斷類'}">${MODT[m.type].label}</span>`;
-  const blk=`<b class="mname">${esc(m.block)}</b><span class="mside">${SIDE_SHORT[m.side]||esc(m.side||'')}</span>`;
-  if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>${full?`<div class="msub r2 mono">${esc(m.recipe)}</div>`:''}`;
-  if(m.type==='cNB')return `${tag}${blk}<span class="pchip cnb">${esc(m.recipe)}</span>`;
+  /* 首頁只顯示四大區塊 + 側別;術式、配方、劑量在詳情卡 */
+  const blk=`<b class="mname mreg" title="${esc(m.block)}">${blockRegion(m)}</b><span class="mside">${SIDE_SHORT[m.side]||esc(m.side||'')}</span>`;
+  if(m.type==='NB')return `${tag}${blk}<span class="msub">單次 · ${((now()-m.start)/HR).toFixed(0)} h</span>`;
+  if(m.type==='cNB')return `${tag}${blk}<span class="msub">連續導管 · ${((now()-m.start)/HR).toFixed(0)} h</span>`;
   return `${tag}${m.drug&&m.type==='IVPCA'?`<b class="mdrug">${m.drug}</b>`:''}${cbluHTML(m)}${m.paused?'<span class="msub pz" title="幫浦暫停">⏸</span>':''}${full?`<div class="msub r2">${esc(recipeFull(m))} · ${m.mode||''}</div>`:''}`}
 /* 休息痛大圓 + 右側趨勢(▲ 上升 / ▼ 下降 / ━ 持平,對照上一次評分)+ 活動痛小膠囊掛在圓下緣 */
 const TR_SVG={up:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.2 9.4 8.6H.6z"/></svg>',down:'<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.8 .6 1.4h8.8z"/></svg>',flat:'<svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".8" y="3.8" width="8.4" height="2.6" rx="1.3"/></svg>'};
@@ -1611,7 +1615,8 @@ function drawDetail(){
   const p=byId(curPid);const pumps=pumpsOf(p),blks=blocksOf(p);
   $('d-title').textContent=`${p.code} (${maskName(p.name)})`;
   const os=openSafety(p),sb=$('d-safe');if(os.length&&!p.closed){const e=os[os.length-1];sb.hidden=false;sb.innerHTML=`<span class="sbtxt"><b>🚨 安全事件未解除</b> · ${esc(e.tag)} · ${hm(e.t)}(${ago(e.t)})</span>${canWrite()?`<button class="sbbtn" onclick="openAck(${e.t})">已處理 · 解除警示</button>`:'<span class="sbwho">需 APS 處理後解除</span>'}`}else{sb.hidden=true;sb.innerHTML=''}
-  $('d-sub').textContent=[...pumps.map(m=>modLabel(m)+' '+paramStr(m)),...blks.map(blockStr)].join(' ＋ ')+(pumps.length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
+  const nbDetail=m=>`${m.type==='cNB'?'cNB 連續':'NB 單次'} · ${m.block}${BLOCKS[m.block]?'('+BLOCKS[m.block]+')':''} ${SIDE_SHORT[m.side]||m.side||''} · ${m.recipe}${m.type==='NB'&&m.place?' · '+m.place:''}`;
+  $('d-sub').textContent=[...pumps.filter(m=>m.type!=='cNB').map(m=>modLabel(m)+' '+paramStr(m)),...pumps.filter(m=>m.type==='cNB').map(nbDetail),...blks.map(nbDetail)].join(' ＋ ')+(pumps.filter(m=>m.type!=='cNB').length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
   const cfg=winCfg(),W=winMin();const off=win?cfg.off:120;
   const wEnd=now()+off*MIN+chartOffset*MIN,wStart=wEnd-W*MIN;
   const tk=tick||(win?cfg.tk:Math.max(60,Math.round(W/12/60)*60));
