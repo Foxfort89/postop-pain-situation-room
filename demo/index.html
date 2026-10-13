@@ -714,6 +714,16 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
 .ptcard.on{border-color:#e8664a!important;background:linear-gradient(180deg,#fff6f3,#ffe9e2)!important;box-shadow:0 0 0 2px rgba(232,102,74,.25),var(--sh1)!important}
 .ptcard.on svg{background:#fff4f0!important}
 .ptcard.on .t{color:#b23d22}
+
+/* ===== v2.27 Logo 不再被燈箱遮住:關閉 Android 自動放大字(font boosting),logo 寬度依實際文字 ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.logo{flex:0 0 auto;position:relative;z-index:2;padding-right:2px}
+.lg{width:max-content}
+.lg .lg1,.lg .lg2{width:auto;gap:0}
+.lg .lg1{padding:0;justify-content:center;letter-spacing:.25em;margin-right:-.25em}
+.lg .lg2{justify-content:center;letter-spacing:.05em;margin-right:-.05em}
+.lg .lgr{width:100%}
+.lights{min-width:0}
 </style>
 
 <div class="phone">
@@ -758,7 +768,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
           <button class="light" data-l="green" style="--lc:var(--green);--lbg:var(--green-soft)" onclick="toggleLight('green')" aria-pressed="false" aria-label="綠燈 NRS ≤3"><span class="lens"><span id="c-grn">0</span></span></button>
         </div>
         <button class="light stale" data-l="stale" title="逾期未評估(不是結案)" aria-label="逾期未評估" onclick="toggleLight('stale')" aria-pressed="false"><span class="lens"><svg class="clk" viewBox="0 0 24 24" fill="none" stroke="#7d8790" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="c-sta">0</span></span></button>
-        <button class="light safe" data-l="safe" id="l-safe" title="安全事件(4 h 內)" aria-label="安全事件" onclick="toggleLight('safe')" aria-pressed="false" hidden><span class="lens"><span class="ic" aria-hidden="true">🚨</span><span id="c-safe">0</span></span></button>
+        <button class="light safe" data-l="safe" id="l-safe" title="安全事件(未解除前持續亮燈)" aria-label="安全事件" onclick="toggleLight('safe')" aria-pressed="false" hidden><span class="lens"><span class="ic" aria-hidden="true">🚨</span><span id="c-safe">0</span></span></button>
       </div>
       <div class="hdr-right"><div class="sub"><span class="switch on" id="sw-push" onclick="togglePush()" role="switch" aria-checked="true" aria-label="推播開關"></span><span id="push-lab">推播</span></div></div>
       <button class="iconbtn" onclick="logout()" aria-label="登出"><svg viewBox="0 0 24 24" fill="none" stroke="#2b3a4a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3h7v18h-7"/><path d="M3 12h11M10 8l4 4-4 4"/></svg></button>
@@ -779,7 +789,7 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
   </div>
   <div class="syncbar" id="syncbar">ⓘ 正在同步最新資料…</div>
   <div class="grid" id="grid"></div>
-  <div class="hint">燈號:紅 / 黃 / 綠 = 最新休息痛 NRS(不是 KPI);⏱ = 逾期未評估;🚨 = 4 h 內安全事件(卡片紫框,排最前)。結案 / 出院在詳情卡「結案 · 登出此病人」或鉛筆。燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
+  <div class="hint">燈號:紅 / 黃 / 綠 = 最新休息痛 NRS(不是 KPI);⏱ = 逾期未評估;🚨 = 未解除的安全事件(卡片紫框、頂部閃燈、排最前;由 APS 床邊處理並解除後才熄燈)。結案 / 出院在詳情卡「結案 · 登出此病人」或鉛筆。燈號鈕可多選(全選即回到全部);「篩選」展開棟別 / 科別 / 醫師 / 模式與卡片密度;點 logo → 姓名遮蔽;點病人名列 → 資訊分頁;鉛筆 → 登錄 / 結案;點卡片本文 → 詳情、趨勢圖與 KPI;右下紫鈕 → 病人掃碼視角。排序:紅 → 灰(逾期)→ 黃 → 綠。正式版進入 App 即重整,Automate 每 5–10 分巡邏(視用量)。</div>
 </section>
 
 <!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
@@ -825,8 +835,8 @@ input:read-only{background:linear-gradient(180deg,#f8fafc,#eef2f6)}
     <div class="ackbody">
       <div class="ackq">處置(可複選)<span class="req"> *</span></div>
       <div class="qchips" id="ack-acts"></div>
-      <div class="ackq">床邊複評<span class="req"> *</span><span class="hint">(只記錄,不自動判讀)</span></div>
-      <div class="ackvit"><label>RR<input id="ack-rr" type="number" inputmode="numeric" min="0" max="60" placeholder="次/分"></label><label>SpO2<input id="ack-spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="%"></label><label>POSS<select id="ack-poss"><option value="">--</option><option>S</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+      <div class="ackq">床邊複評<span class="req"> *</span><span class="hint">(RR、SpO2 必填;只記錄,不自動判讀)</span></div>
+      <div class="ackvit"><label>RR<input id="ack-rr" type="number" inputmode="numeric" min="0" max="60" placeholder="次/分"></label><label>SpO2<input id="ack-spo2" type="number" inputmode="numeric" min="50" max="100" placeholder="%"></label><label>POSS(選填)<select id="ack-poss"><option value="">--</option><option>S</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
       <label class="ackchk"><input type="checkbox" id="ack-ok"> 已床邊確認呼吸與意識狀態,由我解除此警示(需臨床判斷)</label>
       <textarea id="ack-note" rows="2" placeholder="備註(選填)"></textarea>
       <div class="acknote">解除後:原安全事件仍保留在紀錄與趨勢圖(標 ✓);再發生新的安全事件會重新亮燈。</div>
@@ -1111,7 +1121,7 @@ const SYMS=['噁心','嘔吐','皮膚癢','頭暈','想睡','排尿困難','麻�
 const SYMS_NB=['耳鳴','嘴巴有金屬味','嘴巴周圍麻'];
 const SFX_TAGS=new Set(['噁心','嘔吐','暈眩','搔癢','皮膚癢','頭暈','想睡','排尿困難','尿滯留','麻木','無力','便秘']);
 const BLDS=['C','H','K','A','I','B'];
-const DEPTS=['神經外科','骨科','心血管外科','胸腔外科','一般外科','創傷外科','乳房外科','大腸直腸外科','泌尿科','婦產科','整形外科','兒童外科','減重外科','移植外科'];   /* 第 15 輪使用者提供,依其順序 */
+const DEPTS=['神經外科','骨科','心血管外科','胸腔外科','一般外科','創傷外科','乳房外科','大腸直腸外科','泌尿科','婦產科','整形外科','兒童外科','減重外科','移植外科','其他'];   /* 第 15 輪使用者提供,依其順序 */
 const DOCS={'周家豪':'神經外科','林志明':'骨科','高振宇':'心血管外科','張文雄':'胸腔外科','陳國華':'一般外科','何俊賢':'創傷外科','林怡婷':'乳房外科','蕭明哲':'大腸直腸外科','李政宏':'泌尿科','王淑惠':'婦產科','沈佳慧':'整形外科','馬文龍':'兒童外科','方志豪':'減重外科','江建成':'移植外科'};   /* 示範用假名,每科一位主治 */
 let WARDS=[];   /* 病房 = 樓層 + 棟別(如 8H),由病人資料推得 */
 const DERM=['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12','L1','L2','L3','L4','L5','S1','S2','S3','S4','S5'];
@@ -1245,7 +1255,8 @@ const blockStr=m=>`${m.block} ${m.side}`;
 function lightOf(p){if(p.closed)return 'stale';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}   /* 燈號 = 最新休息痛 NRS,不是 KPI */
 /* 安全事件「已處理 · 解除警示」= 另寫一筆 F 事件(ack 指向原事件時間),原 S 事件永不修改(append-only) */
 const ackOf=(p,e)=>p.evs.find(a=>a.type==='EVT'&&a.ack===e.t&&!a.isVoid);
-const openSafety=p=>evtsIn(p,4,now(),'S').filter(e=>!ackOf(p,e));
+/* 第 31 輪:未解除的安全事件不隨時間熄燈,直到 APS 解除為止 */
+const openSafety=p=>p.evs.filter(e=>e.type==='EVT'&&e.cat==='S'&&!e.isVoid&&e.t<=now()&&!ackOf(p,e));
 const safetyActive=p=>!p.closed&&openSafety(p).length>0;
 const LIGHT_ORDER={red:0,stale:1,yellow:2,green:3};
 const cls=s=>s>=ALERT.nrsRed?'red':s>=ALERT.nrsYel?'yellow':'green';
@@ -1654,13 +1665,13 @@ function openAck(t){const p=byId(curPid);const e=p.evs.find(x=>x.type==='EVT'&&x
   ['ack-rr','ack-spo2','ack-poss','ack-note'].forEach(id=>$(id).value='');$('ack-ok').checked=false;['ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>$(id).oninput=$(id).onchange=()=>ackCheck($('ack-miss').dataset.shown==='1'));$('ack-miss').dataset.shown='';ackCheck();$('ack-ov').hidden=false}
 function ackTog(i,b){const a=ACK_ACTS[i];if(ackSel.has(a))ackSel.delete(a);else ackSel.add(a);b.classList.toggle('on');ackCheck($('ack-miss').dataset.shown==='1')}
 /* 送出鈕永遠可按:缺項時列出「尚缺」並標紅,不再讓人以為按鈕壞了 */
-function ackMissing(){const m=[];if(!ackSel.size)m.push(['處置','ack-acts']);if($('ack-rr').value==='')m.push(['RR','ack-rr']);if($('ack-spo2').value==='')m.push(['SpO2','ack-spo2']);if($('ack-poss').value==='')m.push(['POSS','ack-poss']);if(!$('ack-ok').checked)m.push(['確認勾選','ack-ok']);return m}
+function ackMissing(){const m=[];if(!ackSel.size)m.push(['處置','ack-acts']);if($('ack-rr').value==='')m.push(['RR','ack-rr']);if($('ack-spo2').value==='')m.push(['SpO2','ack-spo2']);if(!$('ack-ok').checked)m.push(['確認勾選','ack-ok']);return m}
 function ackCheck(show){const m=ackMissing();$('ack-go').classList.toggle('ready',!m.length);$('ack-miss').textContent=m.length?'尚缺:'+m.map(x=>x[0]).join('、'):'✓ 已填齊,可以解除';$('ack-miss').classList.toggle('ok',!m.length);
   ['ack-acts','ack-rr','ack-spo2','ack-poss','ack-ok'].forEach(id=>{const el=id==='ack-ok'?$(id).closest('label'):$(id);el.classList.toggle('miss',!!show&&m.some(x=>x[1]===id))})}
 function closeAck(){$('ack-ov').hidden=true;ackT=null}
 function saveAck(){const p=byId(curPid);if(ackT==null||!canWrite())return;const miss=ackMissing();if(miss.length){$('ack-miss').dataset.shown='1';ackCheck(true);const first=miss[0][1];const el=first==='ack-ok'?$(first).closest('label'):$(first);el.scrollIntoView({block:'center',behavior:'smooth'});if(el.focus&&first!=='ack-acts')el.focus({preventScroll:true});toast('info','還不能解除 —— 請補:'+miss.map(x=>x[0]).join('、'));return}const rr=$('ack-rr').value,sp=$('ack-spo2').value,po=$('ack-poss').value,note=$('ack-note').value.trim();
   const who=ROLE==='APS'?'APS 醫師':'APS 護理';
-  p.evs.push(Object.assign({t:now(),type:'EVT',cat:'F',tag:'解除警示',text:`${who}解除安全警示;處置:${[...ackSel].join('、')};複評 RR ${rr}、SpO2 ${sp}%、POSS ${po}${note?';'+note:''}`},{ack:ackT,by:who,recheck:{rr:+rr,spo2:+sp,poss:po}}));
+  p.evs.push(Object.assign({t:now(),type:'EVT',cat:'F',tag:'解除警示',text:`${who}解除安全警示;處置:${[...ackSel].join('、')};複評 RR ${rr}、SpO2 ${sp}%${po?'、POSS '+po:''}${note?';'+note:''}`},{ack:ackT,by:who,recheck:{rr:+rr,spo2:+sp,poss:po||null}}));
   p.evs.sort((a,b)=>a.t-b.t);closeAck();drawDetail();render();toast('ok','已解除警示(原事件保留,紀錄已寫入)')}
 function hideTip(){tipEvt=null;const t=$('evtip');if(t)t.classList.remove('on');document.querySelectorAll('#chart .evbox.sel').forEach(g=>g.classList.remove('sel'))}
 const evIdx=ev=>{const g=ev.target&&ev.target.closest?ev.target.closest('.evbox'):null;return g?+g.dataset.i:-1};
