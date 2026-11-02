@@ -1,0 +1,205 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=block" rel="stylesheet">
+<style>
+:root{--navy:#0f2a52;--navy2:#173f78;--teal:#0e8fa8;--ink:#1b2733;--muted:#566474;--red:#e0362c;--yel:#f2b705;--grn:#2fa25d;--pur:#6d28d9;--line:#dfe6ee;--bg:#f4f7fb}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:2339px;height:3311px;overflow:hidden}
+body{font-family:'Noto Sans TC',sans-serif;color:var(--ink);background:linear-gradient(180deg,#eef3f9 0%,#f7f9fc 40%,#eef3f9 100%);-webkit-font-smoothing:antialiased}
+.page{position:relative;width:2339px;height:3311px;padding:0 96px}
+/* header */
+.hd{margin:0 -96px;height:600px;padding:70px 96px 0;background:radial-gradient(1200px 520px at 85% 0%,rgba(14,143,168,.55),transparent 70%),linear-gradient(135deg,#0b2246 0%,#143a70 55%,#0f5a7c 100%);color:#fff;position:relative;overflow:hidden}
+.hd:after{content:'';position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--red),var(--yel),var(--grn))}
+.hd .row{display:flex;align-items:center;gap:80px}
+.logo{display:inline-flex;flex-direction:column;align-items:center;padding:34px 46px 30px;background:linear-gradient(180deg,#fff,#eef3f9);border-radius:44px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 2px 0 #fff}
+.logo .a{font-size:150px;font-weight:900;line-height:1;letter-spacing:.25em;margin-right:-.25em;background:linear-gradient(160deg,#ff7a45,#e8352b 48%,#a5163f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logo svg{width:100%;height:26px;margin:12px 0 14px}
+.logo .b{font-size:150px;font-weight:900;line-height:1;letter-spacing:.05em;margin-right:-.05em;background:linear-gradient(180deg,#1f6fa8,#0b4a6e);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ttl{flex:1}
+.ttl h1{font-size:132px;font-weight:900;letter-spacing:6px;line-height:1.1;text-shadow:0 6px 18px rgba(0,0,0,.3)}
+.ttl h2{font-size:58px;font-weight:700;margin-top:26px;line-height:1.35;color:#d9ecff}
+.ttl h2 b{color:#ffd970}
+.chips{display:flex;gap:22px;margin-top:40px;flex-wrap:wrap}
+.chips span{font-size:38px;font-weight:700;padding:12px 30px;border-radius:40px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35)}
+/* traffic light deco */
+.tl{position:absolute;right:96px;top:70px;display:none}
+/* section */
+.sec{margin-top:58px}
+.st{display:flex;align-items:center;gap:22px;font-size:64px;font-weight:900;color:var(--navy);margin-bottom:30px}
+.st i{display:inline-flex;align-items:center;justify-content:center;width:78px;height:78px;border-radius:22px;background:linear-gradient(135deg,var(--navy2),var(--teal));color:#fff;font-style:normal;font-size:46px;box-shadow:0 8px 18px rgba(15,42,82,.3)}
+.st small{font-size:38px;font-weight:500;color:var(--muted);margin-left:8px}
+.card{background:#fff;border-radius:34px;box-shadow:0 10px 30px rgba(16,36,70,.10),0 2px 0 rgba(255,255,255,.9) inset;border:2px solid #e6edf5}
+/* pain + flow */
+.two{display:grid;grid-template-columns:780px 1fr;gap:50px}
+.pain{padding:38px 44px;display:flex;flex-direction:column;gap:26px}
+.pain .p{display:flex;gap:28px;align-items:center}
+.ico{flex:none;width:104px;height:104px;border-radius:28px;display:flex;align-items:center;justify-content:center}
+.ico svg{width:62px;height:62px}
+.pain .p b{display:block;font-size:44px;font-weight:900}
+.pain .p span{font-size:34px;color:var(--muted);line-height:1.35}
+.flow{padding:40px 44px}
+.fl{display:flex;align-items:stretch;gap:0;margin-top:6px}
+.node{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center;padding:26px 14px 24px;border-radius:28px;background:linear-gradient(180deg,#f6f9fd,#eaf1f8);border:2px solid #dbe5f0}
+.node .ico{width:110px;height:110px;margin-bottom:16px}
+.node b{font-size:40px;font-weight:900;line-height:1.2}
+.node span{font-size:31px;color:var(--muted);margin-top:10px;line-height:1.3}
+.node em{font-style:normal;font-size:28px;font-weight:700;color:var(--teal);margin-top:12px;padding:4px 16px;border-radius:20px;background:#e3f4f7}
+.arr{flex:none;width:58px;display:flex;align-items:center;justify-content:center}
+.arr svg{width:46px;height:46px}
+.flowfoot{margin-top:26px;font-size:34px;color:var(--muted);text-align:center}
+.flowfoot b{color:var(--ink)}
+/* phones */
+.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:46px}
+.ph{display:flex;flex-direction:column;align-items:center}
+.frame{position:relative;width:470px;padding:16px;border-radius:64px;background:linear-gradient(160deg,#2b313a,#0d1014);box-shadow:0 26px 50px rgba(10,20,40,.35),inset 0 2px 0 rgba(255,255,255,.18)}
+.frame img{display:block;width:438px;height:925px;object-fit:cover;object-position:top;border-radius:50px}
+.frame .inset{position:absolute;right:-60px;bottom:-40px;width:250px;padding:8px;border-radius:30px;background:#0d1014;box-shadow:0 18px 36px rgba(10,20,40,.45)}
+.frame .inset img{width:234px;height:494px;border-radius:24px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:70px;height:70px;border-radius:50%;background:var(--navy2);color:#fff;font-size:40px;font-weight:900;margin:34px 0 14px;box-shadow:0 6px 14px rgba(23,63,120,.35)}
+.ph.prom .num{background:linear-gradient(135deg,#ff7a45,#e8352b)}
+.ph.safe .num{background:var(--pur)}
+.ph h3{font-size:50px;font-weight:900;text-align:center}
+.ph p{font-size:33px;color:var(--muted);text-align:center;line-height:1.42;margin-top:12px;padding:0 6px}
+.ph p b{color:var(--ink)}
+.tag{display:inline-block;font-size:28px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff7a45,#e8352b);padding:4px 18px;border-radius:18px;margin-left:10px;vertical-align:middle}
+/* innovation */
+.inno{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:30px}
+.ic{padding:34px 38px;position:relative;overflow:hidden}
+.ic .k{display:flex;align-items:center;gap:20px;margin-bottom:14px}
+.ic .k .ico{width:88px;height:88px;border-radius:24px}
+.ic .k .ico svg{width:52px;height:52px}
+.ic h4{font-size:44px;font-weight:900;line-height:1.2}
+.ic p{font-size:33px;color:var(--muted);line-height:1.45}
+.ic.main{grid-row:span 2;background:linear-gradient(160deg,#fff7f2,#fff 55%);border-color:#ffd7c6}
+.ic.main h4{font-size:54px}
+.ic.main p{font-size:37px;color:#3d4955}
+.ic.main .big{font-size:96px;font-weight:900;line-height:1;background:linear-gradient(135deg,#ff7a45,#e8352b);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0 8px}
+.ic.main ul{list-style:none;margin-top:22px;display:flex;flex-direction:column;gap:14px}
+.ic.main li{font-size:34px;font-weight:700;display:flex;gap:16px;align-items:center}
+.ic.main li:before{content:'';flex:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#ff7a45,#e8352b)}
+/* benefits */
+.ben{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+.bc{padding:32px 38px}
+.bc h4{display:flex;align-items:center;gap:18px;font-size:46px;font-weight:900;margin-bottom:12px}
+.bc h4 .ico{width:80px;height:80px;border-radius:22px}.bc h4 .ico svg{width:48px;height:48px}
+.bc p{font-size:34px;color:var(--muted);line-height:1.45}
+.kpis{margin-top:26px;display:flex;align-items:center;gap:20px;flex-wrap:wrap;font-size:34px;font-weight:700;color:var(--navy)}
+.kpis span{background:#fff;border:2px solid #cfe0ef;border-radius:30px;padding:10px 28px;color:var(--ink);box-shadow:0 4px 10px rgba(16,36,70,.06)}
+/* footer */
+.ft{position:absolute;left:0;right:0;bottom:0;height:150px;padding:0 96px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(90deg,#0b2246,#143a70);color:#cfe2f7;font-size:32px}
+.ft b{color:#fff}
+.ai{display:flex;align-items:center;gap:22px}
+.ai .dot{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--yel),var(--grn))}
+
+/* ===== compact layout overrides ===== */
+.hd{height:470px;padding-top:56px}
+.logo{padding:26px 38px 24px;border-radius:38px}.logo .a,.logo .b{font-size:118px}.logo svg{height:22px;margin:10px 0 12px}
+.ttl h1{font-size:118px}.ttl h2{font-size:52px;margin-top:18px}.chips{margin-top:28px;gap:18px}.chips span{font-size:34px;padding:10px 26px}
+.sec{margin-top:40px}
+.st{font-size:56px;margin-bottom:22px}.st i{width:68px;height:68px;font-size:40px;border-radius:20px}.st small{font-size:34px}
+.painstrip{display:flex;align-items:center;gap:36px;padding:28px 40px}
+.painstrip .pl{flex:none;font-size:44px;font-weight:900;line-height:1.15;color:#fff;background:linear-gradient(135deg,#c0392b,#e8552b);border-radius:24px;padding:22px 26px;text-align:center}
+.painstrip .p{flex:1;display:flex;gap:22px;align-items:center}
+.painstrip .ico{width:92px;height:92px}.painstrip .ico svg{width:54px;height:54px}
+.painstrip b{display:block;font-size:40px;font-weight:900}.painstrip span{font-size:31px;color:var(--muted);line-height:1.35}
+.flow{padding:30px 36px 26px}
+.node{padding:20px 14px 20px;flex-direction:row;text-align:left;align-items:center;gap:18px}
+.node .ico{width:96px;height:96px;margin:0;flex:none}
+.node>div.t{display:flex;flex-direction:column;align-items:flex-start}
+.node b{font-size:37px}.node span{font-size:29px;margin-top:6px}.node em{font-size:26px;margin-top:8px;padding:3px 14px}
+.arr{width:46px}.arr svg{width:38px;height:38px}
+.flowfoot{margin-top:20px;font-size:32px}
+.phones{gap:40px}
+.frame{width:420px;padding:14px;border-radius:58px}
+.frame img{width:392px;height:828px;border-radius:46px}
+.frame .inset{right:-46px;bottom:-34px;width:222px;padding:7px;border-radius:28px}.frame .inset img{width:208px;height:439px;border-radius:22px}
+.num{width:62px;height:62px;font-size:36px;margin:26px 0 10px}
+.ph h3{font-size:46px}.ph p{font-size:31px;margin-top:8px;line-height:1.4}
+.inno{grid-template-columns:1.35fr 1fr 1fr 1fr 1fr;grid-template-rows:auto;gap:24px}
+.ic.main{grid-row:auto}
+.ic{padding:28px 28px}
+.ic .k{flex-direction:column;align-items:flex-start;gap:14px;margin-bottom:10px}
+.ic .k .ico{width:80px;height:80px}.ic .k .ico svg{width:48px;height:48px}
+.ic h4{font-size:39px}.ic p{font-size:30px;line-height:1.42}
+.ic.main .big{font-size:84px}.ic.main h4{font-size:44px}.ic.main p{font-size:32px}.ic.main ul{margin-top:16px;gap:10px}.ic.main li{font-size:30px}
+.ben{gap:24px}.bc{padding:24px 32px}.bc h4{font-size:42px;margin-bottom:8px}.bc h4 .ico{width:70px;height:70px}.bc h4 .ico svg{width:42px;height:42px}.bc p{font-size:31px}
+.kpis{margin-top:20px;font-size:32px;gap:16px}.kpis span{padding:8px 24px}
+.ft{height:120px;font-size:30px}
+
+.frame img{height:690px}
+.ic.main .en{font-size:26px;font-weight:700;color:#c2502e;margin-bottom:10px}
+.inno{align-items:stretch}
+.ic{padding:26px 26px}
+
+.hd{height:430px;padding-top:44px}.logo .a,.logo .b{font-size:108px}.ttl h1{font-size:110px}.ttl h2{font-size:48px;margin-top:14px}.chips{margin-top:22px}
+.sec{margin-top:34px}
+.node{padding:16px 12px}.node .ico{width:84px;height:84px}.node .ico svg{width:50px;height:50px}.node b{font-size:34px}.node span{font-size:27px}.node em{font-size:24px}
+.flow{padding:24px 30px 20px}.flowfoot{margin-top:14px;font-size:30px}
+.frame img{height:650px}
+.num{margin:22px 0 8px}
+.bc{display:flex;align-items:center;gap:22px;padding:22px 28px}.bc h4{margin:0;flex:none;font-size:40px}.bc p{font-size:30px}
+.kpis{margin-top:16px}
+</style></head><body><div class="page">
+<!-- ===== header ===== -->
+<div class="hd"><div class="row">
+ <div class="logo"><div class="a">疼痛</div>
+  <svg viewBox="0 0 60 8" preserveAspectRatio="none"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#f2a33a"/><stop offset="1" stop-color="#1fae8a"/></linearGradient></defs><path d="M1 2.2C14 2.2 18 2.4 26 4.2S44 6.4 55 6.2" fill="none" stroke="url(#lg)" stroke-width="1.6" stroke-linecap="round"/><circle cx="56.6" cy="6.1" r="1.9" fill="#1fae8a"/></svg>
+  <div class="b">戰情室</div></div>
+ <div class="ttl"><h1>疼痛戰情室</h1>
+  <h2>以 <b>病患自評結果(PROM)</b> 為核心的<br>術後急性疼痛即時監測平台</h2>
+  <div class="chips"><span>全院一張戰情圖</span><span>病人掃碼自評</span><span>危險事件即時推播</span><span>資料不出院內</span></div></div>
+</div></div>
+
+<!-- ===== pain strip ===== -->
+<div class="sec"><div class="card painstrip"><div class="pl">現況<br>痛點</div><div class="p"><div class="ico" style="background:#fdecea"><svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></div><div><b>資訊散落各處</b><span>紙本訪視單、病房紀錄、口頭交班各存一份,彼此不同步</span></div></div><div class="p"><div class="ico" style="background:#f1eafd"><svg viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div><b>危險訊號靠電話層層通報</b><span>嗜睡、呼吸變慢等警訊,常在轉述中延誤</span></div></div><div class="p"><div class="ico" style="background:#fff5d6"><svg viewBox="0 0 24 24" fill="none" stroke="#b07d00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><div><b>資料難統計</b><span>疼痛控制成效無法即時回饋品質改善</span></div></div></div></div>
+<!-- ===== flow ===== -->
+<div class="sec">
+ <div class="st"><i>1</i>系統運作流程<small>建置於院內既有 Microsoft 365</small></div>
+ <div class="card flow"><div class="fl">
+    <div class="node"><div class="ico" style="background:#fff0ea"><svg viewBox="0 0 24 24" fill="none" stroke="#e8552b" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21h7v-4"/></svg></div><div class="t"><b>病人自評<br>護理登錄</b><span>分數、部位、副作用</span><em>Forms</em></div></div>
+    <div class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#8aa0b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="node"><div class="ico" style="background:#e6f1fb"><svg viewBox="0 0 24 24" fill="none" stroke="#1f6fa8" stroke-width="2"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><div class="t"><b>即時彙整</b><span>事件只增不改</span><em>SharePoint</em></div></div>
+    <div class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#8aa0b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="node"><div class="ico" style="background:#e5f6ee"><svg viewBox="0 0 24 24" fill="none" stroke="#1f8a55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></div><div class="t"><b>自動分級<br>推播</b><span>燈號、逾期、警示</span><em>Power Automate</em></div></div>
+    <div class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#8aa0b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="node"><div class="ico" style="background:#efeafd"><svg viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div><div class="t"><b>戰情室<br>Teams 警示</b><span>手機掌握全院</span><em>Power Apps</em></div></div>
+    <div class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="#8aa0b8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+    <div class="node"><div class="ico" style="background:#fdecea"><svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div><div class="t"><b>及早處置</b><span>紀錄回饋指標</span><em>疼痛團隊</em></div></div>
+   </div>
+   <div class="flowfoot">分層權限:<b>疼痛團隊</b>看全院 · <b>病房</b>看本病房 · <b>主治醫師</b>只看自己的病人</div></div>
+</div>
+<!-- ===== features ===== -->
+<div class="sec">
+ <div class="st"><i>2</i>核心功能<small>示範畫面(虛構資料)</small></div>
+ <div class="phones">
+  <div class="ph"><div class="frame"><img src="shots/s1-dash.png"></div><div class="num">1</div><h3>戰情首頁</h3><p>紅黃綠燈 = <b>最新疼痛分數</b>;逾期、安全事件獨立標示並排最前</p></div>
+  <div class="ph"><div class="frame"><img src="shots/s2-detail.png"></div><div class="num">2</div><h3>病人詳情</h3><p>疼痛趨勢疊加<b>五類事件</b>;按壓 / 給藥比、疼痛控制率等指標</p></div>
+  <div class="ph prom"><div class="frame"><img src="shots/s3-prom.png"></div><div class="num">3</div><h3>病人自評 PROM<span class="tag">核心</span></h3><p>掃床邊 QR 碼填寫<b>疼痛分數、部位、副作用</b>,直接進入戰情圖</p></div>
+  <div class="ph safe"><div class="frame"><img src="shots/s4a-alert.png"><div class="inset"><img src="shots/s4b-ack.png"></div></div><div class="num">4</div><h3>安全警示</h3><p>呼吸抑制等事件<b>閃燈、即時推播</b>;床邊複評後才可解除並留紀錄</p></div>
+ </div>
+</div>
+
+<!-- ===== innovation ===== -->
+<div class="sec">
+ <div class="st"><i>3</i>創新特色</div>
+ <div class="inno">
+  <div class="card ic main"><div class="big">PROM</div><div class="en">Patient-reported outcome measures</div><h4>以病患自評結果量表為核心</h4><p>病人親自回報疼痛與副作用,即時且統一地管理,預期能<b>及早察覺並介入處置</b>。</p></div>
+  <div class="card ic"><div class="k"><div class="ico" style="background:#eef2ff"><svg viewBox="0 0 24 24" fill="none" stroke="#3b4fd8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/></svg></div><h4>AI 協作開發</h4></div><p>臨床人員主導,以 <b>Claude</b> 協助介面、程式、文件與測試;手機實測迭代 30 輪</p></div>
+  <div class="card ic"><div class="k"><div class="ico" style="background:#e5f6ee"><svg viewBox="0 0 24 24" fill="none" stroke="#1f8a55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg></div><h4>決策輔助</h4></div><p>自動計算按壓 / 給藥比、疼痛控制率;以「<b>建議、需臨床判斷</b>」呈現</p></div>
+  <div class="card ic"><div class="k"><div class="ico" style="background:#f1eafd"><svg viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h4>安全優先設計</h4></div><p>危險警報<b>不得靜音</b>、紀錄只增不改;色盲也可辨識</p></div>
+  <div class="card ic"><div class="k"><div class="ico" style="background:#e6f1fb"><svg viewBox="0 0 24 24" fill="none" stroke="#1f6fa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div><h4>資料不出院內</h4></div><p>沿用院內 <b>Microsoft 365</b>,不需額外系統</p></div>
+ </div>
+</div>
+
+<!-- ===== benefits ===== -->
+<div class="sec">
+ <div class="st"><i>4</i>預期效益</div>
+ <div class="ben">
+  <div class="card bc"><h4><div class="ico" style="background:#fdecea"><svg viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg></div>病人</h4><p>疼痛與危險徵兆<b>更早被發現</b>、處置更快</p></div>
+  <div class="card bc"><h4><div class="ico" style="background:#e5f6ee"><svg viewBox="0 0 24 24" fill="none" stroke="#1f8a55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v6a6 6 0 0 0 12 0V3M12 15v3a3 3 0 0 0 6 0v-1"/><circle cx="18" cy="15" r="2"/></svg></div>醫護</h4><p>免紙本抄錄與層層通報,<b>巡房依優先序</b></p></div>
+  <div class="card bc"><h4><div class="ico" style="background:#e6f1fb"><svg viewBox="0 0 24 24" fill="none" stroke="#1f6fa8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>管理</h4><p>指標自動產出,<b>支援品質改善與評鑑</b></p></div>
+ </div>
+ <div class="kpis">成效評估(上線前後比較):<span>疼痛控制率</span><span>評估逾時比例</span><span>警示至處置時間</span><span>紙本作業工時</span></div>
+</div>
+
+<div class="ft"><div class="ai"><div class="dot"></div><span><b>AI 協作:Claude(生成式 AI)× 第一線臨床人員</b> · 臨床人員以手機實測回饋、逐輪迭代</span></div><span>畫面皆為虛構示範資料 · 決策輔助僅供建議,需臨床判斷</span></div>
+</div></body></html>
