@@ -4,7 +4,7 @@
 
 ## 1. 一句話現況
 
-「疼痛戰情室」= 術後 PCA(主)+ 神經阻斷 NB(輔)的 APS 監測 App。目前是**互動示範版 v2.29(假資料 30 位)**,尚未建 Power Apps 正式版。已參加 2026 AI 應用競賽(應用賽-團體組),說明書與決賽海報已完成,比賽已於 11/22 結束(結果未記錄)。
+「疼痛戰情室」= 術後 PCA(主)+ 神經阻斷 NB(輔)的 APS 監測 App。目前是**互動示範版 v2.30(假資料 30 位)**,尚未建 Power Apps 正式版。已參加 2026 AI 應用競賽(應用賽-團體組),說明書與決賽海報已完成,比賽已於 11/22 結束(結果未記錄)。
 
 ## 2. 東西在哪
 
@@ -16,6 +16,7 @@
 | Claude Artifact 版(私人) | https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c(用 Artifact 工具發佈 `demo/index.html` 同路徑即更新) |
 | 舊公開位置(已停用) | `Foxfort89/painless-demo` 的 `postop/`(repo 已改私人,不必再更新) |
 | 競賽文件 | `docs/competition/`:說明書 v0.3(docx + md)、決賽海報 A1(png/jpg)、海報原始檔 `poster-src/`、示範截圖 `fig/` |
+| **開發看板 Artifact(先看)** | https://claude.ai/artifact/18wrEDNaN8j53srRuj5uBi — 使用者在此裁決;開工前用 ArtifactData `list` collection `rulings` 讀裁決,完成後回填 `status`(dev / live)並在 `log` 加版本;頁面改版發佈 `docs/board/pain-dev-board.html` 的副本路徑(scratchpad 不存在時先從 repo 複製) |
 | **即時規格 / 裁決清單** | `docs/SPEC-CURRENT.zh-TW.md`(示範版現況)、`docs/RULINGS-2026-12-04.zh-TW.md`(待您裁決) |
 | 規格與詞條 | `docs/PROFILE.zh-TW.md`、`docs/dict/`(科別、NB 術式含四大區塊對應、PCA 配方)、`docs/paper-forms.zh-TW.md` |
 

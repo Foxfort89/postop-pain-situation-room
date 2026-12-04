@@ -1,0 +1,227 @@
+<title>疼痛戰情室開發看板</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — 臨床團隊的開發看板,冷靜、密、可勾選
+   IDEA 病房交班白板:每張建議是一張待簽的醫囑單,蓋章「做 / 不做 / 改 / 晚點」
+   PICTURE 頂部進度條:四段管線(待裁決 → 已裁決 → 開發中 → 已上線)按實際件數填滿
+   COLOUR 白底、深藍墨 #14213d、醫療紫 #6c3fb8(同示範版 S 類)、狀態綠 / 黃 / 紅
+   TYPE Noto Sans TC 900 標題 + 400/500 內文
+   LAYOUT 標題 + 進度條在上;分頁 裁決 / 進度 / 規格;手機單欄,寬螢幕卡片兩欄 */
+:root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0e1422);--card:light-dark(#fff,#162036);--ink:light-dark(#14213d,#e7ecf7);--mute:light-dark(#5b6680,#9aa6c0);--line:light-dark(#dfe3ec,#273350);--pri:light-dark(#6c3fb8,#a98bf0);--go:light-dark(#1e8e5a,#4cc48a);--no:light-dark(#b3372b,#f07b6f);--chg:light-dark(#c77a12,#f0b04c);--later:light-dark(#5b6680,#9aa6c0);--dev:light-dark(#2e5bba,#7ea4f0);--soft:light-dark(#f0ecfa,#231c3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px,env(safe-area-inset-left,0px)) 60px max(4vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.08;margin:0}
+.sub{color:var(--mute);margin:6px 0 16px;font-size:14px}
+.pipe{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.pipe div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;white-space:nowrap;transition:flex-grow .4s}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0 18px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tabs{display:flex;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:8px 0;z-index:5;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fbar{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.fbar button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.fbar button.on{border-color:var(--pri);background:var(--soft);color:var(--pri);font-weight:700}
+h2{font-size:19px;margin:22px 0 4px}
+.gnote{color:var(--mute);font-size:13px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.card.done{opacity:.72}
+.top{display:flex;gap:8px;align-items:flex-start}
+.id{font-weight:900;color:var(--pri);font-size:15px;flex:none}
+.tt{font-weight:700;flex:1}
+.st{flex:none;font-size:12px;font-weight:700;padding:2px 8px;border-radius:9px;color:#fff;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12px;padding:1px 7px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
+.tag.clin{border-color:var(--no);color:var(--no)}
+.tag.rec{border-color:var(--go);color:var(--go)}
+.desc{font-size:14px;color:var(--mute)}
+.desc b{color:var(--ink);font-weight:500}
+.vt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.vt button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.vt button:active{transform:scale(.97)}
+.vt button.on[data-v=做]{background:var(--go);border-color:var(--go);color:#fff}
+.vt button.on[data-v=不做]{background:var(--no);border-color:var(--no);color:#fff}
+.vt button.on[data-v=改]{background:var(--chg);border-color:var(--chg);color:#fff}
+.vt button.on[data-v=晚點]{background:var(--later);border-color:var(--later);color:#fff}
+textarea{width:100%;min-height:44px;font:16px/1.4 inherit;font-family:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.saved{font-size:12px;color:var(--go);min-height:16px}
+.banner{padding:10px 12px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:14px;margin-top:12px}
+.banner.warn{background:color-mix(in srgb,var(--chg) 18%,var(--card))}
+.round{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.round .n{font-weight:900;font-size:22px;color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:13px;padding:3px 9px;border-radius:9px;color:#fff;font-weight:700}
+.log{padding:10px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.log .v{font-weight:900;white-space:nowrap}
+.log .d{color:var(--mute);font-size:13px;white-space:nowrap}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:0 14px}
+summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+details>div{padding:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.lp{font-size:11px;font-weight:700;color:var(--chg);border:1px solid var(--chg);border-radius:5px;padding:0 4px;margin-left:4px}
+.foot{color:var(--mute);font-size:12px;margin-top:24px}
+a{color:var(--pri)}
+</style>
+
+<div class="wrap">
+  <h1>疼痛戰情室 開發看板</h1>
+  <p class="sub">示範版 <b id="ver">v2.29</b> · 點選每張建議的「做 / 不做 / 改 / 晚點」即自動儲存,Claude 開工時會讀取這裡的裁決並回填進度。</p>
+  <div class="pipe" id="pipe" aria-label="進度"></div>
+  <div class="legend" id="legend"></div>
+  <div id="dbmsg"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-rul" aria-selected="true" onclick="tab('rul')">裁決清單</button>
+    <button role="tab" id="t-prog" aria-selected="false" onclick="tab('prog')">進度</button>
+    <button role="tab" id="t-spec" aria-selected="false" onclick="tab('spec')">即時規格</button>
+  </div>
+
+  <section id="p-rul">
+    <div class="fbar" id="fbar"></div>
+    <div id="groups"></div>
+  </section>
+
+  <section id="p-prog" hidden>
+    <h2>開發輪次</h2>
+    <p class="gnote">依建議節奏排定;每輪結束更新公開網址與 Artifact,並在此記錄版本。</p>
+    <div id="rounds"></div>
+    <h2>版本紀錄</h2>
+    <div id="log"></div>
+  </section>
+
+  <section id="p-spec" hidden>
+    <p class="gnote">示範版目前實際規格(依原始檔 <code>demo/index.html</code> 整理)。完整版在 repo <code>docs/SPEC-CURRENT.zh-TW.md</code>。全部假名假資料;標 <span class="lp">LP</span> 的數字為示範值,科部簽核前不得用於臨床。</p>
+    <div id="spec"></div>
+  </section>
+
+  <p class="foot">公開手機版:<a href="https://foxfort89.github.io/postop-pain-situation-room/">foxfort89.github.io/postop-pain-situation-room</a> · repo:Foxfort89/postop-pain-situation-room</p>
+</div>
+
+<script>
+{
+const ST={pending:['待裁決','#8a94ab'],decided:['已裁決','#6c3fb8'],dev:['開發中','#2e5bba'],live:['已上線','#1e8e5a'],skip:['不做','#b3372b']};
+const GROUPS=[
+ {k:'A',t:'A. 手機少滑動',n:'純介面,不碰臨床數字。'},
+ {k:'B',t:'B. 介面流暢與乾淨',n:'皆可移植 Power Apps。'},
+ {k:'C',t:'C. 功能深度',n:'貼近 APS 查房與交班。'},
+ {k:'D',t:'D. 學理正確性',n:'只改呈現與提醒文字,不新增閾值。'},
+ {k:'P',t:'P. 延續中的待決事項',n:'自 DECISIONS 末節;多數需科部或院方。'}];
+const ITEMS=[
+ ['A1','A','詳情卡縮成一屏','現況 1.8 屏,趨勢圖 + 三顆大鈕佔滿第一屏','三鈕改為圖表標題列小箭頭、圖例一行、圖高 −25%,第一屏看到 KPI',0,1],
+ ['A2','A','詳情卡底部固定動作列','訪視 / 快速評估 / 結案在最底','訪視、快速評估固定底部;結案移入 ⋯ 選單防誤觸',0,1],
+ ['A3','A','APS 訪視紀錄分段','2.6 屏,肌力 4 個下拉','分「評估 / 幫浦抄錄 / 副作用與處置」三段切換;肌力改點選數字',0,1],
+ ['A4','A','資訊頁緊湊化','每分頁約 1.8 屏','「標籤:數值」單列;STOP-BANG、抗凝血等集中頂部紅色摘要',0,1],
+ ['A5','A','示範橫幅與提示精簡','頂端橫幅兩行;提示壓住底部','橫幅一行;提示 2 秒消失',0,1],
+ ['B6','B','頁面轉場 + 按壓回饋','切換無過場','淡入 / 滑入;按下縮放回饋',0,1],
+ ['B7','B','「只看需處理」快捷鍵','需逐一點燈','一鍵篩出紅燈 + 🚨 + ⏱',0,1],
+ ['B8','B','視覺統一','卡片膠囊顏色偏多','圓角 / 陰影 / 字級統一,膠囊顏色減量',0,1],
+ ['B9','B','夜班深色模式','只有淺色','病房燈暗時不刺眼',0,0],
+ ['C10','C','交班摘要頁','無','一頁列出 🚨 未解除、⏱ 逾期、NRS ≥7、今日新收 / 結案',0,1],
+ ['C11','C','今日查房清單','無','依 🚨 → 紅 → 逾期 → 久未訪視排序,訪完打勾',0,1],
+ ['C12','C','NB 時間軸','無','單次阻斷顯示已過時數、預期消退時段(時數 LP)',1,0],
+ ['C13','C','抗凝血 × 導管移除提醒','資訊頁有抗凝血欄位','導管病人詳情卡顯示「移除前請確認抗凝血時序」,不計算時間',1,0],
+ ['C14','C','病人回報標記','病人問卷送出後醫護端無標記','卡片出現「病人回報」,並列病人 vs 醫護分數差',0,1],
+ ['D15','D','鎮靜優先原則','PCA 狀態膠囊已寫「先看 POSS/RR」','POSS 偏高時疼痛類提示改為「先評估鎮靜,勿加強鴉片類(建議)」',1,0],
+ ['D16','D','PCEA 加 Bromage scale','運動阻斷只有四肢 MRC 0–5','PCEA / 腰段硬膜外加 Bromage 0–3;MRC 保留給 NB',1,0],
+ ['D17','D','下肢 NB 防跌標記','無','femoral / adductor canal 等下肢阻斷 → 卡片小標「防跌」',1,0],
+ ['D18','D','D:D 鑑別說明補完','PCA 狀態已有「代按 / 焦慮」','KPI 下鑽頁補完整鑑別:止痛不足、不會用、焦慮、代按、管路',0,0],
+ ['D19','D','代按紀錄','訪視表已有衛教「勿代按」','加一題「觀察到代按?」寫入 C 事件',0,0],
+ ['D20','D','建立 docs/verified/','未建立,全部閾值 LP','用 PubMed 整理 APS 文獻(呼吸抑制、POSS、反彈痛、LAST、PCEA)給您審',0,1],
+ ['P1','P','N-D12 配方確認','紙本:Fentanyl 20 mcg/mL、Morphine 1 mg/mL(各含 DHBP 5 mg)','確認為現行 → 解鎖 mg / mcg;並提供 PCEA 配方',1,0],
+ ['P2','P','LP 閾值全清單','14 項示範值(見「即時規格」)','逐項:沿用 / 改為 ___ / 待科部',1,0],
+ ['P3','P','N13 三層階層','病人 → 模組 → 事件(草案)','拍板;幫浦型可多個,KPI 以第一個計',0,0],
+ ['P4','P','N15 AQS 權重','35 / 15 / 20 / 10 / 10 / 10','方向是否 OK;Tier B 五格內容',0,0],
+ ['P5','P','N16 當科醫師範圍','示範:只看本人主治','本人 / 本科;attending / surgeon;資安接受度',0,0],
+ ['P6','P','詞條清單','NB 清單、PCA 組套、紙本六項待確認','圈選與確認',1,0],
+ ['P7','P','N4a 大分類 M/C/S/E/F','草案','維持 / 調整',0,0],
+ ['P8','P','病人端細節','部位樹、皮節、家屬代填','各自決定',0,0],
+ ['P9','P','儀表板預設遮蔽','姓名預設遮蔽','維持 / 預設顯示',0,0],
+ ['P10','P','Phase 2 授權預算','未定','Power Pages / Dataverse / Power BI',0,0],
+ ['P11','P','競賽結果','11/22 結束,未記錄','是否記錄進 repo',0,0]];
+const ROUNDS=[
+ ['1',['A1','A2','A5'],'詳情卡一屏、固定動作列、橫幅精簡'],
+ ['2',['A3','A4','B6','B7','B8'],'訪視表分段、資訊頁緊湊、轉場與視覺統一'],
+ ['3',['C10','C11','C14'],'交班摘要、查房清單、病人回報'],
+ ['🩺',['C12','C13','D15','D16','D17'],'臨床用語待您確認文字後併入'],
+ ['文獻',['D20','P1','P2'],'建立 verified/,解除 LP']];
+const LOG0=[['v2.29','2026-10-13','首頁 NB 改四大區塊,術式配方移至詳情卡'],['v2.28','2026-10-13','示範病人 30 位 + 警示 / 逾期 / cNB 情境'],['v2.27','2026-10-13','安全事件未解除不熄燈、POSS 選填、科別加其他']];
+const SPEC=[
+ ['定位與網址',`<table><tr><th>族群</th><td>術後 PCA(主)+ 神經阻斷 NB(輔);慢性疼痛不納入</td></tr><tr><th>示範版</th><td>假病人 30 位,單一 HTML</td></tr><tr><th>正式版路線</th><td>SharePoint → Forms(病人端)→ Power Automate → Power Apps → Teams</td></tr></table>`],
+ ['角色與權限',`<table><tr><th>角色</th><th>看得到</th><th>可以做</th></tr><tr><td>APS 醫師</td><td>全院</td><td>訪視、參數變更、登錄、結案、解除安全警示</td></tr><tr><td>APS 護理師</td><td>全院</td><td>訪視、幫浦抄錄、快速評估、登錄、結案、解除安全警示</td></tr><tr><td>病房護理師</td><td>本病房</td><td>快速評估、副作用與設備事件;不可解除</td></tr><tr><td>當科主治</td><td>本人病人</td><td>唯讀;收「建議加強止痛」</td></tr></table>`],
+ ['首頁儀表板',`<p>燈色 = 最新<b>休息痛 NRS</b>:紅 ≥7 / 黃 4–6 / 綠 ≤3<span class="lp">LP</span>;超過 6 h 未評估 → ⏱ 灰燈<span class="lp">LP</span>。燈號同時是多選篩選鈕。</p><p>卡片:床號(8H-122)/ 姓名(預設遮蔽)/ 年齡 M·F;術式、POD、評估時間、D:D;NRS 分數圓 + ▲▼━ 趨勢、活動痛小膠囊;一列主模組(PCA 類顯示 F/M + C/B/L/U;NB 類只顯示四大區塊 + 側別 + 時數)。</p><p>排序:🚨 → 紅 → ⏱ → 黃 → 綠(同色內評估最久者在前);不以床號排序。</p>`],
+ ['詳情卡與 KPI',`<p>趨勢圖:休息 NRS 實線、活動 NRS 虛線,M/C/S/E/F 五色事件標記,按壓次 / h 長條;時間窗 4 / 12 / 24(預設)/ 72 h / 全程。</p><table><tr><th></th><th>PCA 型</th><th>NB 型</th></tr><tr><td>預設 5 格</td><td>AQS、D:D、近 4 h 消耗 vs 上限、NRS 控制率、副作用負擔</td><td>AQS、阻斷時效、反彈痛、NRS 控制率、副作用負擔</td></tr><tr><td>進階</td><td colspan="2">24 h 消耗量、調整 / rescue、距上次評估、藥袋耗盡、反應時間、評估依從率、運動恢復</td></tr></table><p>AQS 0–100(影子模式):疼痛 35 / 功能 15 / 副作用 20 / 幫浦或阻斷 10 / 時效 10 / 病人 10;24 h 內有安全事件上限 50;不作警報。</p>`],
+ ['事件分類',`<table><tr><td><b>M</b> 止痛調整</td><td>參數 / 配方變更、rescue、建議當科、NB 補打</td></tr><tr><td><b>C</b> 主訴 / 副作用</td><td>噁心、嘔吐、暈眩、搔癢、排尿、麻木(0–3)</td></tr><tr><td><b>S</b> 安全事件</td><td>RR 低、POSS 高 — 🔴 永不靜音</td></tr><tr><td><b>E</b> 設備 / 管路</td><td>阻塞、空氣、低餘量、換藥袋、滲漏</td></tr><tr><td><b>F</b> 訪視 / 聯繫</td><td>訪視、通知當科、解除警示</td></tr></table><p>事件只增不改(IsVoid 作廢);幫浦讀數存累計值 + 時間。</p>`],
+ ['示範閾值(全部 LP)',`<table><tr><th>參數</th><th>示範值</th></tr><tr><td>RR 低 → S 事件</td><td>&lt; 10 次/分</td></tr><tr><td>SpO2 低</td><td>&lt; 92 %</td></tr><tr><td>POSS 高 → S 事件</td><td>≥ 3</td></tr><tr><td>NRS 紅 / 黃</td><td>≥ 7 / ≥ 4</td></tr><tr><td>NRS ≥7 持續推播</td><td>60 分</td></tr><tr><td>逾期未評估</td><td>6 h</td></tr><tr><td>Demand 高</td><td>≥ 3 次/h</td></tr><tr><td>給藥率低</td><td>&lt; 60 %</td></tr><tr><td>接近 4 h 上限</td><td>≥ 90 %</td></tr><tr><td>藥袋快耗盡</td><td>&lt; 4 h</td></tr><tr><td>NRS 控制率低</td><td>&lt; 50 %</td></tr><tr><td>阻斷時效短</td><td>&lt; 8 h</td></tr><tr><td>反應時間慢</td><td>&gt; 40 分</td></tr><tr><td>評估依從率低</td><td>&lt; 70 %</td></tr></table>`],
+ ['表單',`<p><b>APS 訪視紀錄</b>:NRS 休息 / 活動 / 咳嗽痛、FAS、POSS、RR、SpO2、肌力、滿意度;副作用 0–3;幫浦抄錄(Total、Demand、Delivery、餘量、C/B/L/U);設備;處置與聯繫。RR &lt; 10 或 POSS ≥ 3<span class="lp">LP</span> 自動寫 S 事件並 🔴 推播。</p><p><b>解除安全警示</b>:限 APS 醫師 / 護理;必填處置 + RR、SpO2 複評(POSS 選填)+ 確認勾選;新增 F 事件,原事件不改;未解除不熄燈。</p><p><b>病人問卷</b>(QR,正式版 Forms):休息痛、活動痛、主要部位 → 側別 → 細部、其他部位、性質、不適、按了還痛、需要醫護、填寫者;頂部警語「家屬勿代按」。</p>`],
+ ['安全欄杆',`<ul><li>N-D12:配方濃度未確認前只顯示 mL 與次數,不算 mg / mcg / MME</li><li>App 不自動計算或建議劑量</li><li>🔴 安全事件永不靜音</li><li>決策輔助一律「建議,需臨床判斷」+ 影子模式</li><li>色彩 + 圖示 + 位置三重編碼;觸控 ≥44 px</li></ul>`],
+ ['移植限制',`<ul><li>病人問卷改 Forms:卡通人體圖、一鍵點圖需 Power Pages(Phase 2)</li><li>App 身體圖改「清單選部位 + 圖片顯示」</li><li>列級權限需 Dataverse(Phase 2)</li></ul>`]];
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let R={};let LOG=[];let dbRef=null;let flt='all';let canWrite=true;
+const statusOf=id=>{const r=R[id]||{};if(r.status)return r.status;if(r.verdict==='不做')return 'skip';if(r.verdict)return 'decided';return 'pending'};
+
+function drawPipe(){const c={pending:0,decided:0,dev:0,live:0,skip:0};ITEMS.forEach(i=>c[statusOf(i[0])]++);
+ $('pipe').innerHTML=['live','dev','decided','pending','skip'].filter(k=>c[k]).map(k=>`<div style="flex-grow:${c[k]};background:${ST[k][1]}" title="${ST[k][0]}">${c[k]}</div>`).join('');
+ $('legend').innerHTML=['live','dev','decided','pending','skip'].map(k=>`<span><i style="background:${ST[k][1]}"></i>${ST[k][0]} ${c[k]}</span>`).join('')}
+
+function drawFilters(){const f=[['all','全部'],['pending','待裁決'],['rec','建議先做'],['clin','🩺 臨床確認'],['dev','開發中 / 已上線']];
+ $('fbar').innerHTML=f.map(([k,l])=>`<button class="${flt===k?'on':''}" onclick="setF('${k}')">${l}</button>`).join('')}
+window.setF=k=>{flt=k;drawFilters();drawItems()};
+
+function pass(i){const s=statusOf(i[0]);if(flt==='pending')return s==='pending';if(flt==='rec')return i[6];if(flt==='clin')return i[5];if(flt==='dev')return s==='dev'||s==='live';return true}
+
+function drawItems(){$('groups').innerHTML=GROUPS.map(g=>{const its=ITEMS.filter(i=>i[1]===g.k&&pass(i));if(!its.length)return '';
+ return `<h2>${g.t}</h2><p class="gnote">${g.n}</p><div class="grid">${its.map(card).join('')}</div>`}).join('')||'<p class="gnote">此篩選下沒有項目。</p>'}
+
+function card(i){const [id,,t,now,prop,clin,rec]=i;const r=R[id]||{};const s=statusOf(id);
+ return `<div class="card ${s==='live'||s==='skip'?'done':''}" id="c-${id}">
+ <div class="top"><span class="id">${id}</span><span class="tt">${esc(t)}</span><span class="st" style="background:${ST[s][1]}">${ST[s][0]}</span></div>
+ <div class="tags">${clin?'<span class="tag clin">🩺 需臨床確認</span>':''}${rec?'<span class="tag rec">建議先做</span>':''}</div>
+ <div class="desc">現況:${esc(now)}<br><b>建議:${esc(prop)}</b></div>
+ <div class="vt" role="group" aria-label="${id} 裁決">${['做','不做','改','晚點'].map(v=>`<button data-v="${v}" class="${r.verdict===v?'on':''}" aria-pressed="${r.verdict===v}" ${canWrite?'':'disabled'} onclick="vote('${id}','${v}')">${v}</button>`).join('')}</div>
+ <textarea id="n-${id}" placeholder="備註 / 改法(選填)" ${canWrite?'':'disabled'} onblur="note('${id}')">${esc(r.note||'')}</textarea>
+ <div class="saved" id="s-${id}">${r.at?'已存 '+esc(r.at):''}</div></div>`}
+
+function stamp(){const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`}
+async function save(id,patch){const r=Object.assign({},R[id]||{},patch,{at:stamp()});
+ if(r.verdict==='不做'&&!r.status)r.status='';
+ R[id]=r;drawPipe();drawItems();
+ if(!dbRef){$('s-'+id).textContent='僅本機顯示(資料庫未連線)';return}
+ try{await dbRef.collection('rulings').doc(id).set(r)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;drawItems();msg('您目前是唯讀身分,無法儲存裁決。','warn')}else{const el=$('s-'+id);if(el)el.textContent='儲存失敗,請稍後再試'}}}
+window.vote=(id,v)=>{const cur=(R[id]||{}).verdict;save(id,{verdict:cur===v?'':v,note:$('n-'+id).value})};
+window.note=id=>{const v=$('n-'+id).value;if(v===((R[id]||{}).note||''))return;save(id,{note:v})};
+
+function drawRounds(){$('rounds').innerHTML=ROUNDS.map(([n,ids,t])=>`<div class="round"><div class="n">${n}</div><div><div>${t}</div><div class="chips">${ids.map(id=>{const s=statusOf(id);return `<span class="chip" style="background:${ST[s][1]}" title="${ST[s][0]}">${id} · ${ST[s][0]}</span>`}).join('')}</div></div></div>`).join('')}
+function drawLog(){const all=[...LOG,...LOG0];$('log').innerHTML=all.map(l=>`<div class="log"><span class="v">${esc(l[0])}</span><span>${esc(l[2])}</span><span class="d">${esc(l[1])}</span></div>`).join('');
+ if(LOG.length)$('ver').textContent=LOG[0][0]}
+function drawSpec(){$('spec').innerHTML=SPEC.map(([t,h],i)=>`<details ${i<3?'open':''}><summary>${t}</summary><div class="scroll">${h}</div></details>`).join('')}
+function msg(t,k){$('dbmsg').innerHTML=t?`<div class="banner ${k||''}">${esc(t)}</div>`:''}
+
+window.tab=t=>{['rul','prog','spec'].forEach(k=>{$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});if(t==='prog'){drawRounds();drawLog()}};
+
+drawPipe();drawFilters();drawItems();drawSpec();drawLog();
+
+(async()=>{const timer=setTimeout(()=>msg('裁決資料暫時連不上,畫面上的選擇可能尚未同步。','warn'),10000);
+ let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+ if(!db){clearTimeout(timer);msg('此檢視無法連到看板資料庫,裁決不會儲存(請在 claude.ai 登入後開啟)。','warn');return}
+ dbRef=db;
+ try{const u=await window.claude.use('user');const w=u?await u.can('data.write'):null;if(w===false){canWrite=false;drawItems();msg('您目前是唯讀身分,可瀏覽但無法裁決。')}}catch(e){}
+ db.collection('rulings').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(canWrite)msg('')}
+  const n={};s.docs.forEach(d=>{n[d.id]=d.data()});
+  const focus=document.activeElement&&document.activeElement.id;const keep=focus&&focus.startsWith('n-')?[focus,document.activeElement.value]:null;
+  R=n;drawPipe();drawItems();if(!$('p-prog').hidden)drawRounds();
+  if(keep&&$(keep[0])){$(keep[0]).value=keep[1];$(keep[0]).focus()}},
+  e=>{clearTimeout(timer);msg('裁決資料讀取中斷,請重新開啟頁面。','warn')});
+ db.collection('log').onSnapshot(s=>{LOG=s.docs.map(d=>d.data()).filter(x=>x&&x.ver).sort((a,b)=>String(b.date+b.ver).localeCompare(String(a.date+a.ver),undefined,{numeric:true})).map(x=>[x.ver,x.date,x.text]);drawLog()},()=>{});
+})();
+}
+</script>

@@ -744,10 +744,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .lg .lg2{justify-content:center;letter-spacing:.05em;margin-right:-.05em}
 .lg .lgr{width:100%}
 .lights{min-width:0}
+/* ═════ v2.30 第 34 輪:詳情卡一屏(A1)、固定動作列(A2)、橫幅一行(A5) ═════ */
+.demo-ribbon{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;padding:3px 10px;letter-spacing:.2px}
+.rangerow{display:flex;align-items:center;gap:2px;padding:2px 4px 0}
+.rangerow .chart-sub{flex:1;min-width:0}
+.navb{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
+.navb:active{transform:scale(.9);background:rgba(255,255,255,.2)}
+.navb svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#nav-now svg{stroke:#f2b705}
+.legend{flex-wrap:nowrap;gap:7px;white-space:nowrap;overflow:hidden;padding:0 4px 6px}
+.chartwrap .winrow{padding:0 0 2px}
+.detail-btns{position:sticky;bottom:0;z-index:4;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 14px rgba(16,33,61,.14);gap:6px}
+.dbrow{display:flex;gap:6px}
+.dbrow .btn{width:auto;min-height:50px;padding:8px 6px;font-size:17px;white-space:nowrap}
+.dbrow #btn-visit{flex:1.5}
+.dbrow #btn-quick{flex:1}
+.dbrow .btn.more{flex:0 0 50px;font-size:22px;line-height:1;padding:0}
+.dbrow .btn.more.on{background:#dfe4ea}
+.more-row .btn{font-size:14px;padding:10px}
+.rangerow .chart-sub{white-space:nowrap;font-size:12px}
+body.dopen .toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 </style>
 
 <div class="phone">
-<div class="demo-ribbon">示範版 DEMO · 全部為虛構資料 · 非醫療器材,不作臨床使用 · 閾值皆為 [LP] 示範值</div>
+<div class="demo-ribbon" title="示範版 DEMO · 全部為虛構資料 · 非醫療器材,不作臨床使用 · 閾值皆為 [LP] 示範值">示範版 · 虛構資料 · 非醫療器材 · 閾值為 [LP]</div>
 
 <!-- ════════ 登入 ════════ -->
 <section class="screen on" id="scr-login">
@@ -820,28 +840,25 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
       <div class="detail-hd"><span id="d-title">--</span><small id="d-sub"></small></div>
       <div class="safebar" id="d-safe" hidden></div>
       <div class="chartwrap">
-        <div class="chart-sub" id="d-range"></div>
+        <div class="rangerow"><button class="navb" id="nav-prev" onclick="panChart(-1)" aria-label="往前"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="chart-sub" id="d-range"></div><button class="navb" id="nav-now" onclick="panChart(0)" aria-label="回現在" title="回現在"><svg viewBox="0 0 24 24"><path d="M19 13a7 7 0 1 1-2.2-5.1"/><path d="M19 4v5h-5"/></svg></button><button class="navb" id="nav-next" onclick="panChart(1)" aria-label="往後"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
         <div class="winrow" id="winrow"></div>
-        <svg id="chart" viewBox="0 0 340 250" width="100%" role="img" aria-label="疼痛趨勢圖、事件時間軸與按壓頻率"></svg>
+        <svg id="chart" viewBox="0 0 340 210" width="100%" role="img" aria-label="疼痛趨勢圖、事件時間軸與按壓頻率"></svg>
         <div class="legend">
-          <span class="ln" style="--c:#fff">休息 NRS</span><span class="dash" style="--c:#9fb3d1">活動 / 咳嗽 NRS</span>
-          <span style="--c:#3987e5">M 調整</span><span style="--c:#e66767">C 主訴</span><span style="--c:#9085e9">S 安全</span><span style="--c:#d95926">E 設備</span><span style="--c:#199e70">F 訪視</span><span style="--c:#c9a227">按壓次/h</span>
+          <span class="ln" style="--c:#fff">休息</span><span class="dash" style="--c:#9fb3d1">活動</span><span style="--c:#3987e5" title="M 止痛調整">M</span><span style="--c:#e66767" title="C 主訴 / 副作用">C</span><span style="--c:#9085e9" title="S 安全事件">S</span><span style="--c:#d95926" title="E 設備 / 管路">E</span><span style="--c:#199e70" title="F 訪視 / 聯繫">F</span><span style="--c:#c9a227">按壓/h</span>
         </div>
         <div class="evtip" id="evtip" role="dialog" aria-live="polite"><div id="evtip-body"></div></div>
-      </div>
-      <div class="chartnav">
-        <button onclick="panChart(-1)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M44 24H6M20 10L6 24l14 14"/></svg><span id="nav-prev">往前</span></button>
-        <button onclick="panChart(0)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 26a16 16 0 1 1-5-13.5"/><path d="M40 6v11H29"/></svg>回現在</button>
-        <button onclick="panChart(1)"><svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24h38M28 10l14 14-14 14"/></svg><span id="nav-next">往後</span></button>
       </div>
       <div class="kpihd"><b>KPI <span class="tag-shadow">AQS 試算 · 影子模式</span></b><span id="statechip" class="statechip"></span></div>
       <div class="kpis" id="kpis"></div>
       <div class="advrow"><button class="advbtn" id="advbtn" onclick="toggleAdv()">進階 ▾</button></div>
       <div class="evsum" id="evsum"></div>
       <div class="detail-btns" id="detail-btns">
-        <button class="btn primary" id="btn-visit" onclick="openForm(curPid)">APS 訪視紀錄</button>
-        <button class="btn ghost" id="btn-quick" onclick="openQuick(curPid)">快速評估(NRS + 一項不適)</button>
-        <button class="btn ghost warn" id="btn-close" onclick="openUnit(curPid,true)">結案 · 登出此病人(幫浦移除 / 阻斷結案 / 不再需要疼痛服務)</button>
+        <div class="more-row" id="more-row" hidden><button class="btn ghost warn" id="btn-close" onclick="openUnit(curPid,true)">結案 · 登出此病人(幫浦移除 / 阻斷結案 / 不再需要疼痛服務)</button></div>
+        <div class="dbrow">
+          <button class="btn primary" id="btn-visit" onclick="openForm(curPid)">APS 訪視紀錄</button>
+          <button class="btn ghost" id="btn-quick" onclick="openQuick(curPid)">快速評估</button>
+          <button class="btn ghost more" id="btn-more" onclick="toggleMore()" aria-expanded="false" aria-label="更多動作(結案)">⋯</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1522,7 +1539,7 @@ function login(){ROLE=$('f-role').value;ME=ROLE==='DOC'?$('f-doc').value:'';MYWA
   const h=new Date().getHours();const who={APS:'APS 醫師',APSN:'APS 護理師',WARD:`${MYWARD} 護理師`,DOC:ME+' 醫師'}[ROLE];
   GREET=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
   flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',lights:new Set()};document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});buildFilters();go('scr-dash');render();
-  toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',3200)}
+  toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',2000)}
 function logout(){go('scr-login')}
 function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播':'靜音';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
 function toggleMask(){masked=!masked;render();if(!$('detail-ov').hidden)drawDetail();toast('info',masked?'🙈 姓名遮蔽:開(點 logo 可切換)':'👁 姓名遮蔽:關',1800)}
@@ -1623,9 +1640,10 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
 /* ═════════ 詳情浮動卡:趨勢圖(可切窗 / 刻度)+ 事件層 + 按壓條 + KPI 三層 ═════════ */
 let win=1440,tick=null,chartOffset=0,curEvts=[],tipEvt=null,advOpen=false;
 const WINS=[{m:240,l:'4h',off:30,tk:30},{m:720,l:'12h',off:60,tk:60},{m:1440,l:'24h',off:120,tk:120},{m:4320,l:'72h',off:360,tk:360},{m:0,l:'全程',off:120,tk:0}];
-function openDetail(id){curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;$('fab').hidden=true;
-  $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('btn-close').hidden=!canWrite();$('detail-btns').hidden=!canAssess()}
-function closeDetail(){const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on'))$('fab').hidden=false}
+function openDetail(id){document.body.classList.add('dopen');curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;$('fab').hidden=true;
+  $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('btn-close').hidden=!canWrite();$('btn-more').hidden=!canWrite();$('more-row').hidden=true;$('btn-more').setAttribute('aria-expanded','false');$('detail-btns').hidden=!canAssess()}
+function toggleMore(){const r=$('more-row'),o=r.hidden;r.hidden=!o;$('btn-more').setAttribute('aria-expanded',o);$('btn-more').classList.toggle('on',o)}
+function closeDetail(){document.body.classList.remove('dopen');const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on'))$('fab').hidden=false}
 function setWin(m){win=m;tick=null;chartOffset=0;hideTip();drawDetail()}
 function setTick(v){tick=v?+v:null;drawDetail()}
 function winMin(){if(win)return win;const p=byId(curPid);const st=Math.min(...p.mods.map(m=>m.start));return Math.max(240,Math.ceil((now()-st)/HR/6)*6*60+120)}
@@ -1641,9 +1659,9 @@ function drawDetail(){
   const wEnd=now()+off*MIN+chartOffset*MIN,wStart=wEnd-W*MIN;
   const tk=tick||(win?cfg.tk:Math.max(60,Math.round(W/12/60)*60));
   $('winrow').innerHTML=WINS.map(w=>`<button class="${w.m===win?'on':''}" onclick="setWin(${w.m})">${w.l}</button>`).join('')+`<select aria-label="刻度" onchange="setTick(this.value)"${W>720?' disabled':''}><option value="">刻度 ${tk} 分</option>${[15,30,60,120].map(v=>`<option value="${v}"${tick===v?' selected':''}>${v} 分</option>`).join('')}</select>`;
-  const half=W/2;const halfLab=half>=60?(half/60)+' h':half+' 分';$('nav-prev').textContent=`往前 ${halfLab}`;$('nav-next').textContent=`往後 ${halfLab}`;
-  $('d-range').textContent=`${mdhm(wStart)} ~ ${mdhm(wEnd)}`;
-  const svg=$('chart');const Wd=340,H=250,L=24,R=10,T=70,B=46;const PB=H-B;   /* PB = 繪圖區底;下方 214 時間標籤、221–243 按壓條 */
+  const half=W/2;const halfLab=half>=60?(half/60)+' h':half+' 分';$('nav-prev').setAttribute('aria-label',`往前 ${halfLab}`);$('nav-prev').title=`往前 ${halfLab}`;$('nav-next').setAttribute('aria-label',`往後 ${halfLab}`);$('nav-next').title=`往後 ${halfLab}`;
+  $('d-range').textContent=`${mdhm(wStart)}–${mdhm(wEnd)}`;
+  const svg=$('chart');const Wd=340,H=210,L=24,R=10,T=70,B=46;const PB=H-B;   /* PB = 繪圖區底;下方 PB+10 時間標籤、PB+17–PB+39 按壓條(v2.30 圖高 250→210) */
   const X=t=>L+(t-wStart)/(W*MIN)*(Wd-L-R),Y=s=>T+(10-s)/10*(PB-T);
   let out='';
   for(let i=0;i<=10;i+=2)out+=`<text x="4" y="${Y(i)+3}" font-size="8" fill="#8fa2bd">${i}</text><line x1="${L}" x2="${Wd-R}" y1="${Y(i)}" y2="${Y(i)}" stroke="#2a3f63" stroke-width="${i?0.5:1}" stroke-dasharray="${i?'2 3':''}"/>`;
@@ -1651,13 +1669,13 @@ function drawDetail(){
   const nowT=now();const first=Math.ceil(wStart/(tk*MIN))*tk*MIN;let lastLabX=-99;
   for(let t=first;t<=wEnd;t+=tk*MIN){const x=X(t);const isNow=Math.abs(t-nowT)<=tk*MIN/2;
     out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${T}" y2="${PB}" stroke="#2a3f63" stroke-width=".6" stroke-dasharray="2 3"/>`;
-    if(x-lastLabX>34){const d=new Date(t);const lab=(W>=1440&&d.getHours()===0&&d.getMinutes()===0)?`${d.getMonth()+1}/${d.getDate()}`:hm(t);out+=`<text x="${x.toFixed(1)}" y="214" font-size="${isNow?9.5:8.5}" font-weight="${isNow?'bold':'normal'}" fill="${isNow?'#f2b705':'#8fa2bd'}" text-anchor="middle">${lab}</text>`;lastLabX=x}}
+    if(x-lastLabX>34){const d=new Date(t);const lab=(W>=1440&&d.getHours()===0&&d.getMinutes()===0)?`${d.getMonth()+1}/${d.getDate()}`:hm(t);out+=`<text x="${x.toFixed(1)}" y="${PB+10}" font-size="${isNow?9.5:8.5}" font-weight="${isNow?'bold':'normal'}" fill="${isNow?'#f2b705':'#8fa2bd'}" text-anchor="middle">${lab}</text>`;lastLabX=x}}
   /* 按壓頻率條:相鄰抄錄的 Δdemand ÷ Δh */
-  out+=`<text x="4" y="236" font-size="7.5" fill="#8fa2bd">按壓/h</text>`;
+  out+=`<text x="4" y="${PB+32}" font-size="7.5" fill="#8fa2bd">按壓/h</text>`;
   const rdz=reads(p,0).filter(r=>r.t>=wStart-48*HR&&r.t<=wEnd);
   for(let i=1;i<rdz.length;i++){const a=rdz[i-1],b=rdz[i];if(b.dem<a.dem)continue;const h=(b.t-a.t)/HR;if(h<=0)continue;const rate=(b.dem-a.dem)/h;const x1=Math.max(L,X(a.t)),x2=Math.min(Wd-R,X(b.t));if(x2-x1<2)continue;const hh=Math.min(22,rate/8*22);
-    out+=`<rect x="${x1.toFixed(1)}" y="${(243-hh).toFixed(1)}" width="${(x2-x1-1).toFixed(1)}" height="${hh.toFixed(1)}" fill="#c9a227" opacity=".8"/>${x2-x1>18?`<text x="${((x1+x2)/2).toFixed(1)}" y="${(Math.min(240,243-hh-2)).toFixed(1)}" font-size="7.5" fill="#e8d28a" text-anchor="middle">${rate.toFixed(1)}</text>`:''}`}
-  if(!pumps.length)out+=`<text x="${Wd/2}" y="236" font-size="8" fill="#5f7394" text-anchor="middle">無幫浦模組</text>`;
+    out+=`<rect x="${x1.toFixed(1)}" y="${(PB+39-hh).toFixed(1)}" width="${(x2-x1-1).toFixed(1)}" height="${hh.toFixed(1)}" fill="#c9a227" opacity=".8"/>${x2-x1>18?`<text x="${((x1+x2)/2).toFixed(1)}" y="${(Math.min(PB+36,PB+39-hh-2)).toFixed(1)}" font-size="7.5" fill="#e8d28a" text-anchor="middle">${rate.toFixed(1)}</text>`:''}`}
+  if(!pumps.length)out+=`<text x="${Wd/2}" y="${PB+32}" font-size="8" fill="#5f7394" text-anchor="middle">無幫浦模組</text>`;
   /* 事件層:五類垂直虛線 + 線頂方框(字母 + 簡寫) */
   const evts=p.evs.filter(e=>e.type==='EVT'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);curEvts=evts;
   const lanes=[];let boxes='';
