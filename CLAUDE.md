@@ -17,6 +17,7 @@
 | 架構骨架(十模組 + Profile 規格) | `docs/framework/pain-war-room-framework.md` |
 | 本案 Profile 設定(族群差異全收斂在這) | `docs/PROFILE.zh-TW.md` |
 | 逐模組討論到哪、哪些待使用者回答 | `docs/DISCUSSION-LOG.zh-TW.md` |
+| 示範版現況規格 / 本輪裁決清單 | `docs/SPEC-CURRENT.zh-TW.md`、`docs/RULINGS-2026-12-04.zh-TW.md` |
 | 臨床數字的出處 | `docs/verified/`(**本案尚未建立**;建立前所有閾值一律 `[LP]`) |
 | 平台事實(委派、Forms 限制、授權費、警報疲勞) | 母專案 `docs/research/platform-arch.md`、`docs/research/ux-dashboard.md`、`docs/design/ui-flows.md`、`docs/design/parameters.md` |
 | 引導使用者匯出/安裝工具 | `docs/GETTING-STARTED.zh-TW.md`(App 建好後適用) |

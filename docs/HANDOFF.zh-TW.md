@@ -16,6 +16,7 @@
 | Claude Artifact 版(私人) | https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c(用 Artifact 工具發佈 `demo/index.html` 同路徑即更新) |
 | 舊公開位置(已停用) | `Foxfort89/painless-demo` 的 `postop/`(repo 已改私人,不必再更新) |
 | 競賽文件 | `docs/competition/`:說明書 v0.3(docx + md)、決賽海報 A1(png/jpg)、海報原始檔 `poster-src/`、示範截圖 `fig/` |
+| **即時規格 / 裁決清單** | `docs/SPEC-CURRENT.zh-TW.md`(示範版現況)、`docs/RULINGS-2026-12-04.zh-TW.md`(待您裁決) |
 | 規格與詞條 | `docs/PROFILE.zh-TW.md`、`docs/dict/`(科別、NB 術式含四大區塊對應、PCA 配方)、`docs/paper-forms.zh-TW.md` |
 
 ## 3. 改示範版的標準流程(每輪都照做)
