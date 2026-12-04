@@ -12,7 +12,7 @@
 
 | 情境 | 必讀 |
 |---|---|
-| 任何 session | 本檔 + `STATUS.md` + `docs/DECISIONS.zh-TW.md`(繼承 + 新增決策,**不得重新翻案**) |
+| 任何 session | **`docs/HANDOFF.zh-TW.md`(交接濃縮,先讀)** + 本檔 + `STATUS.md` + `docs/DECISIONS.zh-TW.md`(繼承 + 新增決策,**不得重新翻案**) |
 | 看不懂縮寫(C/B/L/U、D:D、POSS、FAS、RSB…) | `docs/GLOSSARY.zh-TW.md` |
 | 架構骨架(十模組 + Profile 規格) | `docs/framework/pain-war-room-framework.md` |
 | 本案 Profile 設定(族群差異全收斂在這) | `docs/PROFILE.zh-TW.md` |

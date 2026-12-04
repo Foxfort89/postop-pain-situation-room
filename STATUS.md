@@ -1,6 +1,6 @@
 # 專案狀態快照(STATUS)
 
-> 最後更新:2026-10-11(第 4 輪 + 示範版 v2)。接手任何工作前先讀 `CLAUDE.md`;本檔是「現在進行到哪」的濃縮。
+> 最後更新:2026-12-04。**接手請先讀 `docs/HANDOFF.zh-TW.md`**(交接濃縮:位置、改版與發佈流程、規則、待辦),再讀 `CLAUDE.md`。本檔保留進度歷程。
 
 ## 一句話
 
@@ -24,7 +24,7 @@
 | 東西 | 位置 |
 |---|---|
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
-| HTML 示範版 v2.29(假資料,30 位病人) | `demo/index.html`;Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c;手機全螢幕 PWA https://foxfort89.github.io/painless-demo/postop/(來源 repo `Foxfort89/painless-demo` 的 `postop/`) |
+| HTML 示範版 v2.29(假資料,30 位病人) | `demo/index.html`(唯一原始檔);公開網址 https://foxfort89.github.io/postop-pain-situation-room/ (`pwa/`);Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |
