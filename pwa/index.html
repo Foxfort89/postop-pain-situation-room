@@ -167,7 +167,7 @@ select:disabled{opacity:.75}
 .syncbar{background:#f2f3f4;color:#55636f;font-size:11.5px;padding:3px 12px;display:none;align-items:center;gap:6px}
 .syncbar.on{display:flex}
 .hint{color:#dfe3e7;font-size:11.5px;text-align:center;padding:0 14px 12px;line-height:1.5}
-.emptymsg{grid-column:1/-1;background:#fff;border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
+.emptymsg{grid-column:1/-1;overflow-wrap:anywhere;background:#fff;border-radius:12px;padding:18px;text-align:center;color:var(--muted);font-size:14px}
 
 /* ===== 通用頁 ===== */
 .page{flex:1;padding:12px;display:flex;flex-direction:column;gap:10px}
@@ -1002,7 +1002,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
 .kpi-ov{z-index:60}.cf-ov{z-index:70}
 #wk-tabs{background:none;padding:0;position:static;border:none;box-shadow:none}
 /* ═════ v2.37 第 37 輪:獨立審查後修正 ═════ */
-.nextbar:not([hidden])~.toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.nextbar:not([hidden])~.toasts,#scr-work.on~.toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .wkmain.wkgrid{display:grid;grid-template-columns:38px 1fr;column-gap:10px;row-gap:3px;align-items:center}.wkgrid>*{grid-column:2}.wkgrid>.wkdot{grid-column:1;grid-row:1/span 4}
 .hsec{border-top:none}.hsec h4 i{font-size:15.5px}
 .fsec h4::before,.ptq .ql::before{content:none}.fsec h4,.ptq .ql{padding-left:0}
@@ -1013,8 +1013,9 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
 @media (max-width:380px){.bedset select,.qvit select{padding-right:36px;padding-left:8px}}
 @media (max-width:340px){.pcard.cp .top div{font-size:10.5px;letter-spacing:-.2px}.pcard.cp .top{padding-right:47px}.idbar{flex-wrap:wrap}.idbar>*{white-space:nowrap}}
 @media (max-width:380px){#closebox select,#closebox input{padding-left:8px;font-size:15px}#closebox select{padding-right:40px}}
-@media (max-width:340px){#closebox .grid2{grid-template-columns:1fr}}
-.carry{display:flex;align-items:center;gap:8px;background:#fff7e0;border:1.5px solid #e2c36a;border-radius:10px;padding:6px 6px 6px 10px;margin:0 0 8px;font-size:13px;font-weight:700;color:#5c4500;line-height:1.35}.carry span{flex:1}.carry button{flex:none;min-height:36px;padding:0 10px;border-radius:8px;border:1.5px solid #b89a3c;background:#fff;color:#5c4500;font-size:13px;font-weight:800}
+@media (max-width:340px){#closebox .grid2,.bedset .grid2{grid-template-columns:1fr}}
+.carry{display:flex;align-items:center;gap:8px;background:#fff7e0;border:1.5px solid #e2c36a;border-radius:10px;padding:6px 6px 6px 10px;margin:0 0 8px;font-size:13px;font-weight:700;color:#5c4500;line-height:1.35}.carry span{flex:1}.carry button{flex:none;min-height:44px;padding:0 10px;border-radius:8px;border:1.5px solid #b89a3c;background:#fff;color:#5c4500;font-size:13px;font-weight:800}
+label[for=m-spo2]{white-space:nowrap}label[for=m-spo2] .his{margin-left:2px;padding:0 2px;letter-spacing:0}
 </style>
 
 <div class="phone">
@@ -1288,7 +1289,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
       </div>
       <label for="u-surg">術式</label><input id="u-surg" placeholder="例:右側全膝關節置換">
       <div class="grid2">
-        <div><label for="u-scat">手術分類</label><select id="u-scat"></select></div>
+        <div style="grid-column:1/-1"><label for="u-scat">手術分類</label><select id="u-scat"></select></div>
         <div><label for="u-modt">初始模組</label><select id="u-modt" onchange="unitModSync()"><option value="IVPCA">IV-PCA</option><option value="PCEA">PCEA</option><option value="cNB">連續阻斷 cNB</option><option value="NB">單次阻斷 NB</option></select></div>
       </div><div class="handnow" id="u-modlock">登錄後不能改模組;要加新的,請到資訊頁「止痛模組」。</div>
       <div class="grid2" id="u-modx">
@@ -1762,7 +1763,7 @@ const KPI={
   exp:'近 4 h 給藥量 ÷ 4 h 上限 U。連續接近或命中上限代表現有 bolus / lockout 跟不上需求,或病人按壓習慣問題;先看 POSS / RR 再決定調高。'},
  K3:{label:'24 h 消耗量',short:'24h',pump:true,unit:'mL',gate:true,
   val:(p,at)=>{const d=delta(p,24,at);return d?d.total:null},fmt:v=>v==null?'--':v.toFixed(1)+' mL',
-  sub:(p,at)=>bagWait(p,at)?`換袋後尚無抄錄,算到 ${hm(bagWait(p,at))}`:KPI.K3.val(p,at)==null?(r=>r.length&&at-r[0].t>=24*HR?'近 24 h 無新抄錄':'抄錄未滿 24 h,尚不能計算')(reads(p).filter(x=>x.t<=at)):'mg / mcg 換算待配方濃度確認',bad:()=>false,
+  sub:(p,at)=>bagWait(p,at)?`換袋後尚無抄錄,算到 ${hm(bagWait(p,at))}`:KPI.K3.val(p,at)==null?(r=>!r.length?'尚無抄錄':at-r[0].t>=24*HR?'近 24 h 無新抄錄':'抄錄未滿 24 h,尚不能計算')(reads(p).filter(x=>x.t<=at)):'mg / mcg 換算待配方濃度確認',bad:()=>false,
   exp:'24 h 內幫浦總給藥 mL。濃度確認前不換算 mg / mcg,不計 MME。'},
  K4:{label:'NRS 控制率(24 h)',short:'控制率',all:true,unit:'%',lp:true,
   val:(p,at)=>{const s=scoresIn(p,24,at);return s.length?s.filter(e=>e.rest<=3).length/s.length*100:null},fmt:v=>v==null?'--':Math.round(v)+'%',
@@ -2129,7 +2130,7 @@ function wkOpen(id){openDetail(id)}
 function wkGo(id){canWrite()?openForm(id):openQuick(id)}
 function drawRounds(){const {todo,done}=rounds(),n=todo.length+done.length,verb=canWrite()?'訪視':'評估';$('wk-s').textContent=`${scopeZh()} · 已訪 ${done.length} / ${n} · ${hm(now())}`;
   const row=x=>`<div class="wkrow${x.done?' done':''}"><button class="wkmain wkgrid" onclick="wkOpen(${x.p.id})">${wkDot(x)}<span class="wn">${wkWho(x.p)}</span><span class="ws">${esc(x.p.surg)} · ${podTxt(x.p)}</span>${x.done?(x.sa?`<span class="icons">${safeBadge(x.p)}</span>`:''):`<span class="icons">${sfxBadgesCompact(x.p,true)}</span>`}<span class="wv">${x.done?`✓ 今日已訪 ${hm(x.v.t)}`:x.back?`<b>訪後有變化</b> · 已訪 ${hm(x.v.t)}`:x.lv?`上次 ${ago(x.lv.t)}`:'尚未訪視'}</span></button>${x.done?'':`<button class="wkbtn" onclick="wkGo(${x.p.id})">${verb}</button>`}</div>`;
-  $('wk-body').innerHTML=`<div class="wkprog" role="img" aria-label="已訪 ${done.length} / ${n}"><i style="width:${n?done.length/n*100:0}%"></i></div>`+(todo.length?todo.map(row).join(''):'<div class="wkempty">✓ 今天都看過了</div>')+(done.length?`<details class="wkdone"><summary>今日已訪 ${done.length} 位${done.some(x=>x.sa)?` · 🚨 ${done.filter(x=>x.sa).length} 位未解除`:''}</summary>${done.map(row).join('')}</details>`:'');
+  $('wk-body').innerHTML=`<div class="wkprog" role="img" aria-label="已訪 ${done.length} / ${n}"><i style="width:${n?done.length/n*100:0}%"></i></div>`+(todo.length?todo.map(row).join(''):'<div class="wkempty">✓ 今天都看過了</div>')+(done.length?`<details class="wkdone"${document.querySelector('#wk-body .wkdone[open]')?' open':''}><summary>今日已訪 ${done.length} 位${done.some(x=>x.sa)?` · 🚨 ${done.filter(x=>x.sa).length} 位未解除`:''}</summary>${done.map(row).join('')}</details>`:'');
   const nx=todo[0];$('wk-bar').hidden=!nx;$('wk-bar').innerHTML=nx?`<button class="btn primary" onclick="wkGo(${nx.p.id})">下一位 › ${esc(nx.p.code)} ${esc(maskName(nx.p.name))}</button>`:''}
 /* 交班:一位只列一次,放在最急的一類;內容可複製或發到 Teams */
 function handData(){const L=P.filter(p=>!p.closed&&inScope(p)),seen=new Set(),take=(f,so)=>{const all=L.filter(f),r=all.filter(p=>!seen.has(p.id));r.forEach(p=>seen.add(p.id));return {rows:so?r.sort(so):r,up:all.length-r.length}};
@@ -2196,9 +2197,9 @@ function drawDetail(){
   /* 標籤排位(V1):S 先排且不截字,其餘由新到舊;三列放不下的併入最近的標籤,右上角寫 +n */
   const lanes=[[],[],[]],put=[];
   [...evts.keys()].sort((a,b)=>(evts[b].cat==='S')-(evts[a].cat==='S')||evts[b].t-evts[a].t).forEach(i=>{const e=evts[i],raw=String(e.tag),done=(e.cat==='S'&&ackOf(p,e))||e.grade===0;
-    const label=e.cat+(done?'✓':'')+' '+(e.cat!=='S'&&raw.length>7?raw.slice(0,6)+'…':raw),w=Math.max(36,Math.min(128,[...label].reduce((s,c)=>s+(c.charCodeAt(0)>255?10.2:5.8),10))),x=Math.max(w/2+1,Math.min(Wd-w/2-1,X(e.t)));
+    const label=e.cat+(done?'✓':'')+' '+(e.cat!=='S'&&raw.length>7?raw.slice(0,6)+'…':raw),w=Math.max(36,Math.min(128,[...label].reduce((s,c)=>s+(c.charCodeAt(0)>255?10.2:5.8),10))),x=Math.max(w/2+1,Math.min(Wd-w/2-6,X(e.t)));
     const lane=lanes.findIndex(l=>l.every(([s,t])=>x-w/2>t+3||x+w/2<s-3));
-    if(lane<0){put.reduce((m,o)=>Math.abs(o.x-x)<Math.abs(m.x-x)?o:m).more.push(i);return}lanes[lane].push([x-w/2,x+w/2]);put.push({i,e,x,w,label,by:2+lane*21,more:[]})});
+    if(lane<0){put.reduce((m,o)=>Math.abs(o.x-x)<Math.abs(m.x-x)?o:m).more.push(i);return}lanes[lane].push([x-w/2,x+w/2]);put.push({i,e,x,w,label,by:6+lane*20,more:[]})});
   curMore={};put.reverse().forEach(o=>{const {i,e,x,w,by}=o,col=CAT[e.cat].ch,acked=e.cat==='S'&&ackOf(p,e),alarm=e.cat==='S'&&openS.has(e.id)&&!p.closed;curMore[i]=o.more;
     out+=`<line x1="${X(e.t).toFixed(1)}" x2="${X(e.t).toFixed(1)}" y1="${by+18}" y2="${PB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".85"/>`;
     boxes+=`<g class="evbox${alarm?' alarm':''}${acked?' acked':''}" data-i="${i}" role="button" tabindex="0" aria-label="${CAT[e.cat].zh} ${esc(e.tag)} ${hm(e.t)}${o.more.length?' 等 '+(o.more.length+1)+' 筆':''}"><rect class="hit" x="${(x-Math.max(w/2,22)).toFixed(1)}" y="${by-2}" width="${Math.max(w,46).toFixed(1)}" height="22" fill="transparent"/><rect x="${(x-w/2).toFixed(1)}" y="${by}" width="${w.toFixed(1)}" height="18" rx="3" fill="${col}"/><text x="${x.toFixed(1)}" y="${by+13}" font-size="10" font-weight="bold" fill="#10213d" text-anchor="middle">${esc(o.label)}</text>${o.more.length?`<circle cx="${(x+w/2-3).toFixed(1)}" cy="${by+2}" r="8" fill="#fff"/><text x="${(x+w/2-3).toFixed(1)}" y="${by+5.5}" font-size="9.5" font-weight="bold" fill="#10213d" text-anchor="middle">+${o.more.length}</text>`:''}</g>`});
@@ -2211,7 +2212,7 @@ function drawDetail(){
     mv.forEach(e=>{out+=`<rect x="${(X(e.t)-3).toFixed(1)}" y="${(Y(mvv(e))-3).toFixed(1)}" width="6" height="6" fill="#9fb3d1" stroke="#10213d" stroke-width="1"/>`});
     if(scs.length>1)out+='<polyline fill="none" stroke="#fff" stroke-width="1.6" points="'+scs.map(e=>X(e.t).toFixed(1)+','+Y(e.rest).toFixed(1)).join(' ')+'"/>';
     /* 分數文字由新到舊排位,會重疊的就不寫;最後一點的數字放左上,不被黃線切到 */
-    const showN=new Set();let lb=1e9;for(let k=scs.length-1;k>=0;k--){const x=X(scs[k].t),last=k===scs.length-1,w=String(scs[k].rest).length*6.5;if(last){showN.add(k);lb=x-7-w}else if(x+8+w<lb){showN.add(k);lb=x+5}}
+    const showN=new Set();let lb=1e9;for(let k=scs.length-1;k>=0;k--){const x=X(scs[k].t),last=k===scs.length-1,w=String(scs[k].rest).length*6.5;if(last){showN.add(k);lb=x-7-w}else if(x+8+w<lb&&(X(scs[k+1].t)-x>=14+w||scs[k+1].rest<scs[k].rest)){showN.add(k);lb=x+5}}
     scs.forEach((e,k)=>{const lastOne=k===scs.length-1,c=e.rest>=ALERT.nrsRed?'#ff5c57':e.rest>=ALERT.nrsYel?'#ffd23e':'#4cd97b';const qr=e.src==='QR';
       out+=`<circle cx="${X(e.t).toFixed(1)}" cy="${Y(e.rest).toFixed(1)}" r="${qr?5:6}" fill="${c}" stroke="#10213d" stroke-width="${qr?2:1.2}"/>`;
       if(showN.has(k)&&(lastOne||e.rest>=ALERT.nrsYel||scs.length<=12))out+=`<text x="${(X(e.t)+(lastOne?-6:7)).toFixed(1)}" y="${(Y(e.rest)-7).toFixed(1)}" font-size="${lastOne?11:9.5}" font-weight="bold" text-anchor="${lastOne?'end':'start'}" fill="${c}" stroke="#1c2b4a" stroke-width="2.5" paint-order="stroke">${e.rest}</text>`});
@@ -2602,10 +2603,10 @@ function openUnit(id,toClose){if(!canWrite()){toast('info','此角色無登錄 /
   if(toClose){$('u-title').textContent=p.code+' 結案';closeArmed=true}
   go('scr-unit');if(toClose)armClose();snap('scr-unit')}
 function armClose(){if(!$('closebox').hidden)return;const p=byId(curPid);if(!closeArmed){closeArmed=true;$('bd-clear').classList.add('armed');$('bd-clear-lab').textContent='再點一次確認進入結案';return}
-  const os=openSafety(p);$('cs-box').hidden=!os.length;$('c-safewhy').value='';if(os.length)$('cs-txt').textContent=`🚨 還有未解除的安全事件:${os.map(e=>e.tag+' '+hm(e.t)).join('、')}`;
+  const was=dirty('scr-unit'),os=openSafety(p);$('cs-box').hidden=!os.length;$('c-safewhy').value='';if(os.length)$('cs-txt').textContent=`🚨 還有未解除的安全事件:${os.map(e=>e.tag+' '+hm(e.t)).join('、')}`;
   const pm=pumpOf(p);$('closebox').hidden=false;$('close-h').textContent=pm?'幫浦移除 → 結案':'阻斷結案';$('c-time').value=mdhm(now());
   if(pm){const r=reads(p,0).slice(-1)[0];$('c-l1').textContent='總消耗 mL(濃度確認後加 mg/mcg)';$('c-v1').value=r?+totalUse(p).toFixed(1)+' mL':'--'}else{$('c-l1').textContent='阻斷時效';$('c-v1').value=KPI.NB1.fmt(KPI.NB1.val(p,now()),p,now())}
-  $('c-sat').value=p.sat||'G';$('c-po').value='';$('c-se').value=Object.entries(sfxGrades(p,48)).map(([k,v])=>`${k} ${v} 級`).join('、');$('u-save').textContent='確認結案';$('bd-clear').hidden=true;setTimeout(()=>$('closebox').scrollIntoView({behavior:'smooth',block:'center'}),50)}
+  $('c-sat').value=p.sat||'G';$('c-po').value='';$('c-se').value=Object.entries(sfxGrades(p,48)).map(([k,v])=>`${k} ${v} 級`).join('、');$('u-save').textContent='確認結案';$('bd-clear').hidden=true;$('u-title').textContent=p.code+' 結案';if(!was)snap('scr-unit');setTimeout(()=>$('closebox').scrollIntoView({behavior:'smooth',block:'center'}),50)}
 /* 新登錄:依模組顯示配方或術式欄;舊病人只有「還沒填」時才出現,補填後寫入紀錄 */
 function unitModSync(){const p=curPid==null?null:byId(curPid),m=p&&p.mods[0],t=$('u-modt').value,nb=t==='NB'||t==='cNB';
   $('u-blk').innerHTML='<option value="">先不填(待填)</option>'+Object.entries(BLOCKS).map(([k,v])=>`<option value="${k}">${k} · ${v}</option>`).join('');
