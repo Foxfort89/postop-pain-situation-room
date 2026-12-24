@@ -15,8 +15,9 @@
 - 📝 2026-10-11 **2026 AI 應用競賽參賽說明書 v0.1**(應用賽-團體組,作品「疼痛戰情室」):`docs/competition/`(md + docx + 示範截圖);待填報名個資、待決定公開示範版處置。
 - 🌐 2026-12-04 repo 改為公開;公開示範版改由本 repo 的 GitHub Pages 提供:`pwa/`(手機全螢幕 PWA,內容同最新版),repo 首頁 `index.html` 自動轉址至 `pwa/`。網址:https://foxfort89.github.io/postop-pain-situation-room/ (需在 Settings → Pages 開啟 main / root)。
 - 🔎 2026-12-24 第 36 輪 **v2.31 完整盤點**(只讀不改):`docs/AUDIT-2026-12-24.zh-TW.md`,48 項已放上開發看板待裁決;建議下一輪先修 R1–R6(安全顯示)。
+- ✅ 2026-12-24 第 37 輪 **v2.32–v2.37**:盤點 48 項中可直接做的全部完成(安全顯示、資料正確、呼叫與提醒、首頁質感、查房與交班);新增 Power Apps 移植對照 `docs/PORTING-POWERAPPS.zh-TW.md`。
 - 🔜 下一步(卡在使用者 side):
-  1. 看示範版 v2:儀表板是否 OK;詳情卡、資訊分頁、病人端尚未回饋
+  1. 手機實際操作 v2.37;回答第 37 輪「待你決定」11 題;把移植文件第 8 節 12 題給資訊室
   2. 晚點細作:NB 術式圈選、PCA 標準組套、PCEA 配方、紙本六個待確認(`docs/paper-forms.zh-TW.md` §五)
 - 🔜 之後:回頭檢視大分類 → Profile v0.3 → `docs/verified/` → Phase 0 票(SharePoint 清單 + Forms + Automate + Canvas)
 
@@ -26,8 +27,9 @@
 |---|---|
 | **開發看板(裁決 / 進度 / 規格,可互動)** | https://claude.ai/artifact/18wrEDNaN8j53srRuj5uBi(原始檔副本 `docs/board/pain-dev-board.html`) |
 | 示範版 v2.31 完整盤點(48 項、按鍵規格、提醒分級表) | `docs/AUDIT-2026-12-24.zh-TW.md`(截圖在 `docs/board/img/`) |
+| Power Apps 移植對照(msapp / SharePoint / Forms / Teams / HIS) | `docs/PORTING-POWERAPPS.zh-TW.md` |
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
-| HTML 示範版 v2.31(假資料,30 位病人) | `demo/index.html`(唯一原始檔);公開網址 https://foxfort89.github.io/postop-pain-situation-room/ (`pwa/`);Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
+| HTML 示範版 v2.37(假資料,30 位病人) | `demo/index.html`(唯一原始檔);公開網址 https://foxfort89.github.io/postop-pain-situation-room/ (`pwa/`);Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |

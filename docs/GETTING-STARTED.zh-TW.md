@@ -35,10 +35,12 @@
 
 ```
 cd C:\Users\<你>\Documents\GitHub\postop-pain-situation-room
-pac canvas unpack --msapp app\postop.msapp --sources app\src
+pac canvas unpack --msapp app\postop.msapp --sources app\src --layout SourceCode
 ```
 
-成功後 `app\src\` 會出現一堆 `.fx.yaml` 文字檔 —— 這就是 App 的原始碼。
+成功後 `app\src\` 會出現 `.pa.yaml` 文字檔和一個 `.msapr` 檔。`.pa.yaml` 是 App 的畫面與公式;`.msapr` 裝著資料來源,**不要刪**,打包時一定要有。
+
+> 沒加 `--layout SourceCode` 會得到舊格式 `.fx.yaml`,微軟已宣布淘汰(2026-12 查)。其他做法見 `docs/PORTING-POWERAPPS.zh-TW.md` 第 2 節。
 
 ## 第 5 步:push 上雲端
 
@@ -58,7 +60,7 @@ pac canvas unpack --msapp app\postop.msapp --sources app\src
 
 | 誰 | 做什麼 |
 |---|---|
-| 你 | (若你在 Studio 有改過)重新匯出 msapp → `pac canvas unpack` → GitHub Desktop commit+push「這是現況」 |
+| 你 | (若你在 Studio 有改過)重新匯出 msapp → `pac canvas unpack … --layout SourceCode` → GitHub Desktop commit+push「這是現況」 |
 | Claude | 改原始碼 → push + 附「匯入後要測什麼」 |
 | 你 | GitHub Desktop 按 **Pull origin** → `pac canvas pack --sources app\src --msapp app\postop.msapp` → Studio「開啟」→「瀏覽」匯入 msapp → 存檔發佈到**測試環境** → 實測 → 回報結果 |
 
