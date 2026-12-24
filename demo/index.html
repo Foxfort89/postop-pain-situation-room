@@ -943,17 +943,55 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
 @media (max-width:340px){.bc-head,.pcard.cp .bc-head{font-size:12.5px;padding-left:6px}.pcard.alert .bc-head,.pcard.cp.alert .bc-head{padding-left:12px}.bc-edit,.pcard.cp .bc-edit{width:22px;margin-right:-5px}.bc-edit svg,.pcard.cp .bc-edit svg{width:16px;height:16px}.bc-head .who{gap:2px}.bc-head .who .wname{font-size:.9em}.pcard.cp .top div{font-size:11px}}
 .pcard.alert .bc-head,.pcard.cp.alert .bc-head{padding-left:17px}
 @media (max-width:340px){.pcard.alert .bc-head,.pcard.cp.alert .bc-head{padding-left:13px}.pcard.alert .bc-head .who::before{left:3px;width:6px;height:6px}}
+/* ═════ v2.36 第 37 輪:查房與交班(C10、C11、W1–W6) ═════ */
+.badge.vt{background:#e2f3e9;color:#17653f}
+.fab[hidden]+.wkfab{display:none}
+.wkfab{position:fixed;left:calc(50% - min(215px,50vw) + 10px);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;min-height:44px;padding:0 16px;border-radius:24px;background:#24345a;color:#fff;font-weight:800;font-size:14px;box-shadow:var(--sh3)}
+.fab{min-height:44px;padding:0 14px}
+#scr-dash .hint{padding-bottom:76px}
+.nextbar{position:fixed;left:50%;transform:translateX(-50%);width:min(410px,calc(100vw - 20px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:32;display:flex;align-items:center;gap:8px;background:#17263f;color:#fff;border-radius:16px;padding:8px 8px 8px 14px;box-shadow:var(--sh3);font-size:13.5px;font-weight:700}
+.nextbar[hidden]{display:none}.nextbar span{flex:1;min-width:0}
+.nextbar button{min-height:44px;padding:0 13px;border-radius:12px;background:#1f6fd0;color:#fff;font-weight:800;font-size:14px;white-space:nowrap}.nextbar button.alt{background:none;border:1.5px solid #8fa3c4}
+.page.wk{padding-top:0;gap:0}
+.wk-hd{display:flex;align-items:center;gap:6px;color:#fff;padding:8px 0}.wk-hd b{font-size:20px;display:block;line-height:1.2}.wk-hd small{font-size:13px;color:#dbe3ee}
+.wk-back{width:44px;height:44px;font-size:32px;line-height:1;color:#fff;background:none}
+#wk-tabs{margin-bottom:8px}#wk-tabs[hidden]{display:none}
+.wkprog{height:8px;border-radius:4px;background:#d3dae3;overflow:hidden;margin:2px 0 10px}.wkprog i{display:block;height:100%;background:#2e9e64;border-radius:4px}
+.wkrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:7px}
+.wkrow.done{background:#f3f6f9}
+.wkdot{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:900;border:3px solid #9aa5b1;background:#fff;color:#4a5562}
+.wkdot.red{border-color:#c92f25;color:#a02419;background:#fdeceb}.wkdot.yellow{border-color:#e0a800;color:#6e5200;background:#fff7de}.wkdot.green{border-color:#2e9e64;color:#17653f;background:#e8f6ee}.wkdot.sa{border-color:#6b3fc4;background:#f0eafd;font-size:16px}.wkdot.stale{font-size:16px}
+.wkmain,.hrow{flex:1;min-width:0;text-align:left;background:none;display:flex;flex-direction:column;gap:3px;color:var(--ink);min-height:44px;justify-content:center;font-family:inherit}
+.wkmain .wn,.hrow .wn{font-size:15.5px}.wkmain .ag,.hrow .ag{color:#5a6673;font-size:13px}
+.ws{font-size:13px;color:#4a5562;line-height:1.35}.wv{font-size:12.5px;color:#5a6673}.wv b{color:#a02419}.done .wv{color:#17653f;font-weight:700}
+.wkmain .icons,.hrow .icons{display:flex;flex-wrap:wrap;gap:4px}.wkmain .icons:empty,.hrow .icons:empty{display:none}
+.wkbtn{flex:none;min-width:58px;min-height:44px;border-radius:12px;background:#2f56a8;color:#fff;font-weight:800;font-size:15px}
+.wkempty{background:#fff;border-radius:12px;padding:22px;text-align:center;font-weight:800;color:#17653f}
+.wkdone summary,.helptx summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;font-size:15px}.wkdone summary{color:#fff}.wkdone summary::before,.helptx summary::before{content:'▸';width:18px}.wkdone[open] summary::before,.helptx details[open] summary::before{content:'▾'}
+.wk-bar{position:sticky;bottom:0;display:flex;gap:8px;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));z-index:5}.wk-bar[hidden]{display:none}.wk-bar .btn{flex:1;margin:0;font-size:16.5px;min-height:50px;box-shadow:0 3px 10px rgba(16,24,40,.35)}
+.hsec{background:#fff;border-radius:12px;padding:6px 12px 8px;margin-bottom:8px;border-top:4px solid #9aa5b1}
+.hsec.sa{border-color:#6b3fc4}.hsec.red{border-color:#c92f25}.hsec.oth{border-color:#d99a2b}
+.hsec h4{margin:4px 0;font-size:15.5px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.hsec h4 i{font-style:normal;font-size:18px}.hsec h4 small{font-size:12px;color:#5a6673;font-weight:600}
+.hrow{width:100%;padding:8px 0;border-top:1px solid #e3e8ee;justify-content:flex-start}.hh{font-size:13px;line-height:1.45;background:#f3f6fa;border-radius:8px;padding:5px 8px}
+.hmini{display:flex;flex-direction:column;gap:3px;font-size:13.5px}.hnone{font-size:13px;color:#5a6673;padding:2px 0 4px}#wk-body>.hnone{color:#fff;text-align:center;padding:8px}
+.riskline{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:8px 14px;background:#f3f6fa;color:var(--ink);font-size:13px;line-height:1.4;border-bottom:1px solid #dde4ec;min-height:44px;justify-content:center;font-family:inherit}.riskline[hidden]{display:none}
+.riskline span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.riskline b{color:#5a3a00;background:#ffeecb;border-radius:5px;padding:0 5px;margin-right:3px}
+.handnow{font-size:12.5px;color:#5a6673;line-height:1.4}
+.qhelp{width:44px;height:32px;margin:-6px auto -6px 0;font-weight:900;color:#1f4fa3;background:none;font-size:15px}
+.helptx details{border-top:1px solid #dde4ec;margin-top:4px}.helptx details p{margin:0 0 6px}.helptx summary{list-style:none}.wkdone summary{list-style:none}
+.kpi-ov{z-index:60}.cf-ov{z-index:70}
+#wk-tabs{background:none;padding:0;position:static;border:none;box-shadow:none}
 </style>
 
 <div class="phone">
-<div class="demo-ribbon" title="示範版 DEMO · 全部為虛構資料 · 非醫療器材,不作臨床使用 · 閾值皆為 [LP] 示範值">示範版 · 虛構資料 · 非醫療器材 · 閾值為 [LP]</div>
+<div class="demo-ribbon" title="示範版 DEMO · 全部為虛構資料 · 非醫療器材,不作臨床使用 · 閾值皆為示範值,待科部簽核">示範版 · 虛構資料 · 非醫療器材 · 閾值為示範值</div>
 
 <!-- ════════ 登入 ════════ -->
 <section class="screen on" id="scr-login">
   <div class="login-wrap">
     <div class="login-card">
       <h1 class="h1logo"><span class="lg big" aria-label="疼痛戰情室"><span class="lg1" aria-hidden="true"><b>疼</b><b>痛</b></span><svg class="lgr" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgg-big" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#f2a33a"/><stop offset="1" stop-color="#1fae8a"/></linearGradient></defs><path d="M1 2.2C14 2.2 18 2.4 26 4.2S44 6.4 55 6.2" fill="none" stroke="url(#lgg-big)" stroke-width="1.6" stroke-linecap="round"/><circle cx="56.6" cy="6.1" r="1.9" fill="#1fae8a"/></svg><span class="lg2" aria-hidden="true"><b>戰</b><b>情</b><b>室</b></span></span></h1>
-      <div class="en">Pain Service Dashboard · APS <span class="ver" id="ver">v2.35</span></div>
+      <div class="en">Pain Service Dashboard · APS <span class="ver" id="ver">v2.36</span></div>
       <div class="login-fields">
         <label for="f-role">登入身分(示範分層權限)</label>
         <select id="f-role" onchange="roleChanged()">
@@ -1013,6 +1051,16 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
   <div class="hint"><button onclick="$('help-ov').hidden=false">ⓘ 圖示與操作說明</button></div>
 </section>
 
+<!-- ════════ 查房與交班(C10、C11) ════════ -->
+<section class="screen" id="scr-work">
+  <div class="page wk">
+    <div class="wk-hd"><button class="wk-back" onclick="go('scr-dash')" aria-label="回首頁">‹</button><div><b id="wk-t">今日查房</b><small id="wk-s"></small></div></div>
+    <div class="fsegbar" id="wk-tabs" role="tablist"><button type="button" data-w="r" onclick="wkTab('r')">今日查房</button><button type="button" data-w="h" onclick="wkTab('h')">交班摘要</button></div>
+    <div id="wk-body"></div>
+    <div class="wk-bar" id="wk-bar"></div>
+  </div>
+</section>
+
 <!-- ════════ 病人詳情(浮在儀表板上) ════════ -->
 <div class="detail-ov" id="detail-ov" hidden>
   <div class="detail-wrap">
@@ -1020,6 +1068,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
     <div class="detail-card">
       <div class="detail-hd"><span id="d-title">--</span><small id="d-sub"></small></div>
       <div class="safebar" id="d-safe" hidden></div>
+      <button class="riskline" id="d-risk" onclick="openInfo(curPid)" hidden></button>
       <div class="askbox" id="d-ask" hidden></div>
       <div class="chartwrap">
         <div class="rangerow"><button class="navb" id="nav-prev" onclick="panChart(-1)" aria-label="往前"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="chart-sub" id="d-range"></div><button class="navb" id="nav-now" onclick="panChart(0)" aria-label="回現在" title="回現在"><svg viewBox="0 0 24 24"><path d="M19 13a7 7 0 1 1-2.2-5.1"/><path d="M19 4v5h-5"/></svg></button><button class="navb" id="nav-next" onclick="panChart(1)" aria-label="往後"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
@@ -1030,7 +1079,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
         </div>
         <div class="evtip" id="evtip" role="dialog" aria-live="polite"><div id="evtip-body"></div></div>
       </div>
-      <div class="kpihd"><b>KPI <span class="tag-shadow">AQS 試算 · 影子模式</span></b><span id="statechip" class="statechip"></span></div>
+      <div class="kpihd"><b>KPI <span class="tag-shadow">AQS 試算 · 影子模式</span></b><button class="qhelp" onclick="$('help-ov').hidden=false" aria-label="縮寫與說明">?</button><span id="statechip" class="statechip"></span></div>
       <div class="kpis" id="kpis"></div>
       <div class="advrow"><button class="advbtn" id="advbtn" onclick="toggleAdv()">進階 ▾</button></div>
       <div class="evsum" id="evsum"></div>
@@ -1095,7 +1144,21 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
       <p><b>排序</b>:🚨(最久未解除在前)→ 紅(分數高在前)→ 逾期 → 黃 → 綠。</p>
       <p><b>點卡片</b>:本文開詳情與趨勢圖;床號姓名列開資訊頁;鉛筆登錄或結案。點 logo 切換姓名遮蔽。</p>
       <p><b>篩選</b>:搜尋床號、姓名、病歷號;棟別、科別、醫師、模式;最近結案。</p>
-      <p><b>D/D</b>:近 4 小時 Demand / Delivery 次數。<b>[LP]</b>:示範門檻,待科部簽核。</p>
+      <details open><summary>縮寫</summary>
+        <p><b>C / B / L / U</b>:連續 mL/h、單次 mL、鎖定 min、4 小時上限 mL。</p>
+        <p><b>D/D</b>:近 4 小時 Demand(按壓)/ Delivery(給藥)次數。</p>
+        <p><b>POSS</b> 鎮靜、<b>FAS</b> 功能活動、<b>MP</b> 肌力、<b>LAST</b> 局麻藥毒性、<b>AQS</b> 止痛品質試算(影子模式)。</p>
+        <p><b>M</b> 調整、<b>C</b> 主訴、<b>S</b> 安全、<b>E</b> 設備、<b>F</b> 訪視;<b>示範值</b>:門檻待科部簽核。</p></details>
+      <details><summary>誰、什麼時候、開哪一頁</summary>
+        <p><b>APS 醫師</b>:查房前按 ⚡ 需處理;🚨 → 紅燈 → 逾期。</p>
+        <p><b>APS 護理師</b>:「查房」清單 → 訪視紀錄 → 下一位。</p>
+        <p><b>病房護理師</b>:卡片 → 快速評估;可回報設備問題。</p>
+        <p><b>當科主治</b>:自己的病人,看趨勢圖與 APS 建議。</p>
+        <p><b>病人、家屬</b>:掃床邊 QR 填問卷;危急直接按呼叫鈴。</p>
+        <p><b>交班</b>:「交班摘要」一頁看完,可發到 Teams。</p></details>
+      <details class="demo"><summary>示範帶看順序</summary>
+        <p>1. 7C-112:紅燈、按壓多給藥少 → 趨勢圖</p><p>2. 5H-115:「已處理 · 解除警示」</p><p>3. 病人掃碼視角:回報 8 分 → 首頁變紅</p><p>4. 6A-108:NB 病人</p><p>5. 「查房 · 交班」→ 訪視 → 下一位</p><p>6. 換當科身分:只看得到自己的病人</p>
+        <button class="btn ghost" id="simbtn" onclick="toggleSim()">暫停自動模擬</button></details>
     </div>
   </div>
 </div>
@@ -1166,7 +1229,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
           <button class="derm-x" onclick="toggleDerm()" aria-label="關閉皮節圖">✕</button>
         </div>
       </div>
-      <div class="infobar"><button class="btn ghost" onclick="go('scr-dash')">回首頁</button><span id="i-savebar"><button class="btn" id="i-save" onclick="saveInfo()">儲存變更</button></span></div>
+      <div class="infobar"><button class="btn ghost" onclick="leave()">返回</button><span id="i-savebar"><button class="btn" id="i-save" onclick="saveInfo()">儲存變更</button></span></div>
     </div>
   </div>
 </section>
@@ -1176,7 +1239,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
   <div class="bedpage">
     <div class="pg-title" id="u-title">病人登錄</div>
     <div class="bedset">
-      <button class="bd-x" onclick="go('scr-dash')" aria-label="關閉">✕</button>
+      <button class="bd-x" onclick="leave()" aria-label="關閉">✕</button>
       <label for="u-name">姓名</label><input id="u-name" placeholder="輸入姓名">
       <label for="u-mrn">病歷號</label><input id="u-mrn" placeholder="輸入病歷號" inputmode="numeric">
       <div class="grid3">
@@ -1226,7 +1289,7 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
     <div class="pg-title">APS 訪視紀錄<small>紙本訪視表數位化 · 一次送出寫入 SCORE / 幫浦抄錄 / M C S E F</small></div>
     <div class="formbody">
       <div class="grid2">
-        <div><label for="m-pid">病人</label><select id="m-pid" onchange="formPidSync()"></select></div>
+        <div><label for="m-pid">病人</label><select id="m-pid" onchange="pidChange()"></select></div>
         <div><label>姓名(操作情境顯示全名)</label><div class="readonly" id="m-name">--</div></div>
       </div>
       <div class="fsegbar" id="m-segbar" role="tablist" aria-label="訪視表分段">
@@ -1295,15 +1358,16 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
           <div class="chk"><input type="checkbox" id="m-remove"><label for="m-remove" style="margin:0">移除 → 進入結案</label></div>
         </div>
         <label for="m-note">備註 / 交班</label><textarea id="m-note" rows="2" placeholder="例:休息可忍受,可下床"></textarea>
+        <label class="chk eqfix" for="m-handup"><input type="checkbox" id="m-handup"> <span>同時更新「交班事項」</span></label><div class="handnow" id="m-handnow"></div>
       </div>
       <div class="fsec fmeta" data-seg="3">
 <div class="latesw"><label class="chk" for="m-late"><input type="checkbox" id="m-late" onchange="lateSync()"> <span>補登(實際操作時間不是現在)</span></label>
         <div id="m-latebox" hidden><div class="daterow"><div><input class="date" type="date" id="m-date" aria-label="實際日期"></div><div><select id="m-hh" aria-label="時"></select></div><div><select id="m-mm" aria-label="分"></select></div></div>
         <label for="m-latewhy">補登理由<span class="req"> *</span></label><select id="m-latewhy"><option value="">請選擇</option><option>當時忙碌,事後補記</option><option>由紙本轉登</option><option>系統或網路無法使用</option><option>其他(寫在備註)</option></select></div></div>
-      <div class="tip">示範閾值:RR &lt; 10 或 POSS ≥ 3 → 送出即寫 S 事件並 🔴 推播(永不靜音)<span class="lp">[LP] 待科部簽核</span>。濃度未確認前只顯示 mL 與次數 <span class="gate">N-D12 閘控</span>。</div>
+      <div class="tip">示範閾值:RR &lt; 10 或 POSS ≥ 3 → 送出即寫 S 事件並 🔴 推播(永不靜音)<span class="lp">待科部簽核</span>。濃度未確認前只顯示 mL 與次數 <span class="gate">濃度待確認</span>。</div>
       </div>
       <div class="fsubmit"><button type="button" class="segnext" id="m-next" onclick="formSeg(segNext())">下一段 ›</button><button class="btn" onclick="submitVisit()">確認送出</button></div>
-      <button class="backlink" onclick="go('scr-dash')">回首頁</button>
+      <button class="backlink" onclick="leave()">返回</button>
     </div>
   </div>
 </section>
@@ -1319,11 +1383,12 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
         <label>NRS 休息:<span id="q-restval">未評估</span></label><div class="scale" id="q-rest"></div>
         <label>NRS 活動:<span id="q-moveval">未評估</span></label><div class="scale" id="q-move"></div>
         <div class="qvit"><div><label for="q-poss">POSS</label><select id="q-poss"><option value="">不填</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div><div><label for="q-rr">RR 次/分</label><input id="q-rr" type="number" inputmode="numeric" placeholder="不填"></div><div><label for="q-spo2">SpO2 %</label><input id="q-spo2" type="number" inputmode="numeric" placeholder="不填"></div></div>
+        <div id="q-equipw"><label for="q-equip">設備問題</label><select id="q-equip"><option value="">無</option><option>幫浦阻塞警報</option><option>空氣警報</option><option>低餘量警報</option><option>IV 滲漏 / 脫落</option><option>導管滲漏 / 脫落</option></select></div>
         <label>一項不適(可不選)</label><div class="qchips" id="q-sym"></div>
         <div id="q-lastw" hidden><label>局麻藥毒性(LAST)自覺徵兆:有才點</label><div class="qchips" id="q-last"></div></div>
         <div style="display:flex;gap:10px;margin:18px 0 10px">
-          <button class="btn ghost" onclick="openForm(curPid)">完整訪視表單</button>
-          <button class="btn ghost" onclick="go('scr-dash')">回首頁</button>
+          <button class="btn ghost" id="q-full" onclick="quickToForm()">完整訪視表單</button>
+          <button class="btn ghost" onclick="leave()">返回</button>
         </div>
         <button class="btn gradient" onclick="submitQuick()">送出評估</button>
       </div>
@@ -1364,7 +1429,8 @@ input.date::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:10
   </div>
 </section>
 
-<button class="fab" id="fab" onclick="openPatientView()" hidden>📱 病人掃碼視角</button>
+<button class="fab" id="fab" onclick="openPatientView()" hidden>📱 病人掃碼視角</button><button class="wkfab" id="wkfab" onclick="openWork()">今日查房</button>
+<div class="nextbar" id="nextbar" role="status" hidden></div>
 <div class="toasts-top" id="toasts-top" aria-live="polite"></div>
 <div class="toasts" id="toasts"></div>
 </div>
@@ -1627,7 +1693,7 @@ function closeNotes(){$('notes-ov').hidden=true}
 let dashY=0;const toTop=()=>window.scrollTo(0,0);
 /* 剛看過的卡短暫亮框(Power Apps:Gallery 的 TemplateFill + 1.2 秒 Timer) */
 function flashSeen(){const c=curPid!=null&&$('grid').querySelector(`[data-pid="${curPid}"]`);if(!c)return;c.classList.remove('seen');void c.offsetWidth;c.classList.add('seen');setTimeout(()=>c.classList.remove('seen'),1500)}
-function go(id){const wasDash=$('scr-dash').classList.contains('on');if(wasDash&&id!=='scr-dash')dashY=window.scrollY;document.body.classList.toggle('formopen',id==='scr-form');hideTip();closeDetail();closeKpi();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('fab').hidden=(id!=='scr-dash');if(id==='scr-dash'){DATA_T=Date.now();render();window.scrollTo(0,dashY);flashSeen()}else window.scrollTo(0,0)}
+function go(id){setRet();if(id!=='scr-dash')hideNext();if(id==='scr-work')setTimeout(drawWork,0);backMark(id);const wasDash=$('scr-dash').classList.contains('on');if(wasDash&&id!=='scr-dash')dashY=window.scrollY;document.body.classList.toggle('formopen',id==='scr-form');hideTip();closeDetail();closeKpi();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('fab').hidden=(id!=='scr-dash');if(id==='scr-dash'){DATA_T=Date.now();render();window.scrollTo(0,dashY);flashSeen()}else window.scrollTo(0,0)}
 
 /* ═════════ KPI 引擎(視窗化;at = 計算時點,供下鑽趨勢回算) ═════════ */
 const SFX_ALIAS={'皮膚癢':'搔癢'};const sfxKey=t=>SFX_ALIAS[t]||t;   /* 病人問卷用語 → 紙本訪視表用語,同一症狀不算兩項 */
@@ -1655,7 +1721,7 @@ const KPI={
   exp:'近 4 h 給藥量 ÷ 4 h 上限 U。連續接近或命中上限代表現有 bolus / lockout 跟不上需求,或病人按壓習慣問題;先看 POSS / RR 再決定調高。'},
  K3:{label:'24 h 消耗量',short:'24h',pump:true,unit:'mL',gate:true,
   val:(p,at)=>{const d=delta(p,24,at);return d?d.total:null},fmt:v=>v==null?'--':v.toFixed(1)+' mL',
-  sub:(p,at)=>bagWait(p,at)?`換袋後尚無抄錄,算到 ${hm(bagWait(p,at))}`:'mg / mcg 換算待配方確認(N-D12)',bad:()=>false,
+  sub:(p,at)=>bagWait(p,at)?`換袋後尚無抄錄,算到 ${hm(bagWait(p,at))}`:'mg / mcg 換算待配方濃度確認',bad:()=>false,
   exp:'24 h 內幫浦總給藥 mL。濃度確認前不換算 mg / mcg,不計 MME。'},
  K4:{label:'NRS 控制率(24 h)',short:'控制率',all:true,unit:'%',lp:true,
   val:(p,at)=>{const s=scoresIn(p,24,at);return s.length?s.filter(e=>e.rest<=3).length/s.length*100:null},fmt:v=>v==null?'--':Math.round(v)+'%',
@@ -1918,14 +1984,15 @@ function sfxBadges(p){const g=sfxNow(p);const b=Object.entries(g).map(([k,v])=>`
   const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge g">⏸ 幫浦暫停</span>`);
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈痛</span>`);
   return b.join('')}
-function sfxBadgesCompact(p){const b=[];const sb=safeBadge(p);if(sb)b.push(sb);b.push(...askBadges(p));
+function sfxBadgesCompact(p,noV){const b=[];const sb=safeBadge(p);if(sb)b.push(sb);b.push(...askBadges(p));
   const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge g">⏸ 暫停</span>`);
   const E=equipOpen(p);if(E)b.push(`<span class="badge e">⚠ ${esc(E.tag)}</span>`);if(recheckDue(p))b.push('<span class="badge cl">待複評</span>');
   const k6=KPI.K6.val(p,now());if(k6!=null&&k6>ALERT.overdueH)b.push(`<span class="badge g">⏱ 逾期${selfVs(p)?' '+k6.toFixed(0)+' h':''}</span>`);
   const k8=KPI.K8.val(p,now());if(k8!=null&&k8<ALERT.resLowH)b.push(`<span class="badge y">🧪 藥袋${k8===0?'已空':' '+k8.toFixed(1)+' h'}</span>`);
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈</span>`);
   Object.entries(sfxNow(p)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
-  return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
+  const vt=noV?null:visitToday(p);if(vt&&b.length<3&&!changedAfter(p,vt))b.push(`<span class="badge vt">✓ 今日已訪 ${hm(vt.t)}</span>`);
+  if(noV)return b.join('');return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
 /* 首頁卡片:PCA 與 NB 通常二擇一 → 一列主模組;罕見第二模組以「+1」標示,詳卡 / 資訊頁看全部 */
 const modFam=m=>m.type==='NB'||m.type==='cNB'?'nb':'pca';
 /* C/B/L/U:字母在上、數值在下的小方格,窄卡也不超框 */
@@ -1953,7 +2020,7 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
   const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');{const nb=$('needbtn');if(nb){$('needn').textContent=pool.filter(needP).length;const o=needOn();nb.classList.toggle('on',o);nb.setAttribute('aria-pressed',o)}}$('lights').classList.toggle('filtering',flt.lights.size>0);
   const rank=x=>Math.min(LIGHT_ORDER[x.l],x.od?LIGHT_ORDER.stale:9);
   const list=pool.filter(x=>flt.q?x.inF:flt.need?needP(x):(safeSel&&x.sa)||(x.inF&&(!flt.lights.size||nrsSel.includes(x.l)||(nrsSel.includes('stale')&&x.od)))).sort((a,b)=>(b.sa-a.sa)||(a.sa?openSafety(a.p)[0].t-openSafety(b.p)[0].t:0)||rank(a)-rank(b)||(a.l==='red'&&b.l==='red'?b.ls.rest-a.ls.rest:0)||(!!callOpen(b.p)-!!callOpen(a.p))||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));   /* 🚨 最久未解除在前;紅燈先比分數(H2) */
-  drawStatus(list.length,pool.length);
+  drawStatus(list.length,pool.length);{const R=ROLE==='DOC'?null:rounds();$('wkfab').textContent=R?`查房 ${R.done.length}/${R.done.length+R.todo.length} · 交班`:'交班摘要'}
   if(outSafe&&!safeSel&&!flt.need&&!flt.q)g.innerHTML=`<button class="outsafe" onclick="toggleLight('safe')">🚨 另有 ${outSafe} 位安全事件在篩選外 <b>查看</b></button>`;
   list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);const mods=[...pumps,...blks];const pm=mods[0];const more=mods.length>1?`<span class="mmore" title="另有 ${mods.length-1} 個模組(少見)">+${mods.length-1}</span>`:'';
     const card=document.createElement('div');card.dataset.pid=p.id;card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
@@ -1999,9 +2066,51 @@ function fixEquip(id){const p=byId(curPid),e=p.evs.find(x=>x.id===id);if(!e||!ca
 function setPause(on){const p=byId(curPid),m=pumpOf(p);if(!m||!canWrite())return;const rr=vitTxt(p,'rr'),po=latestField(p,'poss');
   confirmBox({title:on?'記錄:幫浦已暫停':'記錄:幫浦已恢復',rows:[`${p.code} ${p.name} · ${modLabel(m)}`,`最近 RR ${rr||'未測'} · POSS ${has(po)?po:'未評估'}`,...(!on&&openSafety(p).length?['🚨 安全事件還沒解除']:[]),'App 不會操作幫浦,請先在床邊完成'],reason:on?['呼吸或鎮靜疑慮','管路或設備問題','準備停用','其他']:['已評估呼吸與鎮靜','管路已處理','其他'],ok:on?'確認暫停':'確認恢復',back:'取消',
     onOk:w=>{m.paused=on;logEvt(p,{t:now()-20,type:'EVT',cat:'M',tag:on?'PCA 暫停':'PCA 恢復',text:`${on?'暫停':'恢復'}幫浦;理由:${w}`});render();drawDetail();toast('ok',on?'已記錄暫停':'已記錄恢復')}})}
+/* ═════════ 查房與交班(C10、C11、W1):只讀 Census 就能畫,沒有新的門檻 ═════════ */
+let WK='r',RET='scr-dash',nextT=null;
+const dayStart=()=>new Date(now()).setHours(0,0,0,0);
+/* 今日已訪 = 今天有自己單位的評估;訪後又有 🚨、紅燈或呼叫,回到待訪 */
+function visitToday(p){const src=ROLE==='WARD'?'病房':'APS';return p.evs.filter(e=>e.t>=dayStart()&&e.type==='SCORE'&&e.src===src).pop()||null}
+const lastVisit=p=>{const src=ROLE==='WARD'?'病房':'APS';return p.evs.filter(e=>e.type==='SCORE'&&e.src===src).pop()||null};
+function changedAfter(p,v){const ls=lastScore(p),c=callOpen(p);return openSafety(p).some(e=>e.t>v.t+50)||(ls&&ls.t>v.t&&ls.rest>=ALERT.nrsRed)||!!(c&&c.t>v.t)}
+function rounds(){const L=P.filter(p=>!p.closed&&inScope(p)).map(p=>{const v=visitToday(p),x={p,v,lv:lastVisit(p),sa:safetyActive(p),l:lightOf(p),od:overdue(p)};x.back=!!v&&changedAfter(p,v);x.done=!!v&&!x.back;x.k=x.sa?0:x.l==='red'?1:(x.od||x.l==='stale')?2:3;return x});
+  const T=x=>x.lv?x.lv.t:0;return {todo:L.filter(x=>!x.done).sort((a,b)=>a.k-b.k||(a.k===0?openSafety(a.p)[0].t-openSafety(b.p)[0].t:0)||(a.k===1?lastScore(b.p).rest-lastScore(a.p).rest:0)||T(a)-T(b)),done:L.filter(x=>x.done).sort((a,b)=>(b.sa-a.sa)||b.v.t-a.v.t)}}
+const wkDot=x=>{const ls=lastScore(x.p);return `<span class="wkdot ${x.sa?'sa':x.k===2?'stale':x.l}">${x.sa?'🚨':x.k===2?'⏱':ls?ls.rest:'–'}</span>`};
+const wkWho=p=>`<b>${esc(p.code)}</b> ${esc(maskName(p.name))} <span class="ag">${p.age}${SEX_EN[p.sex]||p.sex}</span>`;
+function openWork(t){WK=t||(ROLE==='DOC'?'h':'r');go('scr-work')}
+function wkTab(t){WK=t;drawWork();window.scrollTo(0,0)}
+const scopeZh=()=>({APS:'全院',APSN:'全院',WARD:MYWARD+' 病房',DOC:'我的病人'})[ROLE];
+function drawWork(){const doc=ROLE==='DOC';if(doc)WK='h';$('wk-tabs').hidden=doc;document.querySelectorAll('#wk-tabs button').forEach(b=>{const on=b.dataset.w===WK;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});
+  $('wk-t').textContent=WK==='r'?'今日查房':'交班摘要';WK==='r'?drawRounds():drawHand()}
+function wkOpen(id){openDetail(id)}
+function wkGo(id){canWrite()?openForm(id):openQuick(id)}
+function drawRounds(){const {todo,done}=rounds(),n=todo.length+done.length,verb=canWrite()?'訪視':'評估';$('wk-s').textContent=`${scopeZh()} · 已訪 ${done.length} / ${n} · ${hm(now())}`;
+  const row=x=>`<div class="wkrow${x.done?' done':''}">${wkDot(x)}<button class="wkmain" onclick="wkOpen(${x.p.id})"><span class="wn">${wkWho(x.p)}</span><span class="ws">${esc(x.p.surg)} · ${podTxt(x.p)}</span>${x.done?(x.sa?`<span class="icons">${safeBadge(x.p)}</span>`:''):`<span class="icons">${sfxBadgesCompact(x.p,true)}</span>`}<span class="wv">${x.done?`✓ 今日已訪 ${hm(x.v.t)}`:x.back?`<b>訪後有變化</b> · 已訪 ${hm(x.v.t)}`:x.lv?`上次 ${ago(x.lv.t)}`:'尚未訪視'}</span></button>${x.done?'':`<button class="wkbtn" onclick="wkGo(${x.p.id})">${verb}</button>`}</div>`;
+  $('wk-body').innerHTML=`<div class="wkprog" role="img" aria-label="已訪 ${done.length} / ${n}"><i style="width:${n?done.length/n*100:0}%"></i></div>`+(todo.length?todo.map(row).join(''):'<div class="wkempty">✓ 今天都看過了</div>')+(done.length?`<details class="wkdone"><summary>今日已訪 ${done.length} 位${done.some(x=>x.sa)?` · 🚨 ${done.filter(x=>x.sa).length} 位未解除`:''}</summary>${done.map(row).join('')}</details>`:'');
+  const nx=todo[0];$('wk-bar').hidden=!nx;$('wk-bar').innerHTML=nx?`<button class="btn primary" onclick="wkGo(${nx.p.id})">下一位 › ${esc(nx.p.code)} ${esc(maskName(nx.p.name))}</button>`:''}
+/* 交班:一位只列一次,放在最急的一類;內容可複製或發到 Teams */
+function handData(){const L=P.filter(p=>!p.closed&&inScope(p)),seen=new Set(),take=(f,so)=>{const all=L.filter(f),r=all.filter(p=>!seen.has(p.id));r.forEach(p=>seen.add(p.id));return {rows:so?r.sort(so):r,up:all.length-r.length}};
+  const S=[['🚨 安全事件未解除','sa',take(safetyActive,(a,b)=>openSafety(a)[0].t-openSafety(b)[0].t)],['紅燈 NRS ≥7','red',take(p=>lightOf(p)==='red',(a,b)=>lastScore(b).rest-lastScore(a).rest)],['⏱ 逾期未評估','stale',take(p=>overdue(p)||lightOf(p)==='stale')],['其他待處理','oth',take(p=>callOpen(p)||sleepOpen(p)||equipOpen(p)||recheckDue(p)||bagLow(p)||isPaused(p))]];
+  const d0=dayStart();return {S,rest:L.length-seen.size,neu:L.filter(p=>p.mods.length&&Math.min(...p.mods.map(m=>m.start))>=d0),off:P.filter(p=>p.closed&&p.closedAt>=d0&&(ROLE!=='DOC'||p.doc===ME)&&(ROLE!=='WARD'||p.ward===MYWARD)),n:L.length}}
+const plain=h=>{const e=document.createElement('div');e.innerHTML=h.replace(/<\/span>/g,'</span> ');return e.textContent.replace(/\s+/g,' ').trim()};
+function drawHand(){const H=handData();$('wk-s').textContent=`${scopeZh()} ${H.n} 位 · ${mdhm(now())}`;
+  const row=p=>{const c=openSafety(p)[0],cl=c&&claimOf(p,openSafety(p).slice(-1)[0]),rk=riskOf(p);return `<button class="hrow" onclick="wkOpen(${p.id})"><span class="wn">${wkWho(p)}</span><span class="ws">${esc(p.surg)} · ${podTxt(p)}${lastScore(p)?` · 休息痛 ${lastScore(p).rest}(${ago(lastScore(p).t)})`:''}</span><span class="icons">${sfxBadgesCompact(p,true)}</span>${c?`<span class="wv">${cl?'接手:'+esc(cl.by):'<b>尚無人接手</b>'}</span>`:''}${rk.length?`<span class="wv">風險:${esc(rk.join('、'))}</span>`:''}${p.hand?`<span class="hh">交班:${esc(p.hand)}</span>`:''}</button>`};
+  const mini=(zh,L)=>`<div class="hsec"><h4>${zh} <i>${L.length}</i></h4>${L.length?`<div class="hmini">${L.map(p=>`<span>${esc(p.code)} ${esc(maskName(p.name))} · ${esc(p.surg)}</span>`).join('')}</div>`:'<div class="hnone">無</div>'}</div>`;
+  $('wk-body').innerHTML=H.S.map(([zh,c,o])=>`<div class="hsec ${c}"><h4>${zh} <i>${o.rows.length}</i>${o.up?`<small>另 ${o.up} 位已列在上面</small>`:''}</h4>${o.rows.map(row).join('')||'<div class="hnone">無</div>'}</div>`).join('')+mini('今日新收',H.neu)+mini('今日結案',H.off)+`<div class="hnone">其餘 ${H.rest} 位目前沒有待處理事項</div>`;
+  $('wk-bar').hidden=false;$('wk-bar').innerHTML='<button class="btn ghost" onclick="copyHand()">複製文字</button><button class="btn" onclick="sendHand()">發到 Teams</button>'}
+function handText(){const H=handData(),li=p=>`・${p.code} ${maskName(p.name)}|${plain(sfxBadgesCompact(p,true))}${p.hand?'|交班:'+p.hand:''}`;
+  return [`【疼痛交班】${scopeZh()} ${H.n} 位 ${mdhm(now())}`,...H.S.filter(s=>s[2].rows.length).flatMap(([zh,,o])=>[`${zh} ${o.rows.length}`,...o.rows.map(li)]),`今日新收 ${H.neu.length}、結案 ${H.off.length};其餘 ${H.rest} 位無待處理`].join('\n')}
+function copyHand(){const t=handText(),ok=()=>toast('ok','✅ 已複製,可貼到 Teams'),bad=()=>toast('info','這個瀏覽器不允許複製');try{navigator.clipboard.writeText(t).then(ok,bad)}catch(e){bad()}}
+function sendHand(){confirmBox({title:'發到 Teams(示範)',rows:handText().split('\n').slice(0,9).concat('姓名已遮蔽;正式版由 Power Automate 發到科內頻道'),ok:'發送',back:'取消',onOk:()=>toast('ok','✅ 已發送(示範,沒有真的送出)')})}
+/* 送出後:回到原本的畫面,並給「下一位」(W1) */
+function showNext(p){clearTimeout(nextT);const b=$('nextbar');if($('scr-work').classList.contains('on')||ROLE==='DOC'){b.hidden=true;return}const nx=rounds().todo.find(x=>x.p.id!==p.id);
+  b.innerHTML=`<span>✓ ${esc(p.code)} 已記錄</span>${nx?`<button onclick="hideNext();wkGo(${nx.p.id})">下一位 ${esc(nx.p.code)} ›</button>`:''}<button class="alt" onclick="hideNext();openWork('r')">清單</button>`;b.hidden=false;nextT=setTimeout(hideNext,9000)}
+function hideNext(){clearTimeout(nextT);$('nextbar').hidden=true}
+function setRet(){if($('scr-work').classList.contains('on'))RET='scr-work';else if($('scr-dash').classList.contains('on'))RET='scr-dash'}
 function drawAsk(p){const c=callOpen(p),s=sleepOpen(p),q=lastSelf(p),m=lastStaff(p),h=[];
   if(c)h.push(`<div class="askrow"><span><b>🙋 病人呼叫</b> ${hm(c.t)}(${ago(c.t)})</span>${canAssess()?'<button onclick="arrive()">已到場</button>':''}</div>`);
   if(s)h.push(`<div class="askrow"><span><b>自述想睡</b> ${hm(s.t)}(${ago(s.t)}),請評估 POSS、RR</span>${canAssess()?'<button onclick="openQuick(curPid)">快速評估</button>':''}</div>`);
+  if(ROLE==='DOC'){const po=p.evs.filter(e=>e.cat==='M'&&e.tag==='+PO').pop();if(po)h.push(`<div class="askrow"><span><b>APS 建議</b> ${mdhm(po.t)}<br>${esc(po.text)}(建議,需臨床判斷)</span></div>`)}
   const eq=equipOpen(p),rk=recheckDue(p);
   if(eq)h.push(`<div class="askrow eq"><span><b>⚠ ${esc(eq.tag)}</b> ${hm(eq.t)}(${ago(eq.t)})</span>${canAssess()?`<button onclick="fixEquip(${eq.id})">已處理</button>`:''}</div>`);
   if(rk)h.push(`<div class="askrow eq"><span><b>解除後待複評</b> ${hm(rk.t)} 解除(${ago(rk.t)})</span>${canAssess()?'<button onclick="openQuick(curPid)">快速評估</button>':''}</div>`);
@@ -2012,6 +2121,7 @@ function drawDetail(){
   const p=byId(curPid);const pumps=pumpsOf(p),blks=blocksOf(p);
   $('d-title').textContent=`${p.code} (${maskName(p.name)})`;
   const os=openSafety(p),sb=$('d-safe');if(os.length&&!p.closed){const e=os[os.length-1];sb.hidden=false;sb.innerHTML=`<span class="sbtxt"><b>🚨 安全事件未解除</b> · ${esc(e.tag)} · ${hm(e.t)}(${ago(e.t)})</span>${(c=>`<span class="sbclaim">${c?'接手:'+esc(c.by)+' '+hm(c.t):'尚無人接手'}</span>`)(claimOf(p,e))}${canWrite()?`<span class="sbbtns">${(c=>!c?`<button class="sbbtn alt" onclick="claimSafe(${e.t})">我來處理</button>`:c.by!==actorName()?`<button class="sbbtn alt" onclick="claimSafe(${e.t})">改由我接手</button>`:'')(claimOf(p,e))}<button class="sbbtn" onclick="openAck(${e.t})">已處理 · 解除警示</button></span>`:'<span class="sbwho">需 APS 處理後解除</span>'}`}else{sb.hidden=true;sb.innerHTML=''}
+  {const rk=riskOf(p),b=$('d-risk');b.hidden=!rk.length&&!p.hand;b.innerHTML=(rk.length?`<span><b>風險</b> ${esc(rk.join('、'))}</span>`:'')+(p.hand?`<span><b>交班</b> ${esc(p.hand)}</span>`:'')}
   drawAsk(p);
   const nbDetail=m=>`${m.type==='cNB'?'cNB 連續':'NB 單次'} · ${m.block||'術式待填'}${BLOCKS[m.block]?'('+BLOCKS[m.block]+')':''} ${SIDE_SHORT[m.side]||m.side||''} · ${m.recipe||'配方待填'}${m.type==='NB'&&m.place?' · '+m.place:''}`;
   $('d-sub').textContent=[...pumps.filter(m=>m.type!=='cNB').map(m=>modLabel(m)+' '+paramStr(m)),...pumps.filter(m=>m.type==='cNB').map(nbDetail),...blks.map(nbDetail)].join(' ＋ ')+(pumps.filter(m=>m.type!=='cNB').length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
@@ -2070,8 +2180,8 @@ function drawDetail(){
 const AQS_COL={A:'#2E5BBA',B:'#1E8E5A',C:'#C0392B',D:'#C77A12',E:'#6C3FB8',F:'#0e6e8c'};
 function kpiTile(k,p){const K=KPI[k],at=now(),v=K.val(p,at),bad=K.bad(v,p,at);
   if(k==='AQS'){const a=aqs(p,at);const segs=['A','B','C','D','E','F'].map(d=>{const pt=a.parts[d];const pc=pt?Math.round(pt.pts/pt.w*100):0;return `<i style="--w:${AQS_W[d]}" title="${pt?pt.zh:'資料不足'}"><b style="--c:${pt?AQS_COL[d]:'#c9d1da'};--p:${pc}%"></b></i>`}).join('');
-    return `<button class="kpi wide" onclick="openKpi('AQS')"><div class="l"><div class="aqs-num${bad?' cap':''}">${K.fmt(v)}</div><div class="sub">${K.unit}</div></div><div class="r"><div class="lab">${K.label} <span class="lp">LP</span><i>›</i></div><div class="segbar">${segs}</div><div class="seglab"><span>疼痛</span><span>功能</span><span>副作用</span><span>效率</span><span>時效</span><span>病人</span></div><div class="sub">${esc(K.sub(p,at))}</div></div></button>`}
-  return `<button class="kpi" onclick="openKpi('${k}')"><div class="lab"><span>${K.label}${K.lp?' <span class="lp">LP</span>':''}${K.gate?' <span class="gate">N-D12</span>':''}</span><i>›</i></div><div class="val${bad?' bad':''}">${K.fmt(v,p,at)}</div><div class="sub">${esc(K.sub(p,at))}</div></button>`}
+    return `<button class="kpi wide" onclick="openKpi('AQS')"><div class="l"><div class="aqs-num${bad?' cap':''}">${K.fmt(v)}</div><div class="sub">${K.unit}</div></div><div class="r"><div class="lab">${K.label} <span class="lp">示範值</span><i>›</i></div><div class="segbar">${segs}</div><div class="seglab"><span>疼痛</span><span>功能</span><span>副作用</span><span>效率</span><span>時效</span><span>病人</span></div><div class="sub">${esc(K.sub(p,at))}</div></div></button>`}
+  return `<button class="kpi" onclick="openKpi('${k}')"><div class="lab"><span>${K.label}${K.lp?' <span class="lp">示範值</span>':''}${K.gate?' <span class="gate">濃度待確認</span>':''}</span><i>›</i></div><div class="val${bad?' bad':''}">${K.fmt(v,p,at)}</div><div class="sub">${esc(K.sub(p,at))}</div></button>`}
 function drawKpis(p){const {tierB,tierC}=kpiList(p);$('kpis').innerHTML=tierB.map(k=>kpiTile(k,p)).join('')+(advOpen?tierC.map(k=>kpiTile(k,p)).join(''):'');
   $('advbtn').textContent=advOpen?'收合進階 ▴':`進階 ▾(${tierC.length} 項)`;
   const st=pcaState(p);const ch=$('statechip');if(st){ch.hidden=false;ch.className='statechip'+(st.k?' '+st.k:'');ch.textContent=st.t;ch.title='PCA 狀態(四象限分類,影子模式)'}else ch.hidden=true;drawRec(p)}
@@ -2140,7 +2250,7 @@ function openKpi(k){const p=byId(curPid),K=KPI[k],at=now(),v=K.val(p,at);
     for(let t=Math.ceil(t0/(12*HR))*12*HR;t<=t1;t+=12*HR){const d=new Date(t);out+=`<text x="${X(t).toFixed(1)}" y="${H-6}" font-size="8.5" fill="#8b98a3" text-anchor="middle">${d.getHours()===0?(d.getMonth()+1)+'/'+d.getDate():hm(t)}</text>`}
     svg.innerHTML=out}
   let parts='';if(k==='AQS'){const a=aqs(p,at);parts='<div class="parts">'+['A','B','C','D','E','F'].map(d=>{const pt=a.parts[d];return `<div>${pt?pt.zh:'(缺資料)'} <b>${pt?Math.round(pt.pts)+' / '+pt.w:'--'}</b></div>`}).join('')+'</div>'+(a.capped?'<div class="warnbox">🔴 24 h 內有安全事件 → 上限 50,不可被其他面向平均掉</div>':'')}
-  $('k-exp').innerHTML=`<div>${esc(K.exp)}</div>${parts}<div class="f">${esc(FORMULA[k]||'')}</div><div style="font-size:11.5px;color:var(--muted)">${K.lp?'<span class="lp">[LP]</span> 門檻為示範值,正式版讀 AlertConfig,科部簽核後生效。':''}${K.gate?' <span class="gate">N-D12</span> 濃度確認前不換算 mg / mcg。':''} 圖底小方塊 = M(藍)/ S(紫)事件時點。</div>`;
+  $('k-exp').innerHTML=`<div>${esc(K.exp)}</div>${parts}<div class="f">${esc(FORMULA[k]||'')}</div><div style="font-size:11.5px;color:var(--muted)">${K.lp?'門檻為示範值,正式版讀 AlertConfig,科部簽核後生效。':''}${K.gate?' 濃度確認前不換算 mg / mcg。':''} 圖底小方塊 = M(藍)/ S(紫)事件時點。</div>`;
   $('kpi-ov').hidden=false}
 function closeKpi(){const o=$('kpi-ov');if(o)o.hidden=true}
 
@@ -2149,6 +2259,8 @@ function swTab(t){['pt','mod','pa'].forEach(k=>{$('tab-'+k).classList.toggle('on
 const kv=(k,v,warn)=>`<div><span class="k">${k}</span><span class="v${warn?' warn':''}">${v==null||v===''?'--':esc(String(v))}</span></div>`;
 /* 病人識別列:可寫入的角色顯示全名(D15 操作情境),唯讀角色依遮蔽設定 */
 const idName=p=>canWrite()?p.name:maskName(p.name);
+function riskOf(p){const low=(v,n)=>has(v)&&v<n,pos=v=>has(v)&&v!=='無'&&!/^待/.test(v);
+  const rk=[];if(pos(p.allergy))rk.push('過敏 '+p.allergy);if(/高|OSA/.test(p.osa||''))rk.push(p.osa);if(pos(p.anticoag))rk.push('抗凝血 '+p.anticoag);if(low(p.egfr,60))rk.push('eGFR '+p.egfr);if(low(p.hb,10))rk.push('Hb '+p.hb);if(p.opioid==='有')rk.push('慢性鴉片類');if(vitLow(p,'rr',ALERT.rrLow))rk.push('RR '+vitNow(p,'rr').v);if(vitLow(p,'spo2',ALERT.spo2Low))rk.push('SpO2 '+vitNow(p,'spo2').v+'%');return rk.map(String)}
 function openInfo(id){curPid=id;const p=byId(id);INFO={site:{...p.site},qual:[...(p.qual||[])],incision:p.incision,depth:p.depth};
   $('i-id').innerHTML=`<b>${esc(p.code)}</b><span class="nm">${esc(idName(p))}</span><span>${p.age} ${esc(p.sex||'')}</span>${safetyActive(p)?`<span class="al">🚨 ${esc(openSafety(p).slice(-1)[0].tag)}</span>`:''}`;
   $('kv-basic').innerHTML=kv('姓名',idName(p))+kv('病歷號',p.mrn)+kv('床號(樓層棟別-床)',p.code)+kv('年齡 / 性別',`${p.age} / ${p.sex}`)+kv('身高 / 體重',p.ht?`${p.ht} cm / ${p.wt} kg`:'--')+kv('BMI',p.ht?(p.wt/((p.ht/100)**2)).toFixed(1):'--')+kv('當科 / 主治',`${p.dept} / ${p.doc}`)+kv('開刀醫師',p.surgeon);
@@ -2156,7 +2268,7 @@ function openInfo(id){curPid=id;const p=byId(id);INFO={site:{...p.site},qual:[..
   const nz=(v,u='')=>has(v)?v+u:'未查',low=(v,n)=>has(v)&&v<n,pos=v=>has(v)&&v!=='無'&&!/^待/.test(v);   /* 沒資料寫「未查」且不標紅(R11) */
   $('kv-risk').innerHTML=kv('過敏',p.allergy||'待 HIS',pos(p.allergy))+kv('Cr / eGFR',has(p.cr)||has(p.egfr)?`${nz(p.cr)} / ${nz(p.egfr)}`:'未查',low(p.egfr,60))+kv('肝功能',nz(p.liver))+kv('OSA / STOP-BANG',nz(p.osa),/高|OSA/.test(p.osa||''))+kv('抗凝血劑(導管移除時機)',nz(p.anticoag),pos(p.anticoag))+kv('PLT / INR',has(p.plt)||has(p.inr)?`${nz(p.plt)} / ${nz(p.inr)}`:'未查')+kv('Hb',nz(p.hb),low(p.hb,10))+kv('慢性鴉片類',p.opioid,p.opioid==='有');
   const v=p.vit,poss=latestField(p,'poss');$('kv-vit').innerHTML=kv('RR',vitTxt(p,'rr')||'未測',vitLow(p,'rr',ALERT.rrLow))+kv('SpO2',vitTxt(p,'spo2','%')||'未測',vitLow(p,'spo2',ALERT.spo2Low))+kv('HR / BP',has(v.hr)||has(v.bp)?`${nz(v.hr)} / ${nz(v.bp)}`:'未測')+kv('Temp',has(v.temp)?v.temp+' °C':'未測',v.temp>=38)+kv('護理 NRS',has(v.nurseNrs)?v.nurseNrs:'未測')+kv('排尿 / 排氣',has(v.urine)||has(v.gas)?`${v.urine||'--'} / ${v.gas||'--'}`:'--')+kv('下床',v.amb)+kv('鎮靜分數',has(poss)?poss:'未評估',poss>=2);
-  const rk=[];if(pos(p.allergy))rk.push('過敏 '+p.allergy);if(/高|OSA/.test(p.osa||''))rk.push(p.osa);if(pos(p.anticoag))rk.push('抗凝血 '+p.anticoag);if(low(p.egfr,60))rk.push('eGFR '+p.egfr);if(low(p.hb,10))rk.push('Hb '+p.hb);if(p.opioid==='有')rk.push('慢性鴉片類');if(vitLow(p,'rr',ALERT.rrLow))rk.push('RR '+vitNow(p,'rr').v);if(vitLow(p,'spo2',ALERT.spo2Low))rk.push('SpO2 '+vitNow(p,'spo2').v+'%');
+  const rk=riskOf(p);
   $('i-risk').hidden=!rk.length;$('i-risk').innerHTML=rk.length?`<b>⚠ 風險摘要</b>${rk.map(x=>`<span>${esc(String(x))}</span>`).join('')}`:'';
   $('kv-consent').innerHTML=kv('電子同意書',p.consent?'已簽':'未簽')+kv('一日止痛',p.oneDay?'是':'否(定義 ❓)')+kv('QR 綁定','已列印')+kv('建立模組數',p.mods.length);$('i-hand').value=p.hand||'';$('i-hand').readOnly=!canAssess();
   $('i-opi').innerHTML=['未問','無','有'].map(x=>`<option${p.opioid===x?' selected':''}>${x}</option>`).join('');$('i-opi').disabled=!canWrite();
@@ -2267,7 +2379,7 @@ function buildScale(rowId,valId,sel,setter){const row=$(rowId);row.innerHTML='';
 function fillHM(hid,mid,d){$(hid).innerHTML=Array.from({length:24},(_,i)=>`<option${i===d.getHours()?' selected':''}>${pad(i)}</option>`).join('');$(mid).innerHTML=Array.from({length:60},(_,i)=>`<option${i===d.getMinutes()?' selected':''}>${pad(i)}</option>`).join('')}
 function openForm(id){if(!canWrite()){toast('info','此角色無訪視紀錄權限(示範)');return}curPid=id||P[0].id;
   $('m-pid').innerHTML=P.filter(p=>!p.closed).map(p=>`<option value="${p.id}"${p.id===curPid?' selected':''}>${p.code}</option>`).join('');
-  formPidSync();$('m-late').checked=false;lateSync();go('scr-form')}
+  formPidSync();$('m-late').checked=false;lateSync();go('scr-form');snap('scr-form')}
 /* 補登:開關 + 理由,照填的時間寫入,不可晚於現在(D16) */
 function lateSync(){const on=$('m-late').checked,d=new Date(),iso=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;$('m-latebox').hidden=!on;$('m-date').max=iso;$('m-date').value=iso;fillHM('m-hh','m-mm',d);$('m-latewhy').value=''}
 function opTime(){if(!$('m-late').checked)return {t:now()-20};const t=new Date(`${$('m-date').value}T${$('m-hh').value}:${$('m-mm').value}:00`).getTime();if(isNaN(t))return {err:'請選補登日期'};if(t>now())return {err:'補登時間不能晚於現在'};if(!$('m-latewhy').value)return {err:'請選補登理由'};return {t,late:$('m-latewhy').value}}
@@ -2282,7 +2394,7 @@ function formPidSync(){curPid=+$('m-pid').value;const p=byId(curPid);$('m-name')
   if(pm){const r=reads(p,0).slice(-1)[0];$('m-pumpname').textContent=`${modLabel(pm)} · 上次 ${r?mdhm(r.t):'尚無'}${r?`(Total ${r.total}${pm.type==='cNB'?'':` / Demand ${r.dem} / Delivery ${r.del}`} / 餘 ${r.res==null?'未抄':r.res})`:''}`;
     ['m-total','m-dem','m-del','m-res'].forEach(i=>{$(i).value='';$(i).oninput=pumpHint});['C','B','L','U'].forEach(k=>{$('m-'+k).value=has(pm[k])?pm[k]:'';$('m-'+k).placeholder='待填'});$('m-equip').value='';$('m-eqfix').checked=false;$('m-rb').value='';
     document.querySelectorAll('#m-pumpsec .nocnb').forEach(e=>e.hidden=pm.type==='cNB');$('m-newres').value=(reads(p,0)[0]||{}).res||'';pumpHint()}
-  $('m-recipe').value='';$('m-nbplus').value='';$('m-po').value='';['m-edu','m-notify','m-amb','m-remove'].forEach(i=>$(i).checked=false);$('m-note').value=''}
+  $('m-recipe').value='';$('m-nbplus').value='';$('m-po').value='';['m-edu','m-notify','m-amb','m-remove'].forEach(i=>$(i).checked=false);$('m-note').value='';$('m-handup').checked=false;$('m-handnow').textContent=p.hand?'目前交班:'+p.hand:'目前沒有交班事項';snap('scr-form')}
 /* 幫浦抄錄:邊填邊看「比上次多多少」;少填、變少、Delivery 大於 Demand 都先說,不擋(D8) */
 const PUMP_F=[['total','m-total','Total'],['dem','m-dem','Demand'],['del','m-del','Delivery'],['res','m-res','餘量']];
 const isBag=()=>/換藥袋/.test($('m-equip').value);
@@ -2318,6 +2430,7 @@ function doSubmitVisit(p,op,pc,df,why){const t0=op.t;   /* 同一次送出的多
   const score={t:t0,type:'SCORE',rest:fRest,move:fMove,src:'APS'};{const mp=mpRead('m-mp');if(mp.some(x=>x!=null))score.mp=mp}if(fCough!=null)score.cough=fCough;if($('m-fas').value)score.fas=$('m-fas').value;if(poss!=null)score.poss=poss;if(rr!=null)score.rr=rr;if(sat)score.sat=sat;
   add(p,score);msg.push(`NRS ${fRest}/${fMove==null?'-':fMove}`);
   add(p,{t:t0+1,type:'EVT',cat:'F',tag:'訪視',text:'APS 訪視紀錄'+($('m-note').value?':'+$('m-note').value:'')});
+  if($('m-handup').checked&&$('m-note').value.trim()){const n=$('m-note').value.trim();add(p,{t:t0+1.5,type:'EVT',cat:'F',tag:'資訊修改',text:`交班更新:${n}(原:${p.hand||'無'})`});p.hand=n;msg.push('交班')}
   const N=safetyCheck(p,add,t0+2,rr,poss,$('m-lastw').hidden?[]:lastPicked('m-last'),'訪視');if(N.length)crit.push(1);
   [['m-nau','噁心'],['m-vom','嘔吐'],['m-diz','暈眩'],['m-itc','搔癢']].forEach(([id,tag])=>{const g=+$(id).value;if(g>0){add(p,{t:t0+3,type:'EVT',cat:'C',tag,text:`${tag} ${GRADE[g]}`,grade:g});msg.push(`${tag}${g}`)}else if(sfxNow(p)[tag]){add(p,{t:t0+3,type:'EVT',cat:'C',tag,text:`${tag}:本次評估 0(無)`,grade:0});msg.push(`${tag}0`)}});
   if($('m-uri').value==='滯留'){add(p,{t:t0+3,type:'EVT',cat:'C',tag:'尿滯留',text:'排尿:滯留',grade:2});msg.push('尿滯留')}
@@ -2326,7 +2439,7 @@ function doSubmitVisit(p,op,pc,df,why){const t0=op.t;   /* 同一次送出的多
   if(pm&&!$('m-pumpsec').hidden){
     if(pc&&pc.read){add(p,{t:t0+4,type:'READ',...pc.read,mod:0});msg.push('幫浦抄錄')}
     if(df.length){applyParams(p,pm,df,why,t0+5);msg.push(...df.map(x=>`${x.k}→${x.v}`))}
-    if($('m-equip').value){const tag=$('m-equip').value,bag=isBag();add(p,{t:t0+6,type:'EVT',cat:'E',tag:tag.split(' ')[0],text:tag+($('m-eqfix').checked?'(已當場處理)':''),handled:$('m-eqfix').checked});msg.push(bag?'換藥袋':'設備');if(bag){const nr=$('m-newres').value;add(p,{t:t0+7,type:'READ',total:0,dem:0,del:0,res:nr===''?null:Math.max(0,+nr),mod:0,reset:true})}}
+    if($('m-equip').value){const tag=$('m-equip').value,bag=isBag();add(p,{t:t0+6,type:'EVT',cat:'E',tag:eqTag(tag),text:tag+($('m-eqfix').checked?'(已當場處理)':''),handled:$('m-eqfix').checked});msg.push(bag?'換藥袋':'設備');if(bag){const nr=$('m-newres').value;add(p,{t:t0+7,type:'READ',total:0,dem:0,del:0,res:nr===''?null:Math.max(0,+nr),mod:0,reset:true})}}
     const rb=parseFloat($('m-rb').value);if(rb>0){add(p,{t:t0+8,type:'EVT',cat:'M',tag:`RB${rb}`,text:`rescue bolus ${rb} mL(APS)`});msg.push(`RB${rb}`)}
     if($('m-recipe').value&&pm.type==='IVPCA'&&$('m-recipe').value!==pm.drug){add(p,{t:t0+9,type:'EVT',cat:'M',tag:`配方 ${pm.drug}→${$('m-recipe').value}`,text:`配方更換 ${RECIPES[pm.drug].drug} → ${RECIPES[$('m-recipe').value].drug}`});pm.drug=$('m-recipe').value;msg.push('換配方')}}
   if($('m-nbplus').value){add(p,{t:t0+10,type:'EVT',cat:'M',tag:'NB 補打',text:$('m-nbplus').value});msg.push('NB 補打')}
@@ -2335,7 +2448,7 @@ function doSubmitVisit(p,op,pc,df,why){const t0=op.t;   /* 同一次送出的多
   if($('m-notify').checked)add(p,{t:t0+13,type:'EVT',cat:'F',tag:'通知當科',text:'已通知 / 回報當科'});
   if($('m-amb').checked){p.vit.amb='已下床';add(p,{t:t0+14,type:'EVT',cat:'F',tag:'可下床',text:'可下床活動'})}
   toast('ok',`✅ 已記錄 ${p.code} ${msg.join('、')}${op.late?'(補登 '+mdhm(t0)+')':''}`);
-  if($('m-remove').checked){openUnit(p.id,true);notify(p,N);return}if(crit.length)dashY=0;go('scr-dash');notify(p,N)}
+  if($('m-remove').checked){openUnit(p.id,true);notify(p,N);return}if(crit.length)dashY=0;go(RET);showNext(p);notify(p,N)}
 
 /* ═════════ 快速評估(詳情卡內,取代卡片大按鈕) ═════════ */
 let qRest=null,qMove=null,qSym=null;
@@ -2348,15 +2461,18 @@ function safetyCheck(p,add,t,rr,poss,last,src){const I=[],to=['APS','WARD'];
   if(last.length){add(p,{t:t+.5,type:'EVT',cat:'S',tag:'LAST 自覺',text:`${src}:${last.join('、')}(疑 LAST 徵兆)`,grade:3});I.push({lv:'crit',to,text:`${last.join('、')}:疑 LAST 徵兆,立即床邊評估`})}return I}
 function openQuick(id){if(!canAssess()){toast('info','當科主治為唯讀');return}curPid=id;const p=byId(id);$('q-who').textContent=`${p.code} ${p.name}`;$('q-mode').textContent=p.mods.map(m=>MODT[m.type].pump?modLabel(m)+' '+paramStr(m):blockStr(m)).join(' ＋ ');
   qRest=qMove=null;qSym=null;buildScale('q-rest','q-restval',null,v=>qRest=v);buildScale('q-move','q-moveval',null,v=>qMove=v);$('q-restval').textContent='未評估';$('q-moveval').textContent='未評估';
-  $('q-sym').innerHTML=['無',...SYMS].map(s=>`<button type="button" class="qchip sm${s==='無'?' on':''}" onclick="pickQ(this,'${s}')">${s}</button>`).join('');['q-poss','q-rr','q-spo2'].forEach(i=>$(i).value='');lastChips(p,'q-lastw','q-last');go('scr-quick')}
+  $('q-sym').innerHTML=['無',...SYMS].map(s=>`<button type="button" class="qchip sm${s==='無'?' on':''}" onclick="pickQ(this,'${s}')">${s}</button>`).join('');['q-poss','q-rr','q-spo2'].forEach(i=>$(i).value='');lastChips(p,'q-lastw','q-last');$('q-equip').value='';$('q-equipw').hidden=!pumpOf(p);$('q-full').hidden=!canWrite();go('scr-quick');snap('scr-quick')}
+const eqTag=v=>v.replace(/\(.*\)/,'').replace(/\s*\/\s*/,'/').trim();
+function quickToForm(){const a=qRest,b=qMove,v=['poss','rr'].map(k=>[k,$('q-'+k).value]);delete SNAP['scr-quick'];openForm(curPid);if(a!=null){fRest=a;buildScale('m-rest','m-restval',a,x=>fRest=x);$('m-restval').textContent=a}if(b!=null){fMove=b;buildScale('m-move','m-moveval',b,x=>fMove=x);$('m-moveval').textContent=b}v.forEach(([k,x])=>{if(x!=='')$('m-'+k).value=x})}
 function pickQ(btn,s){qSym=s==='無'?null:s;document.querySelectorAll('#q-sym .qchip').forEach(b=>b.classList.toggle('on',b===btn))}
 function submitQuick(ok){if(qRest==null){toast('info','請評估 NRS 休息');return}const p=byId(curPid),t0=now()-20,num=i=>$(i).value===''?null:Number($(i).value),poss=num('q-poss'),rr=num('q-rr'),sp=num('q-spo2'),last=$('q-lastw').hidden?[]:lastPicked('q-last');
   if((rr!=null&&rr<0)||(sp!=null&&(sp<0||sp>100))){toast('info','RR、SpO2 數字請再確認');return}
   if(qSym==='想睡'&&poss==null&&rr==null&&ok!==true){confirmBox({title:'病人想睡,還沒填 POSS、RR',rows:['呼吸抑制不能只靠自述,建議一起評估'],ok:'仍要送出',back:'回去補填',onOk:()=>submitQuick(true)});return}
   const e={t:t0,type:'SCORE',rest:qRest,move:qMove,src:ROLE==='WARD'?'病房':'APS'};if(poss!=null)e.poss=poss;if(rr!=null)e.rr=rr;if(sp!=null)e.spo2=sp;logEvt(p,e);
   if(qSym)logEvt(p,{t:t0+1,type:'EVT',cat:'C',tag:qSym,text:'快速評估:'+qSym,grade:1});
-  const I=safetyCheck(p,logEvt,t0+2,rr,poss,last,'快速評估');if(qSym==='想睡'&&!I.length&&poss==null&&rr==null)I.push({lv:'warn',to:['APS','WARD'],text:'想睡,尚未評估 POSS、RR'});
-  toast('ok',`✅ ${p.code} 快速評估 NRS ${qRest}/${qMove==null?'-':qMove}${qSym?' · '+qSym:''} 已記錄`);if(I.some(i=>i.lv==='crit'))dashY=0;go('scr-dash');notify(p,I)}
+  const eqv=$('q-equipw').hidden?'':$('q-equip').value;if(eqv)logEvt(p,{t:t0+1.5,type:'EVT',cat:'E',tag:eqTag(eqv),text:eqv+'('+(ROLE==='WARD'?'病房':'APS')+'回報)'});
+  const I=safetyCheck(p,logEvt,t0+2,rr,poss,last,'快速評估');if(eqv&&ROLE==='WARD')I.push({lv:'warn',to:['APS'],text:'設備問題:'+eqv});if(qSym==='想睡'&&!I.some(i=>i.lv==='crit')&&poss==null&&rr==null)I.push({lv:'warn',to:['APS','WARD'],text:'想睡,尚未評估 POSS、RR'});
+  toast('ok',`✅ ${p.code} 快速評估 NRS ${qRest}/${qMove==null?'-':qMove}${qSym?' · '+qSym:''} 已記錄`);if(I.some(i=>i.lv==='crit'))dashY=0;go(RET);showNext(p);notify(p,I)}
 
 /* ═════════ 病人端(Forms 模擬:選項附卡通縮圖、分支、Automate 串回) ═════════ */
 let pt={pid:null,rest:null,move:null,g:null,side:'',subs:new Set(),other:new Set(),qual:new Set(),nohelp:null,who:'本人'};
@@ -2416,7 +2532,7 @@ function openUnit(id,toClose){if(!canWrite()){toast('info','此角色無登錄 /
   $('u-bld').innerHTML=BLDS.map(b=>`<option${p&&p.bld===b?' selected':''}>${b}</option>`).join('');$('u-dept').innerHTML=DEPTS.map(d=>`<option${p&&p.dept===d?' selected':''}>${d}</option>`).join('');$('u-doc').innerHTML=Object.keys(DOCS).map(d=>`<option${p&&p.doc===d?' selected':''}>${d}</option>`).join('');$('u-scat').innerHTML=Object.entries(SCAT).map(([k,v])=>`<option value="${k}"${p&&p.scat==+k?' selected':''}>${k}. ${v}</option>`).join('');
   $('u-name').value=p?p.name:'';$('u-mrn').value=p?p.mrn:'';$('u-ward').value=p?(p.floor||''):'';$('u-bed').value=p?p.bed:'';$('u-surg').value=p?p.surg:'';$('u-modt').value=p&&p.mods[0]?p.mods[0].type:'IVPCA';$('u-modt').disabled=!isNew;unitModSync();
   closeArmed=false;$('closebox').hidden=true;$('bd-clear').classList.remove('armed');$('bd-clear').hidden=isNew;$('bd-clear-lab').textContent='結案(幫浦移除 / 阻斷結案)';$('u-save').textContent='儲存變更';
-  go('scr-unit');if(toClose)armClose()}
+  go('scr-unit');snap('scr-unit');if(toClose)armClose()}
 function armClose(){const p=byId(curPid);if(!closeArmed){closeArmed=true;$('bd-clear').classList.add('armed');$('bd-clear-lab').textContent='再點一次確認進入結案';return}
   const os=openSafety(p);$('cs-box').hidden=!os.length;$('c-safewhy').value='';if(os.length)$('cs-txt').textContent=`🚨 還有未解除的安全事件:${os.map(e=>e.tag+' '+hm(e.t)).join('、')}`;
   const pm=pumpOf(p);$('closebox').hidden=false;$('close-h').textContent=pm?'幫浦移除 → 結案':'阻斷結案';$('c-time').value=mdhm(now());
@@ -2451,6 +2567,22 @@ function saveUnit(){const n=$('u-name').value.trim();if(!n){toast('info','請輸
 /* 背景更新不搶位置:手指或捲動停 2.5 秒後才重排;新的 🚨 由使用者動作觸發,一律立即重排(H10) */
 let lastTouch=0,pendT=null;['pointerdown','pointermove','scroll'].forEach(k=>addEventListener(k,()=>{lastTouch=Date.now()},{passive:true,capture:true}));
 function softRender(){clearTimeout(pendT);if(Date.now()-lastTouch>2500)render();else pendT=setTimeout(softRender,800)}
+/* 還沒送出就離開:先問(W2)。SNAP = 開啟表單時的內容 */
+const SNAP={};
+const snapOf=id=>[...$(id).querySelectorAll('input,select,textarea')].filter(e=>e.id!=='m-pid').map(e=>e.type==='checkbox'?e.checked:e.value).join('|')+'#'+[...$(id).querySelectorAll('.sel,.on')].filter(e=>!e.closest('.fsegbar')).map(e=>e.textContent).join('|');
+const snap=id=>{SNAP[id]=snapOf(id)};
+function dirty(id){if(id==='scr-info'){const p=byId(curPid);return !!p&&canAssess()&&(infoChanges(p).length>0||infoParams(p).length>0)}return SNAP[id]!=null&&SNAP[id]!==snapOf(id)}
+const curScr=()=>document.querySelector('.screen.on').id;
+function askLeave(next,back){const id=curScr();if(!dirty(id)){next();return}
+  confirmBox({title:id==='scr-info'?'還沒儲存':'還沒送出',rows:['離開後,剛才填的內容會清掉'],ok:'放棄並離開',back:'繼續填',onBack:back,onOk:()=>{delete SNAP[id];next()}})}
+const leave=()=>askLeave(()=>go(RET));
+function pidChange(){const to=$('m-pid').value;if(!dirty('scr-form')){formPidSync();return}$('m-pid').value=String(curPid);askLeave(()=>{$('m-pid').value=to;formPidSync()})}
+/* 手機返回鍵:先關最上層的視窗,再離開表單,最後才離開 App */
+let backOn=false;
+function backMark(id){if(id==='scr-login'||backOn)return;try{history.pushState({psr:1},'');backOn=true}catch(e){}}
+addEventListener('popstate',()=>{backOn=false;const top=[['cf-ov',cfClose],['notes-ov',closeNotes],['help-ov',()=>{$('help-ov').hidden=true}],['recent-ov',closeRecent],['kpi-ov',closeKpi],['ack-ov',closeAck],['detail-ov',closeDetail]].find(([k])=>!$(k).hidden);
+  if(top){top[1]();backMark();return}const id=curScr();if(id==='scr-dash'||id==='scr-login'){try{history.back()}catch(e){}return}
+  if(id==='scr-patient'||id==='scr-work')go('scr-dash');else leave();backMark()});
 /* 共用確認窗(Power Apps:一個可重用容器 + 變數):列出重點,可越過但要留理由(D8 軟攔截) */
 let CF=null;
 function confirmBox(o){CF={...o,why:''};$('cf-t').textContent=o.title;$('cf-rows').innerHTML=o.rows.map(x=>`<div>${esc(x)}</div>`).join('');$('cf-whyw').hidden=!o.reason;$('cf-txt').value='';$('cf-miss').textContent='';
@@ -2468,7 +2600,9 @@ function reopenPt(id){const p=byId(id);if(!p||!canWrite())return;const dup=P.fin
   p.closed=false;logEvt(p,{t:now(),type:'EVT',cat:'F',tag:'復原結案',text:'結案後復原,回到儀表板'});curPid=id;closeRecent();buildFilters();render();flashSeen();toast('ok',`${p.code} 已復原,回到首頁`)}
 
 /* ═════════ 自動刷新與推播模擬(正式版:事件驅動 + 15 分鐘後備掃描) ═════════ */
-setInterval(()=>{if(!$('scr-dash').classList.contains('on')&&$('detail-ov').hidden)return;
+/* 示範用:每 40 秒模擬一筆新資料;帶看時可暫停(W6) */
+let SIM=true;function toggleSim(){SIM=!SIM;$('simbtn').textContent=SIM?'暫停自動模擬':'繼續自動模擬';toast('info',SIM?'自動模擬已繼續':'自動模擬已暫停,分數不會自己變')}
+setInterval(()=>{if(!SIM)return;if(!$('scr-dash').classList.contains('on')&&$('detail-ov').hidden)return;
   const bar=$('syncbar');bar.classList.add('on');setTimeout(()=>bar.classList.remove('on'),1800);
   DATA_T=Date.now();const live=P.filter(inScope);if(!live.length)return;const onDetail=!$('detail-ov').hidden;const r=Math.random();
   const pick=()=>live[Math.floor(Math.random()*live.length)];
