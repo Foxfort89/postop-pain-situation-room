@@ -1664,7 +1664,7 @@ const TBD='待填';const has=v=>v!=null&&v!=='';
 const modLabel=m=>m.type==='IVPCA'?`IV-PCA·${m.drug||'配方待填'}`:MODT[m.type].label;
 const noParam=m=>['C','B','L','U'].every(k=>!has(m[k]));
 const paramStr=m=>m.type==='cNB'?(m.recipe||(has(m.C)?`C${m.C} mL/h`:'輸注'+TBD)):noParam(m)?'參數'+TBD:['C','B','L','U'].map(k=>k+(has(m[k])?m[k]:'–')).join(' ');
-const recipeFull=m=>m.type==='IVPCA'?!m.drug?'配方'+TBD:`${RECIPES[m.drug].drug} ${RECIPES[m.drug].conc}`:m.type==='PCEA'?'PCEA 配方 [待提供]':(m.recipe||'輸注'+TBD);
+const recipeFull=m=>m.type==='IVPCA'?!m.drug?'配方'+TBD:`${RECIPES[m.drug].drug} ${RECIPES[m.drug].conc}`:m.type==='PCEA'?'PCEA 配方 [待提供]':(m.recipe||(m.type==='cNB'&&has(m.C)?`C${m.C} mL/h`:'輸注'+TBD));
 const blockStr=m=>m.block?`${m.block} ${m.side||'側別'+TBD}`:'術式'+TBD;
 function lightOf(p){if(p.closed)return 'stale';const ls=lastScore(p);if(!ls||now()-ls.t>ALERT.overdueH*HR)return 'stale';return ls.rest>=ALERT.nrsRed?'red':ls.rest>=ALERT.nrsYel?'yellow':'green'}   /* 燈號 = 最新休息痛 NRS,不是 KPI */
 /* 安全事件「已處理 · 解除警示」= 另寫一筆 F 事件(ack 指向原事件時間),原 S 事件永不修改(append-only) */
@@ -1721,7 +1721,7 @@ function openNote(id){const n=NOTES.find(x=>x.id===id);if(!n)return;
   const goN=()=>{closeAck();n.read.add(meKey());gotoPt(n.pid)};
   if(!$('ack-ov').hidden&&(ackSel.size||['ack-rr','ack-spo2','ack-poss','ack-note'].some(i=>$(i).value!==''))){confirmBox({title:'解除警示還沒送出',rows:['離開後,剛才填的內容會清掉'],ok:'放棄並離開',back:'繼續填',onOk:goN});return}
   askLeave(goN)}
-function gotoPt(pid){if(!$('ack-ov').hidden){if(ackSel.size||['ack-rr','ack-spo2','ack-poss','ack-note'].some(i=>$(i).value!=='')){confirmBox({title:'解除警示還沒送出',rows:['離開後,剛才填的內容會清掉'],ok:'放棄並離開',back:'繼續填',onOk:()=>{closeAck();gotoPt(pid)}});return}closeAck()}const p=byId(pid);$('notes-ov').hidden=true;renderBell();if(!p||p.closed){toast('info','這位病人已結案,可在「最近結案」查看');return}if(!$('scr-dash').classList.contains('on'))go('scr-dash');openDetail(pid)}
+function gotoPt(pid){if(!$('ack-ov').hidden){if(ackSel.size||['ack-rr','ack-spo2','ack-poss','ack-note'].some(i=>$(i).value!=='')){confirmBox({title:'解除警示還沒送出',rows:['離開後,剛才填的內容會清掉'],ok:'放棄並離開',back:'繼續填',onBack:closeNotes,onOk:()=>{closeAck();gotoPt(pid)}});return}closeAck()}const p=byId(pid);$('notes-ov').hidden=true;renderBell();if(!p||p.closed){toast('info','這位病人已結案,可在「最近結案」查看');return}if(!$('scr-dash').classList.contains('on'))go('scr-dash');openDetail(pid)}
 const NOTE_H=12;   /* 清單只留近 12 小時;未解除的 🚨 不受時間限制 */
 function openNotes(){backMark();const me=meKey(),S=P.filter(inScope),row=(p,ic,main,sub,cl)=>`<button class="nrow ${cl||''}" onclick="gotoPt(${p.id})"><span class="ni">${ic}</span><span class="nx"><b>${esc(who1(p))}</b> ${main}<small>${sub}</small></span><span class="go">›</span></button>`;
   const A=S.filter(safetyActive).sort((a,b)=>openSafety(a)[0].t-openSafety(b)[0].t).map(p=>{const e=openSafety(p)[0],c=claimOf(p,openSafety(p).slice(-1)[0]);return row(p,'🚨',esc(openSafety(p).slice(-1)[0].tag),`未解除 ${durShort(e.t)}${openSafety(p).length>1?' · 共 '+openSafety(p).length+' 件':''} · ${c?'接手:'+esc(c.by)+' '+hm(c.t):'尚無人接手'}`,'crit')});
@@ -2167,7 +2167,7 @@ function drawDetail(){
   const os=openSafety(p),sb=$('d-safe');if(os.length&&!p.closed){const e=os[os.length-1];sb.hidden=false;sb.innerHTML=`<span class="sbtxt"><b>🚨 安全事件未解除</b> · ${esc(e.tag)} · ${hm(e.t)}(${ago(e.t)})</span>${(c=>`<span class="sbclaim">${c?'接手:'+esc(c.by)+' '+hm(c.t):'尚無人接手'}</span>`)(claimOf(p,e))}${canWrite()?`<span class="sbbtns">${(c=>!c?`<button class="sbbtn alt" onclick="claimSafe(${e.id})">我來處理</button>`:c.by!==actorName()?`<button class="sbbtn alt" onclick="claimSafe(${e.id})">改由我接手</button>`:'')(claimOf(p,e))}<button class="sbbtn" onclick="openAck(${e.id})">已處理 · 解除警示</button></span>`:'<span class="sbwho">需 APS 處理後解除</span>'}`}else{sb.hidden=true;sb.innerHTML=''}
   {const rk=riskOf(p),b=$('d-risk');b.hidden=!rk.length&&!p.hand;b.innerHTML=(rk.length?`<span><b>風險</b> ${esc(rk.join('、'))}</span>`:'')+(p.hand?`<span><b>交班</b> ${esc(p.hand)}</span>`:'')}
   drawAsk(p);
-  const nbDetail=m=>`${m.type==='cNB'?'cNB 連續':'NB 單次'} · ${m.block||'術式待填'}${BLOCKS[m.block]?'('+BLOCKS[m.block]+')':''} ${SIDE_SHORT[m.side]||m.side||''} · ${m.recipe||'配方待填'}${m.type==='NB'&&m.place?' · '+m.place:''}`;
+  const nbDetail=m=>`${m.type==='cNB'?'cNB 連續':'NB 單次'} · ${m.block||'術式待填'}${BLOCKS[m.block]?'('+BLOCKS[m.block]+')':''} ${SIDE_SHORT[m.side]||m.side||''} · ${m.recipe||(m.type==='cNB'&&has(m.C)?`C${m.C} mL/h`:'配方待填')}${m.type==='NB'&&m.place?' · '+m.place:''}`;
   $('d-sub').textContent=[...pumps.filter(m=>m.type!=='cNB').map(m=>modLabel(m)+' '+paramStr(m)),...pumps.filter(m=>m.type==='cNB').map(nbDetail),...blks.map(nbDetail)].join(' ＋ ')+(pumps.filter(m=>m.type!=='cNB').length>1?' · 多幫浦:KPI 以第一個幫浦計算':'');
   const cfg=winCfg(),W=winMin();const off=win?cfg.off:120;
   const wEnd=now()+off*MIN+chartOffset*MIN,wStart=wEnd-W*MIN;
@@ -2212,7 +2212,7 @@ function drawDetail(){
     mv.forEach(e=>{out+=`<rect x="${(X(e.t)-3).toFixed(1)}" y="${(Y(mvv(e))-3).toFixed(1)}" width="6" height="6" fill="#9fb3d1" stroke="#10213d" stroke-width="1"/>`});
     if(scs.length>1)out+='<polyline fill="none" stroke="#fff" stroke-width="1.6" points="'+scs.map(e=>X(e.t).toFixed(1)+','+Y(e.rest).toFixed(1)).join(' ')+'"/>';
     /* 分數文字由新到舊排位,會重疊的就不寫;最後一點的數字放左上,不被黃線切到 */
-    const showN=new Set();let lb=1e9;for(let k=scs.length-1;k>=0;k--){const x=X(scs[k].t),last=k===scs.length-1,w=String(scs[k].rest).length*6.5;if(last){showN.add(k);lb=x-7-w}else if(x+8+w<lb&&(X(scs[k+1].t)-x>=14+w||scs[k+1].rest<scs[k].rest)){showN.add(k);lb=x+5}}
+    const showN=new Set();let lb=1e9;for(let k=scs.length-1;k>=0;k--){const x=X(scs[k].t),last=k===scs.length-1,w=String(scs[k].rest).length*6.5;if(last){showN.add(k);lb=x-7-w}else if(x+8+w<lb&&((d,r)=>d>=14+w||r<0||r>2||(!r&&d>=14))(X(scs[k+1].t)-x,scs[k+1].rest-scs[k].rest)){showN.add(k);lb=x+5}}
     scs.forEach((e,k)=>{const lastOne=k===scs.length-1,c=e.rest>=ALERT.nrsRed?'#ff5c57':e.rest>=ALERT.nrsYel?'#ffd23e':'#4cd97b';const qr=e.src==='QR';
       out+=`<circle cx="${X(e.t).toFixed(1)}" cy="${Y(e.rest).toFixed(1)}" r="${qr?5:6}" fill="${c}" stroke="#10213d" stroke-width="${qr?2:1.2}"/>`;
       if(showN.has(k)&&(lastOne||e.rest>=ALERT.nrsYel||scs.length<=12))out+=`<text x="${(X(e.t)+(lastOne?-6:7)).toFixed(1)}" y="${(Y(e.rest)-7).toFixed(1)}" font-size="${lastOne?11:9.5}" font-weight="bold" text-anchor="${lastOne?'end':'start'}" fill="${c}" stroke="#1c2b4a" stroke-width="2.5" paint-order="stroke">${e.rest}</text>`});
@@ -2246,7 +2246,7 @@ const PAUSE_TAG=/^PCA (暫停|恢復)$/;
 function voidBack(p,e){const m=pumpOf(p),byId_=(a,b)=>a.id-b.id;
   if(e.und){const rest=p.evs.filter(x=>x!==e&&x.und).sort(byId_),all=[...p.evs,...p.voided].filter(x=>x.und).sort(byId_),to=rest.length?rest[rest.length-1].und[1]:all[0].und[0];
     return to===(p.hand||'')?null:{t:'交班事項會改回:'+(to||'(空白)'),f:()=>{p.hand=to}}}
-  if(m&&PAUSE_TAG.test(e.tag)){const rest=p.evs.filter(x=>x!==e&&PAUSE_TAG.test(x.tag)).sort((a,b)=>a.t-b.t||a.id-b.id),to=rest.length?rest[rest.length-1].tag==='PCA 暫停':false;
+  if(m&&PAUSE_TAG.test(e.tag)){const rest=p.evs.filter(x=>x!==e&&PAUSE_TAG.test(x.tag)).sort((a,b)=>a.t-b.t||a.id-b.id),to=rest.length?rest[rest.length-1].tag==='PCA 暫停':[...p.evs,...p.voided].filter(x=>PAUSE_TAG.test(x.tag)).sort(byId_)[0].tag!=='PCA 暫停';
     return to===!!m.paused?null:{t:to?'App 的暫停標示會恢復(App 不會操作幫浦)':'App 的暫停標示會取消(App 不會操作幫浦,請確認床邊實際狀態)',f:()=>{m.paused=to}}}
   return null}
 function voidNotes(p,e,bk){const n=[];if(e.ack!=null)n.push('作廢這筆解除後,🚨 會重新亮起');if(e.cat==='M'&&/→/.test(e.tag))n.push('只作廢紀錄,幫浦參數現值不會自動改回');if(bk)n.push(bk.t);if(bk&&PAUSE_TAG.test(e.tag)&&openSafety(p).length)n.push('🚨 安全事件還沒解除');if(bk){}else if(e.kept)n.push('這筆只是補登紀錄,目前內容不受影響');else if(e.und||PAUSE_TAG.test(e.tag))n.push('作廢後,目前內容不會改變');
