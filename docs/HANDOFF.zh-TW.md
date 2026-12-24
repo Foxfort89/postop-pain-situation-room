@@ -17,6 +17,7 @@
 | 舊公開位置(已停用) | `Foxfort89/painless-demo` 的 `postop/`(repo 已改私人,不必再更新) |
 | 競賽文件 | `docs/competition/`:說明書 v0.3(docx + md)、決賽海報 A1(png/jpg)、海報原始檔 `poster-src/`、示範截圖 `fig/` |
 | **開發看板 Artifact(先看)** | https://claude.ai/artifact/18wrEDNaN8j53srRuj5uBi — 使用者在此裁決;開工前用 ArtifactData `list` collection `rulings` 讀裁決,完成後回填 `status`(dev / live)並在 `log` 加版本;頁面改版發佈 `docs/board/pain-dev-board.html` 的副本路徑(scratchpad 不存在時先從 repo 複製) |
+| **最新盤點(2026-12-24,v2.31)** | `docs/AUDIT-2026-12-24.zh-TW.md` — 48 項待使用者裁決;**R1–R6 是安全顯示錯誤,優先**。看板頁面現在是多檔(`docs/board/pain-dev-board.html` = index.html,`docs/board/img/*.jpg` = img/),用 `mcp__claude-artifacts__publish_files` 更新,只改頁面時截圖會保留 |
 | **即時規格 / 裁決清單** | `docs/SPEC-CURRENT.zh-TW.md`(示範版現況)、`docs/RULINGS-2026-12-04.zh-TW.md`(待您裁決) |
 | 規格與詞條 | `docs/PROFILE.zh-TW.md`、`docs/dict/`(科別、NB 術式含四大區塊對應、PCA 配方)、`docs/paper-forms.zh-TW.md` |
 

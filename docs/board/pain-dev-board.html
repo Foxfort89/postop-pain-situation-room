@@ -1,4 +1,7 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>疼痛戰情室開發看板</title>
+<meta name="claude:search" content="疼痛戰情室示範版的開發看板:列出盤點與改善建議卡片,逐項點「做 / 不做 / 改 / 晚點」裁決並寫備註,另有開發輪次、版本紀錄與示範版規格。繁體中文,手機單欄卡片,上方有進度條。也可稱為裁決清單、待辦看板、audit board。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -12,6 +15,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f7f8fb,#0e1422);--card:light-dark(#fff,#162036);--ink:light-dark(#14213d,#e7ecf7);--mute:light-dark(#5b6680,#9aa6c0);--line:light-dark(#dfe3ec,#273350);--pri:light-dark(#6c3fb8,#a98bf0);--go:light-dark(#1e8e5a,#4cc48a);--no:light-dark(#b3372b,#f07b6f);--chg:light-dark(#c77a12,#f0b04c);--later:light-dark(#5b6680,#9aa6c0);--dev:light-dark(#2e5bba,#7ea4f0);--soft:light-dark(#f0ecfa,#231c3d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1100px;margin:0 auto;padding:20px max(4vw,16px,env(safe-area-inset-left,0px)) 60px max(4vw,16px,env(safe-area-inset-right,0px))}
 h1{font-size:clamp(28px,6vw,42px);font-weight:900;letter-spacing:-.02em;line-height:1.08;margin:0}
@@ -70,7 +74,17 @@ th{color:var(--mute);font-weight:500}
 .lp{font-size:11px;font-weight:700;color:var(--chg);border:1px solid var(--chg);border-radius:5px;padding:0 4px;margin-left:4px}
 .foot{color:var(--mute);font-size:12px;margin-top:24px}
 a{color:var(--pri)}
+.tag.hi{border-color:var(--no);background:var(--no);color:#fff;font-weight:700}
+.tag.mid{border-color:var(--chg);color:var(--chg);font-weight:700}
+.ev{margin:0;padding:0 10px;border-radius:10px;background:transparent}
+.ev summary{min-height:44px;font-size:14px;color:var(--pri)}
+.ev img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--line)}
+.ev figcaption{font-size:13px;color:var(--mute);margin:6px 0 10px}
+.ev figure{margin:0}
+.bulk{min-height:44px;width:100%;margin:0 0 10px;border-radius:10px;border:1.5px solid var(--go);background:transparent;color:var(--go);font:inherit;font-weight:700;cursor:pointer}
+.bulk.arm{background:var(--go);color:#fff}
 </style>
+</head><body>
 
 <div class="wrap">
   <h1>疼痛戰情室 開發看板</h1>
@@ -102,18 +116,24 @@ a{color:var(--pri)}
     <div id="spec"></div>
   </section>
 
-  <p class="foot">公開手機版:<a href="https://foxfort89.github.io/postop-pain-situation-room/">foxfort89.github.io/postop-pain-situation-room</a> · repo:Foxfort89/postop-pain-situation-room</p>
+  <p class="foot">公開手機版:<a href="https://foxfort89.github.io/postop-pain-situation-room/">foxfort89.github.io/postop-pain-situation-room</a> · repo:Foxfort89/postop-pain-situation-room · 盤點全文 <code>docs/AUDIT-2026-12-24.zh-TW.md</code></p>
 </div>
 
 <script>
 {
 const ST={pending:['待裁決','#8a94ab'],decided:['已裁決','#6c3fb8'],dev:['開發中','#2e5bba'],live:['已上線','#1e8e5a'],skip:['不做','#b3372b']};
 const GROUPS=[
+ {k:'R',t:'R. 先修:安全顯示與資料正確',n:'畫面會讓人看錯、漏看或記錯的地方。不新增臨床數字。'},
+ {k:'H',t:'H. 首頁整合瀏覽',n:'找人更快、不漏看。'},
+ {k:'W',t:'W. 工作流程與直覺操作',n:'少走回頭路。'},
+ {k:'V',t:'V. 質感、按鍵與圖面',n:'同一套樣子、看得清楚。'},
+ {k:'T',t:'T. 動態提醒',n:'誰會被提醒、提醒後找不找得回來。'},
  {k:'A',t:'A. 手機少滑動',n:'純介面,不碰臨床數字。'},
  {k:'B',t:'B. 介面流暢與乾淨',n:'皆可移植 Power Apps。'},
  {k:'C',t:'C. 功能深度',n:'貼近 APS 查房與交班。'},
  {k:'D',t:'D. 學理正確性',n:'只改呈現與提醒文字,不新增閾值。'},
  {k:'P',t:'P. 延續中的待決事項',n:'自 DECISIONS 末節;多數需科部或院方。'}];
+const AUD='RHWVT';   /* 2026-12-24 盤點新增的組別;ITEMS 第 8、9 欄 = 嚴重度、截圖說明(img/<編號>.jpg) */
 const ITEMS=[
  ['A1','A','詳情卡縮成一屏','現況 1.8 屏,趨勢圖 + 三顆大鈕佔滿第一屏','三鈕改為圖表標題列小箭頭、圖例一行、圖高 −25%,第一屏看到 KPI',0,1],
  ['A2','A','詳情卡底部固定動作列','訪視 / 快速評估 / 結案在最底','訪視、快速評估固定底部;結案移入 ⋯ 選單防誤觸',0,1],
@@ -145,13 +165,66 @@ const ITEMS=[
  ['P8','P','病人端細節','部位樹、皮節、家屬代填','各自決定',0,0],
  ['P9','P','儀表板預設遮蔽','姓名預設遮蔽','維持 / 預設顯示',0,0],
  ['P10','P','Phase 2 授權預算','未定','Power Pages / Dataverse / Power BI',0,0],
- ['P11','P','競賽結果','11/22 結束,未記錄','是否記錄進 repo',0,0]];
+ ['P11','P','競賽結果','11/22 結束,未記錄','是否記錄進 repo',0,0],
+ ["R1", "R", "安全事件送出後 🚨 燈沒亮", "訪視填 RR 8 / POSS 3 送出,紅色推播有跳,但 🚨 數字沒加、卡片沒紫框、排在第 30 張,要等下次更新才亮", "每次回首頁都重算燈號,安全事件用送出當下的時間;列為每版必測", 0, 1, "高", "送出 RR 8 之後:🚨 仍是 4,7C-115 沒有紫框、排在最後"],
+ ["R2", "R", "危險病人卻寫「穩定 → 可考慮降階」", "RR 9 / POSS 3 未解除的 5H-115、RR 8 的 3I-130 都寫「可考慮降階」;SpO2 89% 的 3I-120 寫「檢討 B↑ / L↓」", "有未解除事件或幫浦暫停時,只顯示「🚨 安全事件未解除,先評估呼吸與鎮靜(建議,需臨床判斷)」。文字請您定;與 D15 合併,範圍加上「穩定」類提示", 1, 1, "高", "開 5H-115 時停在中段:看不到床號姓名,還寫「可考慮降階」"],
+ ["R3", "R", "卡片紅標與實際狀態相反", "8B-121 過度鎮靜 6.5 小時未解除,卡片只寫「暫停」;5H-115 已解除,反而還掛「RR 9 / POSS 3」,資訊頁也仍是舊的 RR 9、SpO2 91%", "紅標改跟「未解除」走:未解除就顯示原因與多久,解除後拿掉;複評值以「複評 時間」顯示在資訊頁,不覆蓋 HIS 值", 0, 1, "高", "左:8B-121 未解除,只寫「暫停」。右:5H-115 已解除,仍掛紅標"],
+ ["R4", "R", "開了篩選,🚨 燈整顆消失", "選「一般外科」後,全院 4 位未解除病人從標頭消失,左邊仍寫「全院」,會以為沒有危急病人", "🚨 人數一律算「這個角色看得到的全部病人」,不受篩選影響;有被篩掉的,寫「另有 4 位在篩選外」", 0, 1, "高", "選「一般外科」後,🚨 燈不見了,左邊仍寫「全院」"],
+ ["R5", "R", "看不到是哪一位病人", "看完上一位再開下一位,詳情卡停在中段,床號姓名與解除警示的橫幅都在畫面外;資訊頁「止痛模組」「疼痛評估」兩頁沒有床號,卻能直接改參數", "開卡一律回到最上面;資訊頁三個分頁上方固定一列「床號 · 姓名 · 年齡性別」", 0, 1, "高", ""],
+ ["R6", "R", "警示沒解除也能直接結案", "8B-121 未解除就能結案,全程沒提醒,🚨 自動少一盞;結案後沒有地方找回", "結案前先帶到「解除警示」填複評,可略過但要寫理由;⋯ 選單加「最近結案」可查看與復原", 0, 1, "高", ""],
+ ["R7", "R", "病人按「需要醫護」沒留紀錄", "病人端顯示「醫護人員將儘快前往」,醫護端只閃一則通知、不寫紀錄;推播關掉時完全沒人知道,卡片還從第 9 掉到第 30", "勾選就寫一筆事件,卡片掛「病人呼叫 09:36」並計入 ⚡ 需處理,有人到場才消。併入 C14 一起做", 0, 1, "高", ""],
+ ["R8", "R", "補登時間填了不算", "操作時間改成 12/20 05:36,仍記成現在,燈號、趨勢圖、每小時按壓次數都會錯", "照填的時間寫入,擋未來時間,並加補登理由欄(D16 已定案要有)", 0, 1, "高", ""],
+ ["R9", "R", "幫浦抄錄漏填、打錯都不提醒", "少填 Demand 整筆不存也不說;餘量沒填存成 0,跳出「藥袋 0.0 h」;真的空了反而沒提醒;B 1.2 打成 12 直接寫入;床號可重複登錄", "沿用解除警示的做法點名「尚缺…」;空白記「未抄」不存 0;參數有改時先列「舊 → 新」再確認並填理由;重複床號先提醒", 0, 1, "高", ""],
+ ["R10", "R", "換藥袋後消耗量全變 0", "7C-112 選「換藥袋」後,D:D 由 26/5 變 0/0、24 h 消耗 24.4 變 0.0 mL,判讀從「需求高」變成「痛·按少」", "換袋前後分段相加;還沒新抄錄時寫「換袋後尚無抄錄」,不寫 0、不給判讀", 0, 1, "高", ""],
+ ["R11", "R", "沒填的資料看起來像真的", "新登錄病人自動帶入 F、C0 B1 L8 U12,NB 變「軀幹 雙側」;沒查過的慢性鴉片類寫「無」,空白的 eGFR、Hb、RR 卻列成紅色風險", "沒填就寫「參數待填」「未查」,不標紅;慢性鴉片類改獨立欄位(有 / 無 / 未問),不從交班文字猜", 1, 1, "高", "只填姓名的新病人:空白欄位變成紅色風險"],
+ ["R12", "R", "唯讀的當科主治也能改資料", "當科主治可改交班事項、肌力、疼痛部位,顯示「已儲存」,也沒記是誰改的;關掉姓名遮蔽後換人登入,仍顯示全名", "當科資訊頁全部唯讀、不出現儲存鈕;每次登入恢復遮蔽;異動記錄角色與姓名。病房可改哪些欄請您指定", 1, 1, "高", ""],
+ ["R13", "R", "記錯無法作廢,也沒有紀錄清單", "送錯的分數會一直影響燈號,畫面上沒有「作廢」;訪視備註送出後哪裡都看不到", "詳情卡加「紀錄」清單(時間、內容、誰記的),每筆可作廢並填理由;燈號與指標一律排除作廢資料", 0, 1, "高", ""],
+ ["R14", "R", "有的填了沒存,有的一碰就改", "問卷第 4 題「其他部位」、結案「副作用總結」填了沒存;資訊頁部位標籤的 ✕(20×24)一碰就刪,沒按儲存也生效", "漏存的兩欄補進紀錄;部位改成按「儲存變更」才生效", 0, 1, "中", ""],
+ ["R15", "R", "護理端沒有欄位可記危險徵兆", "耳鳴、金屬味、口周麻只有病人問卷能勾,訪視表與快速評估都沒有;PCEA 病人也不會被問;快速評估沒有 RR、POSS、SpO2", "快速評估加 RR、POSS、SpO2 選填與三項 LAST 徵兆,觸發規則與病人端相同。PCEA 要不要問,請您定", 1, 1, "高", ""],
+ ["R16", "R", "資料不足時指標仍給數字", "從未評估的 3I-101 有 AQS 76 分;3I-105 只有 1 小時資料卻與 4 小時上限比;111 分鐘才處置的重度痛沒算進反應時間", "沒有疼痛評估就不給 AQS;旁邊註明「資料只涵蓋幾小時」;另列「逾時未回應 n 次」。屬改定義,請您定", 1, 0, "中", ""],
+ ["H1", "H", "篩選或返回後位置跑掉", "往下滑後按 ⚡ 需處理,最危急 4 位在畫面上方外面;從資訊頁返回又跳回最頂,要重新找", "換篩選一律回到頂端;返回時回到原位,剛看過的卡短暫亮框", 0, 1, "中", ""],
+ ["H2", "H", "紅燈裡面輕重排反了", "NRS 8 排在兩位 NRS 7 後面;剛回報 10 分反而掉到紅燈最後;🚨 群組也先比疼痛燈色。這是照原規格做的", "紅燈內先比分數、同分再比多久沒評;🚨 內先排最久未解除。黃、綠、逾期不變", 1, 0, "中", ""],
+ ["H3", "H", "不知道現在看到幾位、幾點的資料", "篩選後左邊仍寫「全院」;沒有「資料時間」,斷線也看不出來;篩到沒人時沒有清除鈕", "問候列改成「一般外科 3 / 30 · 09:31」;過時或斷線變橘色;空結果放「清除篩選」;頁尾長文移到說明頁", 0, 0, "中", ""],
+ ["H4", "H", "卡片裁字又重複", "375 寬有 29 / 30 張把「評估 08:37 …」切掉,看不到是誰評的;同卡又寫「54 分前」", "時間只留一種:「POD1 · 54 分前 · QR」;⏱ 只寫「逾期」;🧪 寫「藥袋」;暫停符號只留一個", 0, 0, "中", "「評估 08:37 …」被切,下一行又寫「54 分前」"],
+ ["H5", "H", "「詳細」卡片的配方被切", "配方顯示「Morphine 1 mg…」,/mL 不見,濃度看起來像劑量;23 行有 22 行被切", "配方可換行、完整顯示", 0, 0, "中", "「Morphine 1 mg…」看起來像劑量"],
+ ["H6", "H", "⚡ 需處理漏了管路與藥袋", "7A-115 導管脫落、藥袋剩 0.7 h,因為不痛排在第 20,按 ⚡ 反而被濾掉;解除警示後幫浦仍暫停的病人也掉到第 16", "⚡ 納入:管路 / 設備未處理、藥袋將盡、解除後待複評、幫浦暫停;設備事件加「已處理」", 1, 0, "中", ""],
+ ["H7", "H", "接到電話找不到床號", "沒有搜尋,又不照床號排,要滑 3 屏逐張找", "「篩選」展開區加一格搜尋:床號、姓名、病歷號", 0, 0, "中", ""],
+ ["H8", "H", "鉛筆太小,對兩種角色沒用", "鉛筆只有 20×20 px,點偏就進資訊頁;病房與當科按了只跳「無權限」", "沒權限就不顯示;有權限者點按範圍加大到 44 px。時間窗 4h / 12h 等小鈕同樣加大", 0, 0, "中", ""],
+ ["H9", "H", "大螢幕只用三成寬", "桌機只有中間 430 px 有內容,一屏 10 張;改 6 欄可一屏看完 30 位", "若要放護理站當看板再做:手機 2 欄、平板 4 欄、桌機 6 欄", 1, 0, "低", ""],
+ ["H10", "H", "更新時卡片跳動,容易點錯人", "同步提示把整排卡片往下推 23 px 再彈回;新資料進來立刻重排,同一位置換成別床", "同步提示改固定位置;手指離開、停止捲動幾秒後才重排,🚨 例外立即置頂", 0, 0, "中", ""],
+ ["W1", "W", "送出後沒有「下一位」", "每次送出都跳回首頁頂端並重排,看不出今天誰看過,依序點 5 張有兩位重複點到", "送出後給「下一位 ›」與「回清單」;卡片加「今日已訪 09:36」。併入 C11", 0, 0, "中", ""],
+ ["W2", "W", "填到一半離開,內容無聲消失", "按回首頁、換病人都直接清空;資訊頁在「止痛模組」改的值,到別的分頁按儲存,顯示「已儲存」其實沒存", "有未送出內容時先問「放棄 / 繼續填」;三個分頁共用一顆儲存鈕", 0, 0, "中", ""],
+ ["W3", "W", "病房與當科走到一半沒路", "說明寫病房可報設備事件,快速評估卻沒這欄;「完整訪視表單」按了只跳無權限;當科看不到建議加什麼藥", "快速評估加「設備問題」;沒權限的鈕不顯示;當科詳情卡頂端列出建議全文。要不要讓當科回覆「已開立 / 不採用」,請您定", 1, 0, "中", ""],
+ ["W4", "W", "交班與風險在詳情卡看不到", "訪視表「備註 / 交班」不會進資訊頁「特殊交班事項」;處理 RR 低時,詳情卡看不到 OSA 與交班", "詳情卡標題下加一行「風險 · 交班」,點了開資訊頁;訪視備註加「同時更新交班」", 0, 0, "中", ""],
+ ["W5", "W", "縮寫沒處查,POSS 兩處不同", "C/B/L/U、D/D、AQS、LP 沒有對照頁,說明藏在第 3 屏底 295 字小字;POSS 選項訪視表是 0–4,解除警示是 S、1–4", "標頭加「?」開對照頁;「LP」改「示範值」、「N-D12」改「濃度待確認」;POSS 用哪一套請您定", 1, 0, "中", ""],
+ ["W6", "W", "缺使用說明與帶看順序", "沒有寫誰、何時、開哪個畫面;示範時每 40 秒隨機改分數,帶看會被打斷", "採用報告第六節的用法表;示範版加「暫停自動模擬」", 0, 0, "低", ""],
+ ["V1", "V", "趨勢圖標籤互相蓋住", "8B-121 的「S 過度鎮靜」被「M PCA 暫停」完全蓋住,也點不到;最近一次分數常被黃線切過或疊成「55」;圖例只有字母", "S 事件固定最上層、不截字;放不下的合併成「+2」;最後一點數字放左上;點圖例看中文", 0, 0, "中", "「S 過度鎮靜」被「M PCA 暫停」完全蓋住"],
+ ["V2", "V", "NRS 0–10 看起來像不能按", "最常用的輸入卻是淺灰底、淺灰字(對比 1.9:1),每顆 26×38、只隔 3 px", "白底深字加框,選到才上紅黃綠;排成 0–5、6–10 兩列,每顆 44 px 以上", 0, 0, "中", "最常用的 0–10 看起來像停用"],
+ ["V3", "V", "按鈕長相太多", "送出類就有靛藍、亮藍、藍綠漸層、紫 4 種,高度 49–67 px;圓角 13 種", "收斂成 6 種規格(報告第七節)", 0, 0, "中", ""],
+ ["V4", "V", "閃爍最亮時看不清是誰", "綠燈的安全事件卡閃到最亮時,白字對比只剩約 1.6–2.6:1,床號姓名幾乎融進底色", "保留頂部閃爍,但從「變亮」改成「變深」,白字全程看得清", 0, 0, "中", "同一張卡:上=平時,下=閃到最亮"],
+ ["V5", "V", "五個小瑕疵一次修", "登入身分沒有下拉箭頭且字被切;記住帳號的勾勾爆框;訪視第 3 段數字圓被壓扁;KPI 與解除視窗的 ✕ 被裁 9 px;logo 字底被削平", "逐一修正;問卷「髖」示意圖只露一小塊,改用會陰骨盆那張", 0, 0, "中", "下拉沒箭頭字被切、勾勾爆框、第 3 段數字圓被壓扁"],
+ ["V6", "V", "小字太多、灰字太淡", "首頁 87% 的字小於 12 px;安全說明用淺灰 2.6–3.0:1;「返回醫護端」深藍字落在深灰底幾乎看不到", "淺灰文字改深一階;C/B/L/U 字母加大;返回鈕改白字白框", 0, 0, "中", ""],
+ ["V7", "V", "AQS 顏色與好壞相反", "同一病人外面黑字、點進去紅字;26 分是黑、50 分是紅", "兩處用同一條上色規則;「安全事件封頂」改用小字標示", 1, 0, "中", ""],
+ ["V8", "V", "顏色與字級收斂", "樣式累積 237 種色碼、32 種字級;紫色同時代表安全事件與示範橫幅", "立體質感只留給燈箱;字級 5 級、圓角 3 級;紫色只留給安全事件。與 B9 深色模式一起做最省工", 0, 0, "低", ""],
+ ["T1", "T", "推播開關會關掉不該關的", "關掉後連「病人自述想睡」也不推,換人登入仍是關的;母專案 D13 早已決定拿掉全域開關", "拿掉標頭開關,空出位置放 🔔;能不能關,依提醒分級表逐項決定", 0, 1, "高", ""],
+ ["T2", "T", "SpO2 低、雙腿無力不亮 🚨", "SpO2 88%、PCEA 雙下肢肌力 0,首頁都沒反應。設定檔草案列為 🔴,規格書只寫「標紅」,兩份文件不一致", "兩項是否列為 🔴 安全事件,請您定(門檻沿用示範值 [LP])", 1, 1, "高", ""],
+ ["T3", "T", "疼痛未控的推播規則不一", "三份文件寫法不同;病人回報會推、醫護評 9 分不推;連報 3 次跳 3 則;自動模擬寫「持續超過 60 分」其實沒計時", "請選一種:單次 ≥7、連續 2 次、或持續一段時間;不論誰評都同一套;同床同原因合併成一則", 1, 0, "中", ""],
+ ["T4", "T", "推播點不開、消失就找不回", "6–8 秒後消失,沒有清單;多則時蓋住整排燈號,🔴 還排在 🟠 下面", "標頭加 🔔 未讀數與本班提醒清單;點推播直接開那位病人;🔴 永遠最上面", 0, 1, "中", "兩則推播就蓋住整排燈號"],
+ ["T5", "T", "看不出誰在處理、放了多久", "24 分鐘與 6.5 小時的 🚨 卡長得一樣;沒有人接手也不會通知下一位", "加「我來處理」,卡片顯示「接手:姓名 時間」(不熄燈);久未接手逐級通知。誰能按、多久升級請您定", 1, 1, "中", ""],
+ ["T6", "T", "推播露全名、不分角色", "遮蔽開著,危急推播仍寫全名;3I 護理師會收到別病房的通知", "Teams 只放床號加遮蔽姓名;收件人依病房與值班表", 0, 1, "中", ""],
+ ["T7", "T", "家屬代填就消掉「逾期」", "6A-108 已 7.5 小時沒人評估,家屬代填 1 分後變綠燈、離開需處理", "燈色照最新分數,但「逾期」看最近一次醫護評估;家屬填的標「家屬」。是否這樣算請您定", 1, 1, "中", ""],
+ ["T8", "T", "提醒分級表補完", "設定檔已有 12 列警報表,缺:多久沒人接要升級、要不要聲音、留多久、換班怎麼彙整", "以報告第八節的表逐列確認後,才做 Power Automate", 1, 0, "中", ""]];
 const ROUNDS=[
  ['1',['A1','A2','A5'],'詳情卡一屏、固定動作列、橫幅精簡'],
  ['2',['A3','A4','B6','B7','B8'],'訪視表分段、資訊頁緊湊、轉場與視覺統一'],
- ['3',['C10','C11','C14'],'交班摘要、查房清單、病人回報'],
- ['🩺',['C12','C13','D15','D16','D17'],'臨床用語待您確認文字後併入'],
- ['文獻',['D20','P1','P2'],'建立 verified/,解除 LP']];
+ ["3", ["R1", "R2", "R3", "R4", "R5", "R6", "H1", "D15"], "安全顯示修正:燈要亮、認得出人、不給相反的建議"],
+ ["4", ["R8", "R9", "R10", "R11", "R12", "R13", "R14"], "資料正確:填了要算、漏填要說、記錯能作廢"],
+ ["5", ["R7", "C14", "R15", "T1", "T2", "T4", "T5", "T6", "T7"], "病人呼叫與提醒:有留痕、找得回、知道誰接手"],
+ ["6", ["H2", "H3", "H4", "H5", "H6", "H7", "H8", "H10", "V1", "V2", "V4", "V5", "V6", "V7"], "首頁與按鍵:看得清、點得準"],
+ ["7", ["C10", "C11", "W1", "W2", "W3", "W4", "W5", "W6"], "查房與交班流程"],
+ ["🩺", ["R16", "T3", "T8", "C12", "C13", "D16", "D17"], "定義與門檻,需您或科部先定"],
+ ["晚點", ["V3", "V8", "B9", "H9"], "外觀大整理:按鈕、配色、深色模式、大螢幕"],
+ ["文獻", ["D20", "P1", "P2"], "建立 verified/,解除 LP"]];
 const LOG0=[['v2.29','2026-10-13','首頁 NB 改四大區塊,術式配方移至詳情卡'],['v2.28','2026-10-13','示範病人 30 位 + 警示 / 逾期 / cNB 情境'],['v2.27','2026-10-13','安全事件未解除不熄燈、POSS 選填、科別加其他']];
 const SPEC=[
  ['定位與網址',`<table><tr><th>族群</th><td>術後 PCA(主)+ 神經阻斷 NB(輔);慢性疼痛不納入</td></tr><tr><th>示範版</th><td>假病人 30 位,單一 HTML</td></tr><tr><th>正式版路線</th><td>SharePoint → Forms(病人端)→ Power Automate → Power Apps → Teams</td></tr></table>`],
@@ -166,27 +239,29 @@ const SPEC=[
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-let R={};let LOG=[];let dbRef=null;let flt='all';let canWrite=true;
+const openEv=new Set();window.ev=(id,o)=>{o?openEv.add(id):openEv.delete(id)};
+let R={};let LOG=[];let dbRef=null;let flt='audit';let canWrite=true;
 const statusOf=id=>{const r=R[id]||{};if(r.status)return r.status;if(r.verdict==='不做')return 'skip';if(r.verdict)return 'decided';return 'pending'};
 
 function drawPipe(){const c={pending:0,decided:0,dev:0,live:0,skip:0};ITEMS.forEach(i=>c[statusOf(i[0])]++);
  $('pipe').innerHTML=['live','dev','decided','pending','skip'].filter(k=>c[k]).map(k=>`<div style="flex-grow:${c[k]};background:${ST[k][1]}" title="${ST[k][0]}">${c[k]}</div>`).join('');
  $('legend').innerHTML=['live','dev','decided','pending','skip'].map(k=>`<span><i style="background:${ST[k][1]}"></i>${ST[k][0]} ${c[k]}</span>`).join('')}
 
-function drawFilters(){const f=[['all','全部'],['pending','待裁決'],['rec','建議先做'],['clin','🩺 臨床確認'],['dev','開發中 / 已上線']];
+function drawFilters(){const f=[['audit','12/24 盤點'],['hi','嚴重度高'],['all','全部'],['pending','待裁決'],['rec','建議先做'],['clin','🩺 臨床確認'],['dev','開發中 / 已上線']];
  $('fbar').innerHTML=f.map(([k,l])=>`<button class="${flt===k?'on':''}" onclick="setF('${k}')">${l}</button>`).join('')}
 window.setF=k=>{flt=k;drawFilters();drawItems()};
 
-function pass(i){const s=statusOf(i[0]);if(flt==='pending')return s==='pending';if(flt==='rec')return i[6];if(flt==='clin')return i[5];if(flt==='dev')return s==='dev'||s==='live';return true}
+function pass(i){const s=statusOf(i[0]);if(flt==='audit')return AUD.includes(i[1]);if(flt==='hi')return i[7]==='高';if(flt==='pending')return s==='pending';if(flt==='rec')return i[6];if(flt==='clin')return i[5];if(flt==='dev')return s==='dev'||s==='live';return true}
 
 function drawItems(){$('groups').innerHTML=GROUPS.map(g=>{const its=ITEMS.filter(i=>i[1]===g.k&&pass(i));if(!its.length)return '';
- return `<h2>${g.t}</h2><p class="gnote">${g.n}</p><div class="grid">${its.map(card).join('')}</div>`}).join('')||'<p class="gnote">此篩選下沒有項目。</p>'}
+ const pend=its.filter(i=>statusOf(i[0])==='pending'&&!i[5]);
+ return `<h2>${g.t}</h2><p class="gnote">${g.n}</p>${canWrite&&pend.length>1&&AUD.includes(g.k)?`<button class="bulk" onclick="bulk(this,'${pend.map(i=>i[0]).join()}')">這組 ${pend.length} 項全部標「做」(不含 🩺)</button>`:''}<div class="grid">${its.map(card).join('')}</div>`}).join('')||'<p class="gnote">此篩選下沒有項目。</p>'}
 
-function card(i){const [id,,t,now,prop,clin,rec]=i;const r=R[id]||{};const s=statusOf(id);
+function card(i){const [id,,t,now,prop,clin,rec,sev,cap]=i;const r=R[id]||{};const s=statusOf(id);
  return `<div class="card ${s==='live'||s==='skip'?'done':''}" id="c-${id}">
  <div class="top"><span class="id">${id}</span><span class="tt">${esc(t)}</span><span class="st" style="background:${ST[s][1]}">${ST[s][0]}</span></div>
- <div class="tags">${clin?'<span class="tag clin">🩺 需臨床確認</span>':''}${rec?'<span class="tag rec">建議先做</span>':''}</div>
- <div class="desc">現況:${esc(now)}<br><b>建議:${esc(prop)}</b></div>
+ <div class="tags">${sev?`<span class="tag ${sev==='高'?'hi':sev==='中'?'mid':''}">${sev}</span>`:''}${clin?'<span class="tag clin">🩺 需臨床確認</span>':''}${rec?'<span class="tag rec">建議先做</span>':''}</div>
+ <div class="desc">現況:${esc(now)}<br><b>建議:${esc(prop)}</b></div>${cap?`<details class="ev" ${openEv.has(id)?'open':''} ontoggle="ev('${id}',this.open)"><summary>看截圖</summary><figure><img loading="lazy" src="img/${id}.jpg" alt="${esc(cap)}"><figcaption>${esc(cap)}</figcaption></figure></details>`:''}
  <div class="vt" role="group" aria-label="${id} 裁決">${['做','不做','改','晚點'].map(v=>`<button data-v="${v}" class="${r.verdict===v?'on':''}" aria-pressed="${r.verdict===v}" ${canWrite?'':'disabled'} onclick="vote('${id}','${v}')">${v}</button>`).join('')}</div>
  <textarea id="n-${id}" placeholder="備註 / 改法(選填)" ${canWrite?'':'disabled'} onblur="note('${id}')">${esc(r.note||'')}</textarea>
  <div class="saved" id="s-${id}">${r.at?'已存 '+esc(r.at):''}</div></div>`}
@@ -198,6 +273,9 @@ async function save(id,patch){const r=Object.assign({},R[id]||{},patch,{at:stamp
  if(!dbRef){$('s-'+id).textContent='僅本機顯示(資料庫未連線)';return}
  try{await dbRef.collection('rulings').doc(id).set(r)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;drawItems();msg('您目前是唯讀身分,無法儲存裁決。','warn')}else{const el=$('s-'+id);if(el)el.textContent='儲存失敗,請稍後再試'}}}
 window.vote=(id,v)=>{const cur=(R[id]||{}).verdict;save(id,{verdict:cur===v?'':v,note:$('n-'+id).value})};
+let armT=0;
+window.bulk=async(b,ids)=>{if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='再按一次確認:'+ids.split(',').length+' 項標「做」';clearTimeout(armT);armT=setTimeout(()=>drawItems(),5000);return}
+ clearTimeout(armT);for(const id of ids.split(',')){if(statusOf(id)==='pending')await save(id,{verdict:'做',note:($('n-'+id)||{}).value||''})}};
 window.note=id=>{const v=$('n-'+id).value;if(v===((R[id]||{}).note||''))return;save(id,{note:v})};
 
 function drawRounds(){$('rounds').innerHTML=ROUNDS.map(([n,ids,t])=>`<div class="round"><div class="n">${n}</div><div><div>${t}</div><div class="chips">${ids.map(id=>{const s=statusOf(id);return `<span class="chip" style="background:${ST[s][1]}" title="${ST[s][0]}">${id} · ${ST[s][0]}</span>`}).join('')}</div></div></div>`).join('')}
@@ -225,3 +303,4 @@ drawPipe();drawFilters();drawItems();drawSpec();drawLog();
 })();
 }
 </script>
+</body></html>
