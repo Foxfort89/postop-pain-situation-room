@@ -819,6 +819,26 @@ body.dopen .toasts{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .ftime summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:#1d2a36;cursor:pointer}
 .ftime summary span{font-size:12px;color:var(--muted);font-weight:700}
 body.formopen .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+/* ═════ v2.32 第 37 輪:安全顯示修正(R1–R6、H1、D15) ═════ */
+.ver{font-size:11px;background:#e8eef6;color:#2c3e7a;border-radius:8px;padding:1px 7px;font-weight:800;margin-left:4px}
+.outsafe{grid-column:1/-1;min-height:44px;border-radius:12px;background:#4c1d95;color:#fff;font-size:14px;font-weight:800;padding:0 14px;text-align:left}
+.outsafe b{float:right;text-decoration:underline;text-underline-offset:3px}
+.pcard.seen{animation:seen 1.4s ease-out}
+@keyframes seen{0%,60%{box-shadow:0 0 0 4px #fff,0 0 0 7px #1e7be0}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.pcard.seen{animation:none;box-shadow:0 0 0 4px #fff,0 0 0 7px #1e7be0}}
+.idbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:baseline;gap:10px;background:#1c2b4a;color:#fff;border-radius:12px;padding:9px 14px;margin:0 0 8px;font-size:15px;box-shadow:0 2px 8px rgba(16,24,40,.25)}
+.idbar b{font-size:19px;letter-spacing:.3px}
+.idbar .nm{font-size:17px;font-weight:900}
+.idbar .al{margin-left:auto;background:#fff;color:#4c1d95;border-radius:9px;padding:2px 9px;font-size:13px;font-weight:900;white-space:nowrap}
+.kpihd{flex-wrap:wrap;gap:6px}
+.statechip.safe{background:#ece4fa;color:#4c1d95;border:1.5px solid #b9a3e6;border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.4;flex:1 1 100%}
+.closesafe{background:#f3edfd;border:2px solid #7c3aed;border-radius:12px;padding:12px;margin:10px 0}
+.closesafe b{display:block;color:#4c1d95;margin-bottom:8px;line-height:1.4}
+.closesafe .btn{width:100%;margin-bottom:10px}
+.rcrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e3e8ee}
+.rcrow .btn{flex:none;width:auto;min-height:44px;padding:0 16px;font-size:15px}
+.rctx{font-size:13px;color:var(--muted);line-height:1.5}
+.emptymsg .chip{margin-top:10px;min-height:44px;padding:0 18px}
 </style>
 
 <div class="phone">
@@ -829,7 +849,7 @@ body.formopen .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   <div class="login-wrap">
     <div class="login-card">
       <h1 class="h1logo"><span class="lg big" aria-label="疼痛戰情室"><span class="lg1" aria-hidden="true"><b>疼</b><b>痛</b></span><svg class="lgr" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="lgg-big" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset=".55" stop-color="#f2a33a"/><stop offset="1" stop-color="#1fae8a"/></linearGradient></defs><path d="M1 2.2C14 2.2 18 2.4 26 4.2S44 6.4 55 6.2" fill="none" stroke="url(#lgg-big)" stroke-width="1.6" stroke-linecap="round"/><circle cx="56.6" cy="6.1" r="1.9" fill="#1fae8a"/></svg><span class="lg2" aria-hidden="true"><b>戰</b><b>情</b><b>室</b></span></span></h1>
-      <div class="en">Pain Service Dashboard · APS</div>
+      <div class="en">Pain Service Dashboard · APS <span class="ver" id="ver">v2.32</span></div>
       <div class="login-fields">
         <label for="f-role">登入身分(示範分層權限)</label>
         <select id="f-role" onchange="roleChanged()">
@@ -938,6 +958,13 @@ body.formopen .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     </div>
   </div>
 </div>
+<div class="kpi-ov" id="recent-ov" hidden>
+  <div class="kpi-card">
+    <button class="closex" onclick="closeRecent()" aria-label="關閉">✕</button>
+    <div class="hd"><span>最近結案</span><small>可查看原因並復原;紀錄不會刪除</small></div>
+    <div class="ackbody" id="recent-list"></div>
+  </div>
+</div>
 <div class="kpi-ov" id="kpi-ov" hidden>
   <div class="kpi-card">
     <button class="closex" onclick="closeKpi()" aria-label="關閉">✕</button>
@@ -952,6 +979,7 @@ body.formopen .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <section class="screen" id="scr-info">
   <div class="page">
     <div>
+      <div class="idbar" id="i-id" aria-live="polite"></div>
       <div class="tabs">
         <button id="tab-pt" class="on" onclick="swTab('pt')">病人資訊</button>
         <button id="tab-mod" onclick="swTab('mod')">止痛模組</button>
@@ -1039,6 +1067,7 @@ body.formopen .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
           <div><label for="c-sat">滿意度</label><select id="c-sat"><option value="E">E 極佳</option><option value="G">G 良好</option><option value="F">F 尚可</option><option value="P">P 差</option></select></div>
           <div><label for="c-why">原因</label><select id="c-why"><option>計畫性移除</option><option>轉口服</option><option>副作用</option><option>病人要求</option><option>設備問題</option></select></div>
         </div>
+        <div class="closesafe" id="cs-box" hidden><b id="cs-txt"></b><button type="button" class="btn" onclick="closeGoAck()">先去解除警示</button><label for="c-safewhy">若仍要直接結案,請寫理由<span class="req"> *</span></label><input id="c-safewhy" placeholder="例:已轉 ICU 由重症團隊接手"></div>
         <label for="c-po">轉口服方案 / 併發症</label><input id="c-po" placeholder="例:acetaminophen 500 mg q6h + celecoxib 200 mg bid">
         <label for="c-se">副作用總結</label><input id="c-se" placeholder="例:噁心 2 級 ×1,已處理">
       </div>
@@ -1335,13 +1364,13 @@ GEN.forEach((g,gj)=>{const gi=GEN_SEED[g[0]]??gj;const [code,name,age,sex,dept,s
   p.evs.push(ev(startH,'F','裝機衛教',pm&&pm.type==='cNB'?'導管接幫浦,衛教勿拉扯管路':'裝機,衛教本人按壓、勿代按'));
   /* 示範多樣性:安全事件(未解除 / 已解除)、新轉入尚未評估 */
   if(x&&x.noScore){p.evs=p.evs.filter(e=>e.type!=='SCORE'&&!(e.cat==='F'&&e.tag==='訪視'));p.hand='剛自恢復室轉入,尚未完成首次評估'}
-  if(x&&x.s){const s=x.s,se=ev(s.h,'S',s.tag,s.text,{grade:3});p.evs.push(se);if(s.rr)p.vit.rr=s.rr;if(s.spo2)p.vit.spo2=s.spo2;if(s.poss)p.poss=s.poss;
+  if(x&&x.s){const s=x.s,se=ev(s.h,'S',s.tag,s.text,{grade:3});p.evs.push(se);p.vit.t=now()-s.h*HR;if(s.rr)p.vit.rr=s.rr;if(s.spo2)p.vit.spo2=s.spo2;if(s.poss)p.poss=s.poss;
     if(s.ack==null){if(pm&&pm.type!=='cNB'){pm.paused=true;p.evs.push(ev(s.h-0.03,'M','PCA 暫停','APS 指示暫停 PCA,床邊評估中'))}p.hand='安全事件處理中:'+s.text}
     else p.evs.push(ev(s.ack,'F','解除警示',`APS 醫師解除安全警示;處置:${s.acts||'床邊評估'};複評 RR 16、SpO2 96%、POSS 1`,{ack:se.t,by:'APS 醫師',recheck:{rr:16,spo2:96,poss:'1'}}))}
   const sid=SITE_OF[scat]||(/膝/.test(surg)?'knee_out_'+side:/髖/.test(surg)?'hip_'+side:/肩/.test(surg)?'shoulder_'+side:'shin_out_'+side);p.site[sid]=base;
   P.push(p)});
 WARDS=[...new Set(P.map(p=>p.ward))].sort((a,b)=>parseInt(a)-parseInt(b)||a.localeCompare(b));
-P.forEach(p=>{p.evs.sort((a,b)=>a.t-b.t);p.closed=false;p.mods.forEach((m,i)=>{m.id=i;m.start=now()-(m.startH!=null?m.startH:m.timeH)*HR})});
+P.forEach(p=>{p.evs.sort((a,b)=>a.t-b.t);p.closed=false;if(!p.vit.t)p.vit.t=now()-HR;p.mods.forEach((m,i)=>{m.id=i;m.start=now()-(m.startH!=null?m.startH:m.timeH)*HR})});
 let NEXT_ID=100;
 
 /* ═════════ 共用工具 ═════════ */
@@ -1359,10 +1388,15 @@ function readAt(p,t,mod=0){const r=reads(p,mod);if(!r.length||t<r[0].t)return nu
 function delta(p,h,at=now(),mod=0){const b=readAt(p,at,mod),a=readAt(p,at-h*HR,mod);if(!a||!b||b.t<=a.t)return null;const hh=(b.t-a.t)/HR;if(hh<0.5)return null;
   let dem=b.dem-a.dem,del=b.del-a.del,total=b.total-a.total;if(dem<0||del<0||total<0){dem=Math.max(0,b.dem);del=Math.max(0,b.del);total=Math.max(0,b.total)}
   return {dem,del,total,res:b.res,h:hh}}
+/* ═════════ 資料層(移植對照:logEvt = Power Apps 對 SharePoint「Events」清單 Patch 一列;畫面一律由 render() 依事件重算 = Census 快照) ═════════ */
+let EVT_SEQ=1;
+const actorName=()=>({APS:'APS 醫師',APSN:'APS 護理師',WARD:MYWARD+' 護理師',DOC:ME+' 醫師'}[ROLE]||'');
+function logEvt(p,e){e.id=EVT_SEQ++;if(!e.by)e.by=actorName();p.evs.push(e);p.evs.sort((a,b)=>a.t-b.t);return e}
 const pad=n=>String(n).padStart(2,'0');
 const hm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`};
 const mdhm=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${hm(t)}`};
+const durShort=t=>{const h=(now()-t)/HR;return h<1?Math.max(1,Math.round(h*60))+' 分':h.toFixed(1)+' h'};
 const ago=t=>{const m=Math.round((now()-t)/MIN);return m<1?'剛剛':m<60?m+' 分前':(m/60).toFixed(m<600?1:0)+' h 前'};
 let masked=true,pushOn=true,curPid=null,ROLE='APS',ME='',MYWARD='';
 const maskName=n=>!n?'':masked?(n[0]+'○'+n.slice(2)):n;
@@ -1378,17 +1412,29 @@ const ackOf=(p,e)=>p.evs.find(a=>a.type==='EVT'&&a.ack===e.t&&!a.isVoid);
 /* 第 31 輪:未解除的安全事件不隨時間熄燈,直到 APS 解除為止 */
 const openSafety=p=>p.evs.filter(e=>e.type==='EVT'&&e.cat==='S'&&!e.isVoid&&e.t<=now()&&!ackOf(p,e));
 const safetyActive=p=>!p.closed&&openSafety(p).length>0;
+/* 生命徵象取「時間最新」的一筆:HIS / 訪視 / 解除警示複評;HIS 原值不覆蓋(R3) */
+function vitNow(p,k){const c=[];if(p.vit[k]!==''&&p.vit[k]!=null)c.push({v:p.vit[k],t:p.vit.t||0,src:'HIS'});
+  p.evs.forEach(e=>{if(e.type==='SCORE'&&e[k]!=null)c.push({v:e[k],t:e.t,src:e.src==='病房'?'病房':'訪視'});if(e.recheck&&e.recheck[k]!=null)c.push({v:e.recheck[k],t:e.t,src:'複評'})});
+  c.sort((a,b)=>a.t-b.t);return c.length?c[c.length-1]:null}
+const vitTxt=(p,k,u='')=>{const c=vitNow(p,k);if(!c)return '';return c.src==='HIS'?c.v+u:`${c.v}${u}(${c.src} ${hm(c.t)})${p.vit[k]!==''&&p.vit[k]!=null?' · HIS '+p.vit[k]+u:''}`};
+const vitLow=(p,k,lim)=>{const c=vitNow(p,k);return !!c&&c.v<lim};
 const LIGHT_ORDER={red:0,stale:1,yellow:2,green:3};
 const cls=s=>s>=ALERT.nrsRed?'red':s>=ALERT.nrsYel?'yellow':'green';
 function toast(kind,html,ms){const t=document.createElement('div');t.className='toast '+kind;t.innerHTML=html;$(kind==='teams'||kind==='crit'?'toasts-top':'toasts').appendChild(t);setTimeout(()=>t.remove(),ms||4200)}
 function teams(level,html){ /* D13 分級路由:🔴 永不靜音;其餘受推播開關 */
   if(level==='crit'){toast('crit',`<div class="tt">Workflows · Teams 🔴 危急推播(模擬)· 永不靜音 · APS 值班 + 病房站</div>${html}`,8000);return}
   if(!pushOn)return;toast('teams',`<div class="tt">Workflows · Teams ${level==='warn'?'🟠':'🟡'} 推播(模擬)· APS</div>${html}`,6500)}
-function go(id){document.body.classList.toggle('formopen',id==='scr-form');hideTip();closeDetail();closeKpi();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('fab').hidden=(id!=='scr-dash');window.scrollTo(0,0)}
+let dashY=0;const toTop=()=>window.scrollTo(0,0);
+/* 剛看過的卡短暫亮框(Power Apps:Gallery 的 TemplateFill + 1.2 秒 Timer) */
+function flashSeen(){const c=curPid!=null&&$('grid').querySelector(`[data-pid="${curPid}"]`);if(!c)return;c.classList.remove('seen');void c.offsetWidth;c.classList.add('seen');setTimeout(()=>c.classList.remove('seen'),1500)}
+function go(id){const wasDash=$('scr-dash').classList.contains('on');if(wasDash&&id!=='scr-dash')dashY=window.scrollY;document.body.classList.toggle('formopen',id==='scr-form');hideTip();closeDetail();closeKpi();document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('fab').hidden=(id!=='scr-dash');if(id==='scr-dash'){render();window.scrollTo(0,dashY);flashSeen()}else window.scrollTo(0,0)}
 
 /* ═════════ KPI 引擎(視窗化;at = 計算時點,供下鑽趨勢回算) ═════════ */
-function sfxGrades(p,h,at=now()){const g={};evtsIn(p,h,at,'C').forEach(e=>{if(e.grade!=null&&SFX_TAGS.has(e.tag))g[e.tag]=Math.max(g[e.tag]||0,e.grade)});return g}
-function latestField(p,key,at=now()){const s=scoresIn(p,48,at).filter(e=>e[key]!=null);return s.length?s[s.length-1][key]:p[key]}
+const SFX_ALIAS={'皮膚癢':'搔癢'};const sfxKey=t=>SFX_ALIAS[t]||t;   /* 病人問卷用語 → 紙本訪視表用語,同一症狀不算兩項 */
+function sfxGrades(p,h,at=now()){const g={};evtsIn(p,h,at,'C').forEach(e=>{if(e.grade>0&&SFX_TAGS.has(e.tag)){const k=sfxKey(e.tag);g[k]=Math.max(g[k]||0,e.grade)}});return g}
+/* 首頁標籤用:每個症狀取「最近一次」分級,評 0 就拿掉(KPI 仍用 24 h 最高級) */
+function sfxNow(p,h=24){const g={};evtsIn(p,h,now(),'C').forEach(e=>{if(e.grade!=null&&SFX_TAGS.has(e.tag))g[sfxKey(e.tag)]=e.grade});Object.keys(g).forEach(k=>{if(!g[k])delete g[k]});return g}
+function latestField(p,key,at=now()){let v;p.evs.forEach(e=>{if(e.t<=at-48*HR||e.t>at)return;if(e[key]!=null)v=e[key];else if(e.recheck&&e.recheck[key]!=null)v=e.recheck[key]});return v!=null?v:p[key]}
 const KPI={
  AQS:{label:'AQS 止痛品質分數',short:'AQS',all:true,unit:'/100',lp:true,
   val:(p,at)=>aqs(p,at).score,fmt:v=>v==null?'--':String(Math.round(v)),
@@ -1467,9 +1513,16 @@ function aqs(p,at=now()){
   let score=W?S/W*100:null;const capped=evtsIn(p,24,at,'S').length>0;if(capped&&score!=null)score=Math.min(score,50);
   return {score,parts,missing,capped};
 }
-function pcaState(p){const m=pumpOf(p);if(!m)return null;const d=delta(p,4),ls=lastScore(p);if(!d||!ls)return {k:'',t:'PCA 狀態:尚無抄錄'};
+const RESP_TAG=/RR|POSS|SpO2|鎮靜|呼吸|naloxone/i;
+function pcaState(p){const m=pumpOf(p);if(!m)return null;
+  /* R2 / D15:安全優先 —— 有未解除事件、幫浦暫停或 POSS 偏高時,不出現任何調整或降階提示 */
+  const os=openSafety(p);if(os.length)return {k:'safe',t:'🚨 安全事件未解除,'+(os.some(e=>RESP_TAG.test(e.tag+e.text))?'先評估呼吸與鎮靜':'先床邊評估')+'(建議,需臨床判斷)'};
+  if(m.paused)return {k:'safe',t:'⏸ 幫浦暫停中,先評估呼吸與鎮靜(建議,需臨床判斷)'};
+  if(latestField(p,'poss')>=ALERT.possHigh)return {k:'safe',t:'先評估鎮靜,勿加強鴉片類(建議,需臨床判斷)'};
+  if(m.type==='cNB')return null;   /* 連續神經阻斷沒有病人按壓,不給按壓類提示 */
+  const d=delta(p,4),ls=lastScore(p);if(!d||!ls)return {k:'',t:'PCA 狀態:尚無抄錄'};
   const high=ls.rest>=ALERT.nrsYel,dem=d.dem/d.h>=ALERT.demHigh,lim=(d.dem?d.del/d.dem:1)<ALERT.deliverLow;
-  if(high&&dem&&lim)return{k:'warn',t:'需求高·受限 → 檢討 B↑ / L↓(先看 POSS/RR)'};if(high&&!dem)return{k:'warn',t:'痛·按少 → 衛教 / 評估為何不按'};if(!high&&dem)return{k:'',t:'不痛·按多 → 代按 / 焦慮 / 習慣?'};return{k:'',t:'穩定 → 可考慮降階'}}
+  if(high&&dem&&lim)return{k:'warn',t:'需求高·受限 → 檢討 B↑ / L↓(先看 POSS/RR)'};if(high&&dem)return{k:'warn',t:'痛·按多·給藥足 → 重新評估疼痛原因(需臨床判斷)'};if(high&&!dem)return{k:'warn',t:'痛·按少 → 衛教 / 評估為何不按'};if(!high&&dem)return{k:'',t:'不痛·按多 → 代按 / 焦慮 / 習慣?'};return{k:'',t:'穩定 → 可考慮降階'}}
 function kpiList(p){const pump=!!pumpOf(p),blk=blocksOf(p).length>0;
   const tierB=pump?['AQS','K1','K2','K4','K7']:['AQS','NB1','NB2','K4','K7'];
   const tierC=['K3','K5','K6','K8','RT','AD','NB1','NB2','NB3'].filter(k=>!tierB.includes(k)&&((KPI[k].all)||(KPI[k].pump&&pump)||(KPI[k].block&&blk)));
@@ -1603,28 +1656,28 @@ function initLogin(){$('f-doc').innerHTML=Object.keys(DOCS).map(d=>`<option valu
 function login(){ROLE=$('f-role').value;ME=ROLE==='DOC'?$('f-doc').value:'';MYWARD=ROLE==='WARD'?$('f-ward').value:'';
   const h=new Date().getHours();const who={APS:'APS 醫師',APSN:'APS 護理師',WARD:`${MYWARD} 護理師`,DOC:ME+' 醫師'}[ROLE];
   GREET=(h<6?'晚安':h<12?'早安':h<18?'午安':'晚安')+' '+who;
-  flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',lights:new Set()};document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});buildFilters();go('scr-dash');render();
+  flt={bld:new Set(['全']),dept:'',doc:ROLE==='DOC'?ME:'',mode:'',lights:new Set()};document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});buildFilters();dashY=0;curPid=null;go('scr-dash');
   toast('info',ROLE==='DOC'?'🔒 分層權限:只顯示 '+ME+' 醫師的病人(示範)':ROLE==='WARD'?'🏥 只顯示 '+MYWARD+' 病房病人(示範)':'👁 全院模式 · 姓名預設遮蔽,點 logo 切換',2000)}
 function logout(){go('scr-login')}
 function togglePush(){pushOn=!pushOn;$('sw-push').classList.toggle('on',pushOn);$('sw-push').setAttribute('aria-checked',pushOn);$('push-lab').textContent=pushOn?'推播':'靜音';toast('info',pushOn?'🔔 一般推播已開啟':'🔕 一般推播已關閉(🔴 安全事件仍會推播,永不靜音)')}
 function toggleMask(){masked=!masked;render();if(!$('detail-ov').hidden)drawDetail();toast('info',masked?'🙈 姓名遮蔽:開(點 logo 可切換)':'👁 姓名遮蔽:關',1800)}
 function manualRefresh(){render();if(!$('detail-ov').hidden)drawDetail()}
 let dense=true,filtersOpen=false,GREET='';
-function setDense(v){dense=v;$('dn-cp').classList.toggle('on',v);$('dn-full').classList.toggle('on',!v);render()}
+function setDense(v){dense=v;$('dn-cp').classList.toggle('on',v);$('dn-full').classList.toggle('on',!v);render();toTop()}
 function toggleFilters(){filtersOpen=!filtersOpen;$('filters').hidden=!filtersOpen;$('ftog').setAttribute('aria-expanded',filtersOpen);$('fchev').textContent=filtersOpen?'▴':'▾'}
 function toggleLight(c){if(flt.lights.has(c))flt.lights.delete(c);else flt.lights.add(c);if(['red','yellow','green','stale'].every(k=>flt.lights.has(k)))['red','yellow','green','stale'].forEach(k=>flt.lights.delete(k));
-  document.querySelectorAll('#lights .light').forEach(b=>{const on=flt.lights.has(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render()}
+  document.querySelectorAll('#lights .light').forEach(b=>{const on=flt.lights.has(b.dataset.l);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});render();toTop()}
 const NEED=['red','stale','safe'];
 function needOn(){return flt.lights.size===NEED.length&&NEED.every(k=>flt.lights.has(k))}
 function toggleNeed(){const on=needOn();flt.lights.clear();if(!on)NEED.forEach(k=>flt.lights.add(k));
-  document.querySelectorAll('#lights .light').forEach(b=>{const o=flt.lights.has(b.dataset.l);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});render();if(!on)toast('info','⚡ 只顯示需處理:紅燈 + 🚨 + ⏱(再按一次恢復全部)',1800)}
-function clearFilters(){flt.bld=new Set(['全']);flt.dept='';flt.mode='';if(ROLE!=='DOC')flt.doc='';flt.lights.clear();buildFilters();document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});render()}
+  document.querySelectorAll('#lights .light').forEach(b=>{const o=flt.lights.has(b.dataset.l);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});render();toTop();if(!on)toast('info','⚡ 只顯示需處理:紅燈 + 🚨 + ⏱(再按一次恢復全部)',1800)}
+function clearFilters(){flt.bld=new Set(['全']);flt.dept='';flt.mode='';if(ROLE!=='DOC')flt.doc='';flt.lights.clear();buildFilters();document.querySelectorAll('#lights .light').forEach(b=>{b.classList.remove('on');b.setAttribute('aria-pressed','false')});render();toTop()}
 function filterCount(){let n=0;if(!flt.bld.has('全'))n++;if(flt.dept)n++;if(flt.doc&&ROLE!=='DOC')n++;if(flt.mode)n++;return n}
 
 /* ═════════ 篩選列(棟別 / 科別 / 醫師 / 模式 / 燈號,AND 組合) ═════════ */
 let flt={bld:new Set(['全']),dept:'',doc:'',mode:'',lights:new Set()};
 function buildFilters(){
-  $('f-bld').innerHTML='<span class="lab">棟別</span>'+['全',...BLDS].map(x=>`<button class="chip${flt.bld.has(x)?' on':''}" data-b="${x}" onclick="toggleBld('${x}')">${x}</button>`).join('')+(canWrite()?'<button class="chip add" onclick="openUnit(null)">＋ 登錄</button>':'');
+  $('f-bld').innerHTML='<span class="lab">棟別</span>'+['全',...BLDS].map(x=>`<button class="chip${flt.bld.has(x)?' on':''}" data-b="${x}" onclick="toggleBld('${x}')">${x}</button>`).join('')+(canWrite()?'<button class="chip add" onclick="openUnit(null)">＋ 登錄</button><button class="chip" onclick="openRecent()">最近結案 '+P.filter(p=>p.closed).length+'</button>':'');
   $('f-dept').innerHTML='<option value="">全部科別</option>'+DEPTS.map(d=>`<option${flt.dept===d?' selected':''}>${d}</option>`).join('');
   $('f-docf').innerHTML='<option value="">全部醫師</option>'+Object.keys(DOCS).map(d=>`<option${flt.doc===d?' selected':''}>${d}</option>`).join('');
   $('f-docf').disabled=ROLE==='DOC';
@@ -1632,30 +1685,34 @@ function buildFilters(){
   $('rolebar').innerHTML=GREET+' · '+{APS:'全院',APSN:'全院',WARD:`<span class="lock">🏥 僅 ${MYWARD}</span>`,DOC:`<span class="lock">🔒 僅本人病人</span>`}[ROLE];
   const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n}
 function toggleBld(x){if(x==='全')flt.bld=new Set(['全']);else{flt.bld.delete('全');if(flt.bld.has(x))flt.bld.delete(x);else flt.bld.add(x);if(!flt.bld.size)flt.bld.add('全')}
-  document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render()}
-function applyFilters(){flt.dept=$('f-dept').value;flt.doc=ROLE==='DOC'?ME:$('f-docf').value;flt.mode=$('f-mode').value;const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render()}
-function visible(p){if(p.closed)return false;if(ROLE==='DOC'&&p.doc!==ME)return false;if(ROLE==='WARD'&&p.ward!==MYWARD)return false;
+  document.querySelectorAll('#f-bld .chip[data-b]').forEach(c=>c.classList.toggle('on',flt.bld.has(c.dataset.b)));const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render();toTop()}
+function applyFilters(){flt.dept=$('f-dept').value;flt.doc=ROLE==='DOC'?ME:$('f-docf').value;flt.mode=$('f-mode').value;const n=filterCount();$('fcount').hidden=!n;$('fcount').textContent=n;render();toTop()}
+/* inScope = 這個角色看得到的全部病人;visible = 再套篩選。🚨 一律用 inScope 算(R4) */
+function inScope(p){return !p.closed&&!(ROLE==='DOC'&&p.doc!==ME)&&!(ROLE==='WARD'&&p.ward!==MYWARD)}
+function visible(p){if(!inScope(p))return false;
   if(!flt.bld.has('全')&&!flt.bld.has(p.bld))return false;if(flt.dept&&p.dept!==flt.dept)return false;if(flt.doc&&p.doc!==flt.doc)return false;
   if(flt.mode&&!p.mods.some(m=>(m.type==='IVPCA'?'IV-PCA':m.type)===flt.mode))return false;return true}
 
 /* ═════════ 儀表板病人卡 ═════════ */
 const PENCIL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10l-4-4L4 16v4z"/><path d="M13 7l4 4"/></svg>`;
 const podOf=p=>{const op=new Date(now()-p.opH*HR),t=new Date();op.setHours(0,0,0,0);t.setHours(0,0,0,0);return Math.max(0,Math.round((t-op)/(24*HR)))};
-function sfxBadges(p){const g=sfxGrades(p,24);const b=Object.entries(g).map(([k,v])=>`<span class="badge">${k}${v}</span>`);
+/* 紅標只跟「未解除」走:顯示原因與多久;解除後拿掉(R3) */
+function safeBadge(p){const o=openSafety(p);if(!o.length||p.closed)return '';return `<span class="badge s">🚨 ${esc(o[o.length-1].tag)} · ${durShort(o[0].t)}${o.length>1?' · 共 '+o.length+' 件':''}</span>`}
+function sfxBadges(p){const g=sfxNow(p);const b=Object.entries(g).map(([k,v])=>`<span class="badge">${k}${v}</span>`);
   const E=evtsIn(p,8,now(),'E');if(E.length)b.push(`<span class="badge e">⚠ ${esc(E[E.length-1].tag)}</span>`);
-  const S=evtsIn(p,4,now(),'S');if(S.length)b.push(`<span class="badge s">🔴 ${esc(S[S.length-1].tag)}</span>`);
+  const sb=safeBadge(p);if(sb)b.unshift(sb);
   const k6=KPI.K6.val(p,now());if(k6!=null&&k6>ALERT.overdueH)b.push(`<span class="badge g">⏱ 逾期 ${k6.toFixed(1)} h</span>`);
   const k8=KPI.K8.val(p,now());if(k8!=null&&k8<ALERT.resLowH)b.push(`<span class="badge y">🧪 藥袋 ${k8.toFixed(1)} h</span>`);
   const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge g">⏸ 幫浦暫停</span>`);
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈痛</span>`);
   return b.join('')}
-function sfxBadgesCompact(p){const b=[];const S=evtsIn(p,4,now(),'S');if(S.length)b.push(`<span class="badge s">🔴 ${esc(S[S.length-1].tag)}</span>`);
+function sfxBadgesCompact(p){const b=[];const sb=safeBadge(p);if(sb)b.push(sb);
   const pm=pumpOf(p);if(pm&&pm.paused)b.push(`<span class="badge g">⏸ 暫停</span>`);
   const E=evtsIn(p,8,now(),'E');if(E.length)b.push(`<span class="badge e">⚠ ${esc(E[E.length-1].tag)}</span>`);
   const k6=KPI.K6.val(p,now());if(k6!=null&&k6>ALERT.overdueH)b.push(`<span class="badge g">⏱ ${k6.toFixed(0)} h</span>`);
   const k8=KPI.K8.val(p,now());if(k8!=null&&k8<ALERT.resLowH)b.push(`<span class="badge y">🧪 ${k8.toFixed(1)} h</span>`);
   if(blocksOf(p).length&&KPI.NB2.val(p,now())===1)b.push(`<span class="badge">↗ 反彈</span>`);
-  Object.entries(sfxGrades(p,24)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
+  Object.entries(sfxNow(p)).filter(([k,v])=>v>=2).forEach(([k,v])=>b.push(`<span class="badge">${k}${v}</span>`));
   return b.slice(0,3).join('')+(b.length>3?`<span class="badge g">+${b.length-3}</span>`:'')}
 /* 首頁卡片:PCA 與 NB 通常二擇一 → 一列主模組;罕見第二模組以「+1」標示,詳卡 / 資訊頁看全部 */
 const modFam=m=>m.type==='NB'||m.type==='cNB'?'nb':'pca';
@@ -1679,11 +1736,13 @@ function nrsBlock(p,ls){const sc=p.evs.filter(e=>e.type==='SCORE'&&!e.isVoid);co
   return `<div class="nrs2"><div class="nrsw"><div class="nrs ${ls?cls(ls.rest):'stale'}" aria-label="休息痛 ${ls?ls.rest:'未評估'}">${ls?ls.rest:'--'}</div>${mv}</div>${tr}</div>`}
 const SEX_EN={'男':'M','女':'F'};
 function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,stale:0,green:0,safe:0};
-  const base=P.filter(visible).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p)}));base.forEach(x=>{cnt[x.l]++;if(x.sa)cnt.safe++});
-  const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');{const nb=$('needbtn');if(nb){$('needn').textContent=base.filter(x=>x.l==='red'||x.l==='stale'||x.sa).length;const o=needOn();nb.classList.toggle('on',o);nb.setAttribute('aria-pressed',o)}}$('lights').classList.toggle('filtering',flt.lights.size>0);
-  const list=base.filter(x=>!flt.lights.size||(nrsSel.length&&nrsSel.includes(x.l))||(safeSel&&x.sa)).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
+  const pool=P.filter(inScope).map(p=>({p,l:lightOf(p),ls:lastScore(p),sa:safetyActive(p),inF:visible(p)}));const base=pool.filter(x=>x.inF);base.forEach(x=>{cnt[x.l]++});cnt.safe=pool.filter(x=>x.sa).length;
+  const outSafe=pool.filter(x=>x.sa&&!x.inF).length;
+  const nrsSel=[...flt.lights].filter(k=>k!=='safe'),safeSel=flt.lights.has('safe');{const nb=$('needbtn');if(nb){$('needn').textContent=pool.filter(x=>x.sa||(x.inF&&(x.l==='red'||x.l==='stale'))).length;const o=needOn();nb.classList.toggle('on',o);nb.setAttribute('aria-pressed',o)}}$('lights').classList.toggle('filtering',flt.lights.size>0);
+  const list=pool.filter(x=>(safeSel&&x.sa)||(x.inF&&(!flt.lights.size||nrsSel.includes(x.l)))).sort((a,b)=>(b.sa-a.sa)||LIGHT_ORDER[a.l]-LIGHT_ORDER[b.l]||((a.ls?a.ls.t:0)-(b.ls?b.ls.t:0)));
+  if(outSafe&&!safeSel)g.innerHTML=`<button class="outsafe" onclick="toggleLight('safe')">🚨 另有 ${outSafe} 位安全事件在篩選外 <b>查看</b></button>`;
   list.forEach(({p,l,ls,sa})=>{const pumps=pumpsOf(p),blks=blocksOf(p);const mods=[...pumps,...blks];const pm=mods[0];const more=mods.length>1?`<span class="mmore" title="另有 ${mods.length-1} 個模組(少見)">+${mods.length-1}</span>`:'';
-    const card=document.createElement('div');card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
+    const card=document.createElement('div');card.dataset.pid=p.id;card.className='pcard'+(dense?' cp':'')+(sa?' alert':'')+(pm?' m-'+modFam(pm):'');
     const pcaPump=pumps.some(m=>m.type!=='cNB');const d=pcaPump?delta(p,4):null;const dd=d?`D/D ${Math.round(d.dem)}/${Math.round(d.del)}`:(pcaPump?'未抄錄':'');
     const head=`<div class="bc-head ${l}"><span class="who"><span class="wcode">${esc(p.code)}</span><span class="wname">${esc(maskName(p.name))}</span><span class="wage">${p.age}${SEX_EN[p.sex]||p.sex}</span></span><button class="bc-edit" aria-label="編輯 ${esc(p.code)}">${PENCIL}編輯</button></div>`;
     if(dense){
@@ -1703,16 +1762,16 @@ function render(){const g=$('grid');g.innerHTML='';const cnt={red:0,yellow:0,sta
     card.querySelector('.bc-head').onclick=e=>{if(e.target.closest('.bc-edit'))openUnit(p.id);else openInfo(p.id)};
     card.querySelector('.bc-body').onclick=()=>openDetail(p.id);
     g.appendChild(card)});
-  if(!list.length)g.innerHTML='<div class="emptymsg">此篩選條件下沒有病人</div>';
+  if(!list.length)g.insertAdjacentHTML('beforeend','<div class="emptymsg">此篩選條件下沒有病人<br><button class="chip" onclick="clearFilters()">清除篩選</button></div>');
   $('c-red').textContent=cnt.red;$('c-yel').textContent=cnt.yellow;$('c-sta').textContent=cnt.stale;$('c-grn').textContent=cnt.green;$('c-safe').textContent=cnt.safe;$('l-safe').hidden=!cnt.safe&&!flt.lights.has('safe')}
 
 /* ═════════ 詳情浮動卡:趨勢圖(可切窗 / 刻度)+ 事件層 + 按壓條 + KPI 三層 ═════════ */
 let win=1440,tick=null,chartOffset=0,curEvts=[],tipEvt=null,advOpen=false;
 const WINS=[{m:240,l:'4h',off:30,tk:30},{m:720,l:'12h',off:60,tk:60},{m:1440,l:'24h',off:120,tk:120},{m:4320,l:'72h',off:360,tk:360},{m:0,l:'全程',off:120,tk:0}];
-function openDetail(id){document.body.classList.add('dopen');curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;$('fab').hidden=true;
+function openDetail(id){document.body.classList.add('dopen');curPid=id;chartOffset=0;hideTip();drawDetail();$('detail-ov').hidden=false;document.querySelector('#detail-ov .detail-card').scrollTop=0;$('detail-ov').scrollTop=0;$('fab').hidden=true;
   $('btn-visit').hidden=!canWrite();$('btn-quick').hidden=!canAssess();$('btn-close').hidden=!canWrite();$('btn-more').hidden=!canWrite();$('more-row').hidden=true;$('btn-more').setAttribute('aria-expanded','false');$('detail-btns').hidden=!canAssess()}
 function toggleMore(){const r=$('more-row'),o=r.hidden;r.hidden=!o;$('btn-more').setAttribute('aria-expanded',o);$('btn-more').classList.toggle('on',o)}
-function closeDetail(){document.body.classList.remove('dopen');const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on'))$('fab').hidden=false}
+function closeDetail(){document.body.classList.remove('dopen');const ov=$('detail-ov');if(!ov||ov.hidden)return;ov.hidden=true;hideTip();if($('scr-dash').classList.contains('on')){$('fab').hidden=false;flashSeen()}}
 function setWin(m){win=m;tick=null;chartOffset=0;hideTip();drawDetail()}
 function setTick(v){tick=v?+v:null;drawDetail()}
 function winMin(){if(win)return win;const p=byId(curPid);const st=Math.min(...p.mods.map(m=>m.start));return Math.max(240,Math.ceil((now()-st)/HR/6)*6*60+120)}
@@ -1749,7 +1808,7 @@ function drawDetail(){
   const evts=p.evs.filter(e=>e.type==='EVT'&&e.t>=wStart&&e.t<=wEnd).sort((a,b)=>a.t-b.t);curEvts=evts;
   const lanes=[];let boxes='';
   const openS=new Set(openSafety(p).map(e=>e.t));
-  evts.forEach((e,i)=>{const x=X(e.t),col=CAT[e.cat].ch;const raw=String(e.tag);const acked=e.cat==='S'&&ackOf(p,e);const label=e.cat+(acked?'✓':'')+' '+(raw.length>7?raw.slice(0,6)+'…':raw);const alarm=e.cat==='S'&&openS.has(e.t)&&!p.closed;const w=Math.max(34,Math.min(78,label.length*6.4+10));
+  evts.forEach((e,i)=>{const x=X(e.t),col=CAT[e.cat].ch;const raw=String(e.tag);const acked=e.cat==='S'&&ackOf(p,e);const label=e.cat+(acked||e.grade===0?'✓':'')+' '+(raw.length>7?raw.slice(0,6)+'…':raw);const alarm=e.cat==='S'&&openS.has(e.t)&&!p.closed;const w=Math.max(34,Math.min(78,label.length*6.4+10));
     let lane=lanes.findIndex(rx=>x-w/2-rx>3);if(lane<0){lane=lanes.length;lanes.push(x+w/2)}else lanes[lane]=x+w/2;if(lane>2)lane=2;
     const by=2+lane*21;
     out+=`<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${by+18}" y2="${PB}" stroke="${col}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".85"/>`;
@@ -1838,12 +1897,15 @@ function closeKpi(){const o=$('kpi-ov');if(o)o.hidden=true}
 /* ═════════ 資訊三分頁 ═════════ */
 function swTab(t){['pt','mod','pa'].forEach(k=>{$('tab-'+k).classList.toggle('on',k===t);$('pane-'+k).hidden=k!==t});dermOn=false;$('pane-derm').hidden=true;$('bodybox').hidden=false;$('sw-derm').textContent='皮節模式'}
 const kv=(k,v,warn)=>`<div><span class="k">${k}</span><span class="v${warn?' warn':''}">${v==null||v===''?'--':esc(String(v))}</span></div>`;
+/* 病人識別列:可寫入的角色顯示全名(D15 操作情境),唯讀角色依遮蔽設定 */
+const idName=p=>canWrite()?p.name:maskName(p.name);
 function openInfo(id){curPid=id;const p=byId(id);
-  $('kv-basic').innerHTML=kv('姓名',maskName(p.name))+kv('病歷號',p.mrn)+kv('床號(樓層棟別-床)',p.code)+kv('年齡 / 性別',`${p.age} / ${p.sex}`)+kv('身高 / 體重',p.ht?`${p.ht} cm / ${p.wt} kg`:'--')+kv('BMI',p.ht?(p.wt/((p.ht/100)**2)).toFixed(1):'--')+kv('當科 / 主治',`${p.dept} / ${p.doc}`)+kv('開刀醫師',p.surgeon);
+  $('i-id').innerHTML=`<b>${esc(p.code)}</b><span class="nm">${esc(idName(p))}</span><span>${p.age} ${esc(p.sex||'')}</span>${safetyActive(p)?`<span class="al">🚨 ${esc(openSafety(p).slice(-1)[0].tag)}</span>`:''}`;
+  $('kv-basic').innerHTML=kv('姓名',idName(p))+kv('病歷號',p.mrn)+kv('床號(樓層棟別-床)',p.code)+kv('年齡 / 性別',`${p.age} / ${p.sex}`)+kv('身高 / 體重',p.ht?`${p.ht} cm / ${p.wt} kg`:'--')+kv('BMI',p.ht?(p.wt/((p.ht/100)**2)).toFixed(1):'--')+kv('當科 / 主治',`${p.dept} / ${p.doc}`)+kv('開刀醫師',p.surgeon);
   $('kv-surg').innerHTML=kv('術式',p.surg)+kv('手術分類',`${p.scat}. ${SCAT[p.scat]}`)+kv('手術時間',mdhm(now()-p.opH*HR))+kv('POD',`POD${podOf(p)}`)+kv('麻醉方式',p.anes)+kv('ASA',p.asa);
   $('kv-risk').innerHTML=kv('過敏',p.allergy,p.allergy&&p.allergy!=='無')+kv('Cr / eGFR',`${p.cr} / ${p.egfr}`,p.egfr<60)+kv('肝功能',p.liver)+kv('OSA / STOP-BANG',p.osa,/高|OSA/.test(p.osa||''))+kv('抗凝血劑(導管移除時機)',p.anticoag,p.anticoag&&p.anticoag!=='無')+kv('PLT / INR',`${p.plt} / ${p.inr}`)+kv('Hb',p.hb,p.hb<10)+kv('慢性鴉片類',/tramadol|opioid/i.test(p.hand||'')?'有':'無');
-  const v=p.vit,poss=latestField(p,'poss');$('kv-vit').innerHTML=kv('RR',v.rr,v.rr<ALERT.rrLow)+kv('SpO2',v.spo2!==''?v.spo2+'%':'',v.spo2<ALERT.spo2Low)+kv('HR / BP',`${v.hr} / ${v.bp}`)+kv('Temp',v.temp!==''?v.temp+' °C':'',v.temp>=38)+kv('護理 NRS',v.nurseNrs)+kv('排尿 / 排氣',`${v.urine} / ${v.gas}`)+kv('下床',v.amb)+kv('鎮靜分數',poss,poss>=2);
-  const rk=[];if(p.allergy&&p.allergy!=='無')rk.push('過敏 '+p.allergy);if(/高|OSA/.test(p.osa||''))rk.push(p.osa);if(p.anticoag&&p.anticoag!=='無')rk.push('抗凝血 '+p.anticoag);if(p.egfr<60)rk.push('eGFR '+p.egfr);if(p.hb<10)rk.push('Hb '+p.hb);if(/tramadol|opioid/i.test(p.hand||''))rk.push('慢性鴉片類');if(v.rr<ALERT.rrLow)rk.push('RR '+v.rr);if(v.spo2!==''&&v.spo2<ALERT.spo2Low)rk.push('SpO2 '+v.spo2+'%');
+  const v=p.vit,poss=latestField(p,'poss');$('kv-vit').innerHTML=kv('RR',vitTxt(p,'rr'),vitLow(p,'rr',ALERT.rrLow))+kv('SpO2',vitTxt(p,'spo2','%'),vitLow(p,'spo2',ALERT.spo2Low))+kv('HR / BP',`${v.hr} / ${v.bp}`)+kv('Temp',v.temp!==''?v.temp+' °C':'',v.temp>=38)+kv('護理 NRS',v.nurseNrs)+kv('排尿 / 排氣',`${v.urine} / ${v.gas}`)+kv('下床',v.amb)+kv('鎮靜分數',poss,poss>=2);
+  const rk=[];if(p.allergy&&p.allergy!=='無')rk.push('過敏 '+p.allergy);if(/高|OSA/.test(p.osa||''))rk.push(p.osa);if(p.anticoag&&p.anticoag!=='無')rk.push('抗凝血 '+p.anticoag);if(p.egfr<60)rk.push('eGFR '+p.egfr);if(p.hb<10)rk.push('Hb '+p.hb);if(/tramadol|opioid/i.test(p.hand||''))rk.push('慢性鴉片類');if(vitLow(p,'rr',ALERT.rrLow))rk.push('RR '+vitNow(p,'rr').v);if(vitLow(p,'spo2',ALERT.spo2Low))rk.push('SpO2 '+vitNow(p,'spo2').v+'%');
   $('i-risk').hidden=!rk.length;$('i-risk').innerHTML=rk.length?`<b>⚠ 風險摘要</b>${rk.map(x=>`<span>${esc(String(x))}</span>`).join('')}`:'';
   $('kv-consent').innerHTML=kv('電子同意書',p.consent?'已簽':'未簽')+kv('一日止痛',p.oneDay?'是':'否(定義 ❓)')+kv('QR 綁定','已列印')+kv('建立模組數',p.mods.length);$('i-hand').value=p.hand||'';
   drawMods(p);drawAssess(p);swTab('pt');go('scr-info')}
@@ -1857,8 +1919,8 @@ function saveMods(){const p=byId(curPid);if(!canWrite()){toast('info','此角色
   p.mods.forEach(m=>{if(!MODT[m.type].pump||m.type==='cNB')return;['C','B','L','U'].forEach(k=>{const el=$(`mod${m.id}-${k}`);if(!el)return;const v=parseFloat(el.value);if(!isNaN(v)&&v!==m[k]){p.evs.push({t:now(),type:'EVT',cat:'M',tag:`${k}${m[k]}→${v}`,text:`${modLabel(m)} ${k} ${m[k]} → ${v}(資訊分頁修改)`});msg.push(`${k}${m[k]}→${v}`);m[k]=v}})});
   toast('ok',msg.length?`✅ 參數異動已寫入 M 事件:${msg.join('、')}`:'✅ 已儲存(無異動)');render();drawMods(p)}
 let dermOn=false;
-function drawAssess(p){const ls=lastScore(p);const poss=latestField(p,'poss');const rr=ls&&ls.rr!=null?ls.rr:p.vit.rr;
-  $('kv-quant').innerHTML=kv('NRS 休息 / 活動',ls?`${ls.rest} / ${ls.move!=null?ls.move:'--'}`:'--',ls&&ls.rest>=ALERT.nrsYel)+kv('深呼吸 / 咳嗽痛',ls&&ls.cough!=null?ls.cough:'--')+kv('FAS',latestField(p,'fas'))+kv('POSS',poss,poss>=2)+kv('RR',rr,rr!==''&&rr<ALERT.rrLow)+kv('滿意度',SAT[latestField(p,'sat')]||'--')+kv('最近評估',ls?`${mdhm(ls.t)} · ${ls.src}`:'--')+kv('替代量表','FACES / VRS / CPOT(依需要)');
+function drawAssess(p){const ls=lastScore(p);const poss=latestField(p,'poss');
+  $('kv-quant').innerHTML=kv('NRS 休息 / 活動',ls?`${ls.rest} / ${ls.move!=null?ls.move:'--'}`:'--',ls&&ls.rest>=ALERT.nrsYel)+kv('深呼吸 / 咳嗽痛',ls&&ls.cough!=null?ls.cough:'--')+kv('FAS',latestField(p,'fas'))+kv('POSS',poss,poss>=2)+kv('RR',vitTxt(p,'rr'),vitLow(p,'rr',ALERT.rrLow))+kv('滿意度',SAT[latestField(p,'sat')]||'--')+kv('最近評估',ls?`${mdhm(ls.t)} · ${ls.src}`:'--')+kv('替代量表','FACES / VRS / CPOT(依需要)');
   mpWidget('mpfig','i-mp',p.mp||[5,5,5,5]);
   $('qualbox').innerHTML=Object.entries(QUAL).map(([g,arr])=>`<div class="chipgrp"><div class="gl">${g} <span style="font-weight:600">· ${QUAL_HINT[g]}</span></div><div class="qchips">${arr.map(q=>`<button type="button" class="qchip sm${(p.qual||[]).includes(q)?' on':''}" onclick="toggleQual('${q}',this)">${q}</button>`).join('')}</div></div>`).join('')
    +`<div class="chipgrp"><div class="gl">全域屬性</div><div class="qchips"><button type="button" class="qchip sm${p.incision!=='off'?' on':''}" onclick="pAttr('incision','on')">切口處</button><button type="button" class="qchip sm${p.incision==='off'?' on':''}" onclick="pAttr('incision','off')">切口以外</button><button type="button" class="qchip sm${p.depth==='deep'?' on':''}" onclick="pAttr('depth','deep')">深部</button><button type="button" class="qchip sm${p.depth!=='deep'?' on':''}" onclick="pAttr('depth','sup')">表淺</button></div></div>`;
@@ -1953,15 +2015,16 @@ function formSeg(n){fSeg=n;document.querySelectorAll('#scr-form .fsec[data-seg]'
   const o=segOrder(),last=o[o.length-1]===n;$('m-next').hidden=last;if(!last)$('m-next').textContent=`下一段:${SEG_ZH[segNext()]} ›`;$('m-next').title=`下一段:${SEG_ZH[segNext()]}`;
   const bar=$('m-segbar');if(bar.getBoundingClientRect().top<0)bar.scrollIntoView({block:'start'})}
 function pickSat(btn){document.querySelectorAll('#m-sat .qchip').forEach(b=>b.classList.toggle('on',b===btn))}
-function submitVisit(){const p=byId(curPid);const t0=now();const msg=[],crit=[];
+function submitVisit(){const p=byId(curPid);const t0=now()-20;   /* 同一次送出的多筆事件依序 +1 ms,起點往前 20 ms,確保都 ≤ 現在、燈號立刻算到(R1) */
+  const msg=[],crit=[];
   if(fRest==null){formSeg(1);toast('info','請至少評估 NRS 休息(第 1 段)');return}
   const satBtn=document.querySelector('#m-sat .qchip.on');const sat=satBtn?satBtn.dataset.s:null;
   const poss=$('m-poss').value===''?null:+$('m-poss').value,rr=$('m-rr').value===''?null:+$('m-rr').value;
   const score={t:t0,type:'SCORE',rest:fRest,move:fMove,src:'APS',mp:mpRead('m-mp')};if(fCough!=null)score.cough=fCough;if($('m-fas').value)score.fas=$('m-fas').value;if(poss!=null)score.poss=poss;if(rr!=null)score.rr=rr;if(sat)score.sat=sat;
-  p.evs.push(score);p.mp=score.mp;if(sat)p.sat=sat;if(score.fas)p.fas=score.fas;if(poss!=null)p.poss=poss;if(rr!=null)p.vit.rr=rr;msg.push(`NRS ${fRest}/${fMove==null?'-':fMove}`);
+  p.evs.push(score);p.mp=score.mp;if(sat)p.sat=sat;if(score.fas)p.fas=score.fas;if(poss!=null)p.poss=poss;msg.push(`NRS ${fRest}/${fMove==null?'-':fMove}`);
   p.evs.push({t:t0+1,type:'EVT',cat:'F',tag:'訪視',text:'APS 訪視紀錄'+($('m-note').value?':'+$('m-note').value:'')});
   if((rr!=null&&rr<ALERT.rrLow)||(poss!=null&&poss>=ALERT.possHigh)){const tag=`RR ${rr==null?'-':rr} / POSS ${poss==null?'-':poss}`;p.evs.push({t:t0+2,type:'EVT',cat:'S',tag,text:'訪視發現呼吸抑制 / 過度鎮靜徵象',grade:3});crit.push(tag)}
-  [['m-nau','噁心'],['m-vom','嘔吐'],['m-diz','暈眩'],['m-itc','搔癢']].forEach(([id,tag])=>{const g=+$(id).value;if(g>0){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag,text:`${tag} ${GRADE[g]}`,grade:g});msg.push(`${tag}${g}`)}});
+  [['m-nau','噁心'],['m-vom','嘔吐'],['m-diz','暈眩'],['m-itc','搔癢']].forEach(([id,tag])=>{const g=+$(id).value;if(g>0){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag,text:`${tag} ${GRADE[g]}`,grade:g});msg.push(`${tag}${g}`)}else if(sfxNow(p)[tag]){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag,text:`${tag}:本次評估 0(無)`,grade:0});msg.push(`${tag}0`)}});
   if($('m-uri').value==='滯留'){p.evs.push({t:t0+3,type:'EVT',cat:'C',tag:'尿滯留',text:'排尿:滯留',grade:2});msg.push('尿滯留')}
   if($('m-numb').checked)p.evs.push({t:t0+3,type:'EVT',cat:'C',tag:'麻木',text:'麻木不適(NB)',grade:1});
   const pm=pumpOf(p);
@@ -1979,7 +2042,7 @@ function submitVisit(){const p=byId(curPid);const t0=now();const msg=[],crit=[];
   p.evs.sort((a,b)=>a.t-b.t);
   toast('ok',`✅ 已記錄 ${p.code} ${msg.join('、')}(示範:正式版寫入 Events 清單 append-only,作廢以 IsVoid)`);
   if(crit.length)teams('crit',`🚨 安全事件 ${p.code} (${esc(p.name)}) ${crit.join(' ')}:呼吸抑制 / 過度鎮靜,請立即床邊評估。`);
-  render();if($('m-remove').checked){openUnit(p.id,true);return}go('scr-dash')}
+  if($('m-remove').checked){openUnit(p.id,true);return}if(crit.length)dashY=0;go('scr-dash')}
 
 /* ═════════ 快速評估(詳情卡內,取代卡片大按鈕) ═════════ */
 let qRest=null,qMove=null,qSym=null;
@@ -1987,7 +2050,7 @@ function openQuick(id){if(!canAssess()){toast('info','當科主治為唯讀');re
   qRest=qMove=null;qSym=null;buildScale('q-rest','q-restval',null,v=>qRest=v);buildScale('q-move','q-moveval',null,v=>qMove=v);$('q-restval').textContent='未評估';$('q-moveval').textContent='未評估';
   $('q-sym').innerHTML=['無',...SYMS].map(s=>`<button type="button" class="qchip sm${s==='無'?' on':''}" onclick="pickQ(this,'${s}')">${s}</button>`).join('');go('scr-quick')}
 function pickQ(btn,s){qSym=s==='無'?null:s;document.querySelectorAll('#q-sym .qchip').forEach(b=>b.classList.toggle('on',b===btn))}
-function submitQuick(){if(qRest==null){toast('info','請評估 NRS 休息');return}const p=byId(curPid);const t0=now();p.evs.push({t:t0,type:'SCORE',rest:qRest,move:qMove,src:ROLE==='WARD'?'病房':'APS'});
+function submitQuick(){if(qRest==null){toast('info','請評估 NRS 休息');return}const p=byId(curPid);const t0=now()-20;p.evs.push({t:t0,type:'SCORE',rest:qRest,move:qMove,src:ROLE==='WARD'?'病房':'APS'});
   if(qSym)p.evs.push({t:t0+1,type:'EVT',cat:'C',tag:qSym,text:'快速評估:'+qSym,grade:1});
   toast('ok',`✅ ${p.code} 快速評估 NRS ${qRest}/${qMove==null?'-':qMove}${qSym?' · '+qSym:''} 已記錄`);render();go('scr-dash')}
 
@@ -2021,7 +2084,7 @@ function ptPick(key,v,btn){pt[key]=v;btn.parentElement.querySelectorAll('.qchip'
 function ptSiteIds(){const g=PT_GROUPS.find(x=>x.g===pt.g);if(!g)return[];const sides=pt.side==='B'?['R','L']:pt.side?[pt.side]:['R'];
   const subs=[...pt.subs].map(i=>g.subs[i]);const src=subs.length?subs:[{ids:[...new Set(g.ids.map(id=>id.replace(/_(R|L)$/,'')))],noSide:false}];
   const out=new Set();src.forEach(s=>s.ids.forEach(id=>{const r=REG_BY[id];if(r&&r.side&&!s.noSide)sides.forEach(sd=>out.add(id+'_'+sd));else out.add(id)}));return [...out]}
-function submitPatient(){if(pt.rest==null){toast('info','「疼痛分數」為必答題');return}const p=byId(pt.pid),t0=now();
+function submitPatient(){if(pt.rest==null){toast('info','「疼痛分數」為必答題');return}const p=byId(pt.pid),t0=now()-20;
   const syms=[...document.querySelectorAll('#pt-sym input:checked')].map(b=>b.value);const sites=ptSiteIds();
   p.evs.push({t:t0,type:'SCORE',rest:pt.rest,move:pt.move,src:'QR',sites,qual:[...pt.qual],who:pt.who});
   sites.forEach(id=>{p.site[id]=pt.rest});if(pt.qual.size)p.qual=[...new Set([...(p.qual||[]),...pt.qual])];
@@ -2049,17 +2112,30 @@ function openUnit(id,toClose){if(!canWrite()){toast('info','此角色無登錄 /
   closeArmed=false;$('closebox').hidden=true;$('bd-clear').classList.remove('armed');$('bd-clear').hidden=isNew;$('bd-clear-lab').textContent='結案(幫浦移除 / 阻斷結案)';$('u-save').textContent='儲存變更';
   go('scr-unit');if(toClose)armClose()}
 function armClose(){const p=byId(curPid);if(!closeArmed){closeArmed=true;$('bd-clear').classList.add('armed');$('bd-clear-lab').textContent='再點一次確認進入結案';return}
+  const os=openSafety(p);$('cs-box').hidden=!os.length;$('c-safewhy').value='';if(os.length)$('cs-txt').textContent=`🚨 還有未解除的安全事件:${os.map(e=>e.tag+' '+hm(e.t)).join('、')}`;
   const pm=pumpOf(p);$('closebox').hidden=false;$('close-h').textContent=pm?'幫浦移除 → 結案':'阻斷結案';$('c-time').value=mdhm(now());
   if(pm){const r=reads(p,0).slice(-1)[0];$('c-l1').textContent='總消耗 mL(濃度確認後加 mg/mcg)';$('c-v1').value=r?r.total+' mL':'--'}else{$('c-l1').textContent='阻斷時效';$('c-v1').value=KPI.NB1.fmt(KPI.NB1.val(p,now()),p,now())}
   $('c-sat').value=p.sat||'G';$('c-po').value='';$('c-se').value=Object.entries(sfxGrades(p,48)).map(([k,v])=>`${k} ${v} 級`).join('、');$('u-save').textContent='確認結案';$('bd-clear-lab').textContent='已進入結案流程';setTimeout(()=>$('closebox').scrollIntoView({behavior:'smooth',block:'center'}),50)}
+function closeGoAck(){const id=curPid,e=openSafety(byId(id)).slice(-1)[0];go('scr-dash');openDetail(id);if(e)openAck(e.t)}
 function saveUnit(){const n=$('u-name').value.trim();if(!n){toast('info','請輸入姓名');return}
   if(curPid==null){const fl=$('u-ward').value.trim()||'?',bl=$('u-bld').value,bd=$('u-bed').value.trim()||'?';const p={id:NEXT_ID++,code:`${fl}${bl}-${bd}`,bld:bl,ward:fl+bl,floor:fl,bed:bd,name:n,mrn:$('u-mrn').value,age:'--',sex:'',ht:0,wt:0,dept:$('u-dept').value,doc:$('u-doc').value,surgeon:$('u-doc').value,surg:$('u-surg').value||'(待填)',scat:+$('u-scat').value,opH:0,anes:'',asa:'',allergy:'待 HIS',cr:'',egfr:'',liver:'',osa:'',anticoag:'',plt:'',inr:'',hb:'',vit:{rr:'',spo2:'',hr:'',bp:'',temp:'',nurseNrs:'',urine:'',gas:'',amb:''},consent:false,oneDay:false,hand:'',fas:null,poss:null,mp:[5,5,5,5],sat:null,qual:[],site:{},closed:false,mods:[],evs:[]};
     const t=$('u-modt').value;const m=t==='NB'?{type:'NB',block:'RSB',side:'Bil',recipe:'[待填]',start:now(),place:'',by:''}:t==='cNB'?{type:'cNB',block:'ESP',side:'R',recipe:'Cont R0.2%@6',C:6,B:0,L:0,U:0,start:now(),by:''}:{type:t,drug:t==='PCEA'?'E':'F',mode:'PCA',C:0,B:1,L:8,U:12,start:now(),by:''};m.id=0;p.mods.push(m);
     p.evs.push({t:now(),type:'EVT',cat:'F',tag:'登錄',text:'病人登錄,一人一 QR 綁定列印'});P.push(p);toast('ok',`✅ 已登錄 ${p.code} ${n}(示範:正式版寫入 Patients / Modalities 並產生一人一 QR)`);render();go('scr-dash');return}
   const p=byId(curPid);
-  if(closeArmed&&!$('closebox').hidden){p.closed=true;p.evs.push({t:now(),type:'EVT',cat:'F',tag:'結案',text:`${$('close-h').textContent}:${$('c-why').value};滿意度 ${$('c-sat').value};${$('c-po').value}`});toast('ok',`🗂 ${p.code} 已結案(示範:正式版寫入結案欄位與登出紀錄,卡片移出儀表板;事件表不刪除)`);render();go('scr-dash');return}
+  if(closeArmed&&!$('closebox').hidden){const os=openSafety(p),sw=$('c-safewhy').value.trim();
+    if(os.length&&!sw){toast('info','安全事件還沒解除:請先解除,或寫下直接結案的理由');$('c-safewhy').focus();return}
+    p.closed=true;p.closedAt=now();logEvt(p,{t:now(),type:'EVT',cat:'F',tag:'結案',text:[`${$('close-h').textContent}:${$('c-why').value}`,`滿意度 ${$('c-sat').value}`,$('c-po').value,os.length?`安全事件未解除即結案(${os.map(e=>e.tag).join('、')}),理由:${sw}`:''].filter(Boolean).join(';')});
+    toast('ok',`🗂 ${p.code} 已結案。要找回:篩選 → 最近結案`);buildFilters();go('scr-dash');return}
   p.name=n;p.mrn=$('u-mrn').value;p.bld=$('u-bld').value;p.floor=$('u-ward').value.trim();p.ward=p.floor+p.bld;p.bed=$('u-bed').value.trim();p.code=`${p.floor}${p.bld}-${p.bed}`;p.dept=$('u-dept').value;p.doc=$('u-doc').value;p.surg=$('u-surg').value;p.scat=+$('u-scat').value;
   toast('ok',`✅ ${p.code} 病人資料已更新`);render();go('scr-dash')}
+
+/* 最近結案:查看與復原(事件表不動,復原另寫一筆 F 事件) */
+function openRecent(){const L=P.filter(p=>p.closed).sort((a,b)=>b.closedAt-a.closedAt);
+  $('recent-list').innerHTML=L.length?L.map(p=>{const e=p.evs.filter(x=>x.tag==='結案').slice(-1)[0];return `<div class="rcrow"><div><b>${esc(p.code)}</b> ${esc(p.name)} · ${mdhm(p.closedAt)}${openSafety(p).length?' <span class="badge s">🚨 未解除</span>':''}<div class="rctx">${esc(e?e.text:'')}</div></div><button class="btn ghost" onclick="reopenPt(${p.id})">復原</button></div>`}).join(''):'<div class="rctx">目前沒有結案病人</div>';
+  $('recent-ov').hidden=false}
+function closeRecent(){$('recent-ov').hidden=true}
+function reopenPt(id){const p=byId(id);if(!p||!canWrite())return;const dup=P.find(x=>!x.closed&&x.code===p.code);if(dup){toast('info',`${p.code} 目前已有其他病人,請先改床號`);return}
+  p.closed=false;logEvt(p,{t:now(),type:'EVT',cat:'F',tag:'復原結案',text:'結案後復原,回到儀表板'});curPid=id;closeRecent();buildFilters();render();flashSeen();toast('ok',`${p.code} 已復原,回到首頁`)}
 
 /* ═════════ 自動刷新與推播模擬(正式版:事件驅動 + 15 分鐘後備掃描) ═════════ */
 setInterval(()=>{if(!$('scr-dash').classList.contains('on')&&$('detail-ov').hidden)return;
@@ -2070,7 +2146,7 @@ setInterval(()=>{if(!$('scr-dash').classList.contains('on')&&$('detail-ov').hidd
     p.evs.push({t:now(),type:'SCORE',rest:s,move:Math.min(10,s+2),src:'QR'});render();if(onDetail)drawDetail();
     toast('info',`📥 病人回報:${p.code} 休息 NRS ${s}`,2500);
     if(s>=ALERT.nrsRed)setTimeout(()=>teams('warn',`🟠 疼痛未控:${p.code} (${esc(maskName(p.name))}) 休息痛 ${s},持續超過 ${ALERT.persistMin} 分(示範)。`),1200)}
-  else if(r<0.78){const p=pick();const rr=14+Math.floor(Math.random()*6);p.vit.rr=rr;p.vit.spo2=94+Math.floor(Math.random()*4);toast('info',`🔄 HIS 生命徵象同步:${p.code} RR ${rr} · SpO2 ${p.vit.spo2}%`,2500)}
+  else if(r<0.78){const p=pick();const rr=14+Math.floor(Math.random()*6);p.vit.rr=rr;p.vit.spo2=94+Math.floor(Math.random()*4);p.vit.t=now();toast('info',`🔄 HIS 生命徵象同步:${p.code} RR ${rr} · SpO2 ${p.vit.spo2}%`,2500)}
   else if(r<0.84){const p=pick();if(!pumpOf(p))return;p.evs.push({t:now(),type:'EVT',cat:'E',tag:'幫浦阻塞',text:'幫浦阻塞警報(病房回報)'});render();if(onDetail)drawDetail();teams('warn',`🟠 設備:${p.code} 幫浦阻塞警報,請檢查管路。`)}
 },40000);
 
