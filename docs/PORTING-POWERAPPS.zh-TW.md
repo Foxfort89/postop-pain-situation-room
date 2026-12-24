@@ -12,7 +12,7 @@
 4. **HIS 先唯讀、先小範圍**:第一階段只要床位、姓名、手術、主治。資訊室給不了時,全部欄位都能手填,App 照常運作。
 5. **先花半天做真機測試**(第 9 節),過了再建其餘畫面。
 6. **App 與 Teams 提醒都不能取代電話與呼叫鈴**:手機鎖屏、關通知或 App 沒開時,🚨 可能不響(第 5、7 節)。
-7. 本檔還有 3 件事要您決定,列在第 13 節。
+7. 本檔還有 2 件事要您決定,列在第 13 節。
 
 ## 2. 怎麼做出 .msapp
 
@@ -30,7 +30,7 @@
 原則沿用已定案的 D4、D10、D17:首頁只讀 `Census`;`Events` 只新增、用 `IsVoid` 作廢;短期用 SharePoint。
 
 ### Patients(一位一列)
-`PatientKey`(索引)、`MRN`、`FullName`、`BirthYear`、`Sex`、`BedCode`(如 8H-122)、`Bld`、`Ward`(索引)、`Dept`、`AttendingEmail`(索引)、`SurgeonName`、`Surgery`、`SurgCat`、`OpTime`、`Anes`、`ASA`、`Allergy`、`Cr`、`eGFR`、`Liver`、`OSA`、`Anticoag`、`PLT`、`INR`、`Hb`、`ChronicOpioid`、`HandoverNote`、`ConsentSigned`、`Height`、`Weight`、`OneDay`、`PainSites`、`Qualities`、`Incision`、`PainDepth`、`IsClosed`(索引)、`ClosedAt`、`HisSyncedAt`
+`PatientKey`(索引)、`MRN`、`FullName`、`BirthYear`、`Sex`、`BedCode`(如 8H-122)、`Bld`、`Ward`(索引)、`Dept`、`AttendingEmail`(索引)、`SurgeonName`、`Surgery`、`SurgCat`、`OpTime`、`Anes`、`ASA`、`Allergy`、`Cr`、`eGFR`、`Liver`、`OSA`、`Anticoag`、`PLT`、`INR`、`Hb`、`ChronicOpioid`、`HandoverNote`、`ConsentSigned`、`QrVersion`(PCA 版 / 神經阻斷版)、`QrIssuedAt`、`Height`、`Weight`、`OneDay`、`PainSites`、`Qualities`、`Incision`、`PainDepth`、`IsClosed`(索引)、`ClosedAt`、`HisSyncedAt`
 
 HIS 第二階段再加:`HisRR`、`HisSpO2`、`HisHR`、`HisBP`、`HisTemp`、`HisVitalAt`(測量時間)、`LabAt`(檢驗時間)。畫面取 HIS、訪視、複評中時間最新的一筆。
 
@@ -142,15 +142,15 @@ HIS 第二階段再加:`HisRR`、`HisSpO2`、`HisHR`、`HisBP`、`HisTemp`、`Hi
 | 2 | 活動時幾分 | 選擇題 0–10 | NrsMove |
 | 3 | 主要疼痛部位 → 哪一側 → 細部 | 圖片選項 + 分支(只能往後跳)🔶 | 同一筆 SCORE 的 `PainSites` |
 | 4–5 | 其他部位、疼痛感覺 | 複選 | 同一筆 SCORE 的 `OtherSites`、`Qualities` |
-| 6 | 其他不適(含想睡;耳鳴、金屬味、口周麻的問法見表下) | 複選 | 每項一筆 C;自覺徵兆照現行規則 |
-| 7 | 按了幫浦還是痛 | 選擇;加一個選項「我沒有幫浦」,選它不寫事件 | C |
+| 6 | 其他不適(含想睡;**神經阻斷版**加問耳鳴、金屬味、口周麻) | 複選 | 每項一筆 C;自覺徵兆照現行規則 |
+| 7 | 按了幫浦還是痛 | 選擇;神經阻斷版加一個選項「我沒有幫浦」,選它不寫事件 | C |
 | 8 | 需要醫護來看我 | 選擇 | C「病人呼叫」→ 🟠 |
 | 9 | 填寫者 | 本人 / 家屬 | 這次每一筆的 `Source`(本人 → 病人;家屬 → 家屬) |
 | 10 | 病人代碼 | 由 QR 預填 | PatientKey |
 
-- **耳鳴、金屬味、口周麻怎麼問,請您選**:Forms 的分支只看填寫者的答案 🔶,不知道誰有神經阻斷,做不到「有 NB 才加問」。
-  - 甲 💡 **一份問卷,三項人人都看得到**,F1 再查 `Modalities`:有 NB / cNB 的照現行規則發 🔴。中途加做阻斷也不會漏問。沒有 NB 的人勾了,只記 C 還是也發 🔴,請您決定。
-  - 乙 做「PCA 版」和「神經阻斷版」兩份,依模組印 QR,F1 要兩個觸發。中途加做阻斷**必須重印 QR 並收回舊的**,否則會漏問。
+- **分兩份問卷(2026-12-24 定)**:「PCA 版」不問耳鳴、金屬味、口周麻;「神經阻斷版」加問這三項。每位病人本來就要一張自己的 QR,App 產生 QR 時依這位的模組自動選版本,不必人工挑;只要有 NB 或 cNB(含同時有 PCA),一律給神經阻斷版。Forms 的分支只看填寫者的答案 🔶,所以不用「一份問卷自動分支」。
+  - **住院中途加做阻斷**:App 在新增模組時跳出「請重印 QR,收回舊的」;F1 收到 PCA 版的回應時查 `Modalities`,這位若已有 NB / cNB,就通知 APS「QR 版本過期,請重印」。舊 QR 沒辦法從系統端單獨作廢 🔶。
+  - PCEA 歸哪一版,等您回答第 37 輪的 R15(PCEA 要不要也問這三項)。
 - 預填的代碼**病人改得到**,也不能隱藏 🔶。流程要核對代碼存在且未結案,對不上就通知 APS,不寫入。代碼用亂碼,**不放病歷號或姓名**。
 - 匿名填寫不能上傳照片 🔶。
 - 頁首固定寫:緊急請按呼叫鈴;幫浦請本人按,家屬不要代按。
@@ -159,7 +159,7 @@ HIS 第二階段再加:`HisRR`、`HisSpO2`、`HisHR`、`HisBP`、`HisTemp`、`Hi
 
 | 流程 | 觸發 | 動作 |
 |---|---|---|
-| F1 病人回報 | Forms 新回應 → 取回應內容 🔶(表單要用**院方公司帳號**建立;群組表單要手動填表單 ID) | 核對代碼 → 寫 Events(S 事件先寫)→ 需要時**新增 `Notifications`** → 更新 Census |
+| F1 病人回報 | Forms 新回應 → 取回應內容 🔶(兩份問卷各一個觸發;表單要用**院方公司帳號**建立;群組表單要手動填表單 ID) | 核對代碼與問卷版本 → 寫 Events(S 事件先寫)→ 需要時**新增 `Notifications`** → 更新 Census |
 | F2 發提醒 | Notifications 新增一筆 | 依 `Level` 與收件欄位發 Teams 卡片,發出後填 `SentAt`;🔴 卡片不放關閉選項(D13) |
 | F3 快照後援 | Events 新增**或修改**(作廢屬於修改) | 重讀這位全部未作廢的事件,重算 Census 並寫入 `KpiSnapshots`;未解除的 🚨、病人呼叫、設備問題不套時間窗;**S 事件若還沒有 `Notifications`,補一列** |
 | F4 定時巡邏 | 每 5–15 分 | 讀一次 `Census`,**不逐位查 `Events`**:①**後備(D1)**:一次查近期的 S 事件,沒有提醒、沒有 `SentAt`,或 Census 沒亮的就補上;②逾期、藥袋將盡,只進清單;③清掉過期的 4 h 統計 |
@@ -258,5 +258,5 @@ SVG 動畫在手機 App 的行為、Timer 最短間隔、下拉更新、震動�
 
 1. **走哪條路線做 .msapp**(第 2 節):💡 A,但要先問資訊室准不准用。
 2. ~~趨勢圖~~ **已定(2026-12-24)**:先照 D5 用控制項自繪;真機測試時加測 SVG 圖片,兩種手機都看得到、點得準,再回來談要不要重議 D5。
-3. **耳鳴、金屬味、口周麻怎麼問**(第 6 節):💡 甲,一份問卷人人都問。沒有神經阻斷的人勾了,只記錄還是也發 🔴,是臨床規則,請您定。
+3. ~~耳鳴、金屬味、口周麻怎麼問~~ **已定(2026-12-24)**:分「PCA 版」「神經阻斷版」兩份,App 產生 QR 時自動選(第 6 節)。
 4. **姓名是否預設遮蔽**(裁決清單 P9,原本就待決)。
