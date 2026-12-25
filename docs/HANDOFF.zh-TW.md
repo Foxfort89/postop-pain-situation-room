@@ -4,7 +4,7 @@
 
 ## 1. 一句話現況
 
-「疼痛戰情室」= 術後 PCA(主)+ 神經阻斷 NB(輔)的 APS 監測 App。目前是**互動示範版 v2.38(假資料 30 位)**,尚未建 Power Apps 正式版。已參加 2026 AI 應用競賽(應用賽-團體組),說明書與決賽海報已完成,比賽已於 11/22 結束(結果未記錄)。
+「疼痛戰情室」= 術後 PCA(主)+ 神經阻斷 NB(輔)的 APS 監測 App。目前是**互動示範版 v2.39(假資料 30 位)**,尚未建 Power Apps 正式版。已參加 2026 AI 應用競賽(應用賽-團體組),說明書與決賽海報已完成,比賽已於 11/22 結束(結果未記錄)。
 
 ## 2. 東西在哪
 
@@ -17,7 +17,7 @@
 | 舊公開位置(已停用) | `Foxfort89/painless-demo` 的 `postop/`(repo 已改私人,不必再更新) |
 | 競賽文件 | `docs/competition/`:說明書 v0.3(docx + md)、決賽海報 A1(png/jpg)、海報原始檔 `poster-src/`、示範截圖 `fig/` |
 | **開發看板 Artifact(先看)** | https://claude.ai/artifact/18wrEDNaN8j53srRuj5uBi — 使用者在此裁決;開工前用 ArtifactData `list` collection `rulings` 讀裁決,完成後回填 `status`(dev / live)並在 `log` 加版本;頁面改版發佈 `docs/board/pain-dev-board.html` 的副本路徑(scratchpad 不存在時先從 repo 複製) |
-| **最新盤點(2026-12-24,v2.31)** | `docs/AUDIT-2026-12-24.zh-TW.md` — 48 項;可直接做的已在 v2.32–v2.38 完成,剩下要使用者決定的列在 DISCUSSION-LOG 第 38 輪與看板「待決定」頁。看板頁面現在是多檔(`docs/board/pain-dev-board.html` = index.html,`docs/board/img/*.jpg` = img/),用 `mcp__claude-artifacts__publish_files` 更新,只改頁面時截圖會保留 |
+| **最新盤點(2026-12-24,v2.31)** | `docs/AUDIT-2026-12-24.zh-TW.md` — 48 項;可直接做的已在 v2.32–v2.39 完成,剩下要使用者決定的列在 DISCUSSION-LOG 第 38 輪與看板「待決定」頁。看板頁面現在是多檔(`docs/board/pain-dev-board.html` = index.html,`docs/board/img/*.jpg` = img/),用 `mcp__claude-artifacts__publish_files` 更新,只改頁面時截圖會保留 |
 | **Power Apps 移植對照** | `docs/PORTING-POWERAPPS.zh-TW.md`(畫面、動畫、清單欄位、Forms、流程、Teams、HIS 12 題、授權、真機測試);改示範版時先看做法能不能搬 |
 | **即時規格 / 裁決清單** | `docs/SPEC-CURRENT.zh-TW.md`(示範版現況)、`docs/RULINGS-2026-12-04.zh-TW.md`(待您裁決) |
 | 規格與詞條 | `docs/PROFILE.zh-TW.md`、`docs/dict/`(科別、NB 術式含四大區塊對應、PCA 配方)、`docs/paper-forms.zh-TW.md` |
@@ -53,7 +53,7 @@
 ## 6. 等使用者決定 / 下一步候選
 
 - **20 題待使用者決定**:看板「待決定」頁(答案存 `rulings/Q-*`),摘要見 DISCUSSION-LOG 第 38 輪。已答兩題:趨勢圖先照 D5,真機測試加測 SVG 後再談;病人問卷分「PCA 版」「神經阻斷版」兩份,產生 QR 時依模組自動選。未回答前不得自行決定。
-- 做到一半:v2.39 = V8 配色字級收斂、B9 深色模式、H9 大螢幕。還沒做:P6 詞條圈選清單;P1–P4 未裁決。
+- v2.39 已完成 V8 配色字級收斂、B9 深色模式、H9 大螢幕。還沒做:P6 詞條圈選清單;P1–P4 未裁決。
 - 下一個實作步驟:資訊室回覆 12 題 + 半天真機測試(移植文件第 8、9 節)→ 建 SharePoint 清單。
 - 臨床待確認:PCA 配方濃度(解鎖 N-D12)、NB 清單圈選與預設配方、PCA 標準組套、PCEA 配方、紙本六個待確認、AQS 權重、科別代碼是否沿用 HIS。
 - 移植限制(已告知使用者):病人問卷正式版走 Microsoft Forms,卡通人體圖等效果無法搬;App 端身體圖在 Power Apps 需改「清單選部位 + 圖片顯示」。

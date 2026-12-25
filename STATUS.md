@@ -17,8 +17,9 @@
 - 🔎 2026-12-24 第 36 輪 **v2.31 完整盤點**(只讀不改):`docs/AUDIT-2026-12-24.zh-TW.md`,48 項已放上開發看板待裁決;建議下一輪先修 R1–R6(安全顯示)。
 - ✅ 2026-12-24 第 37 輪 **v2.32–v2.37**:盤點 48 項中可直接做的全部完成(安全顯示、資料正確、呼叫與提醒、首頁質感、查房與交班);新增 Power Apps 移植對照 `docs/PORTING-POWERAPPS.zh-TW.md`。
 - ✅ 2026-12-25 第 38 輪 **v2.38**:看板 17 項裁決落地(SpO2 與 PCEA 雙腿無力 🔴、Bromage、疼痛提醒合併、資料涵蓋時數、阻斷時間軸、防跌、代按、抗凝血提醒);`docs/verified/` 7 份;看板加「待決定」「真機」兩頁。
+- ✅ 2026-12-25 第 39 輪 **v2.39**:外觀大整理(一張色票、字級 5 級、圓角 3 級、紫色只留給安全事件)、夜班深色模式、平板 4 欄 / 桌機 6 欄。
 - 🔜 下一步(卡在使用者 side):
-  1. 手機實際操作 v2.38(看板「真機」頁);回答看板「待決定」20 題;把移植文件第 8 節 12 題給資訊室
+  1. 手機實際操作 v2.39(看板「真機」頁);回答看板「待決定」20 題;把移植文件第 8 節 12 題給資訊室
   2. 晚點細作:NB 術式圈選、PCA 標準組套、PCEA 配方、紙本六個待確認(`docs/paper-forms.zh-TW.md` §五)
 - 🔜 之後:回頭檢視大分類 → Profile v0.3 → 科部簽核數字 → Phase 0 票(SharePoint 清單 + Forms + Automate + Canvas)
 
@@ -30,7 +31,7 @@
 | 示範版 v2.31 完整盤點(48 項、按鍵規格、提醒分級表) | `docs/AUDIT-2026-12-24.zh-TW.md`(截圖在 `docs/board/img/`) |
 | Power Apps 移植對照(msapp / SharePoint / Forms / Teams / HIS) | `docs/PORTING-POWERAPPS.zh-TW.md` |
 | 本案設定檔草稿 v0.2 | `docs/PROFILE.zh-TW.md` |
-| HTML 示範版 v2.38(假資料,30 位病人) | `demo/index.html`(唯一原始檔);公開網址 https://foxfort89.github.io/postop-pain-situation-room/ (`pwa/`);Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
+| HTML 示範版 v2.39(假資料,30 位病人) | `demo/index.html`(唯一原始檔);公開網址 https://foxfort89.github.io/postop-pain-situation-room/ (`pwa/`);Artifact https://claude.ai/artifact/VN4JvskRS53wETKMLy2G1c |
 | 紙本訪視表轉錄與欄位對應 | `docs/paper-forms.zh-TW.md` |
 | 詞條種子(NB 術式、PCA 配方/組套) | `docs/dict/` |
 | 逐模組討論紀錄(含待答) | `docs/DISCUSSION-LOG.zh-TW.md` |
