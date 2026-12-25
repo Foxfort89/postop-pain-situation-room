@@ -83,6 +83,17 @@ a{color:var(--pri)}
 .ev figure{margin:0}
 .bulk{min-height:44px;width:100%;margin:0 0 10px;border-radius:10px;border:1.5px solid var(--go);background:transparent;color:var(--go);font:inherit;font-weight:700;cursor:pointer}
 .bulk.arm{background:var(--go);color:#fff}
+.tabs button{padding:0 4px;font-size:14px;position:relative}
+.nb{display:inline-block;min-width:20px;margin-left:4px;padding:0 5px;border-radius:10px;background:var(--no);color:#fff;font-size:12px;line-height:20px}.nb:empty{display:none}
+.opts{display:grid;gap:6px}
+.opts button{min-height:48px;padding:8px 12px;text-align:left;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.opts button b{display:block;font-weight:700}.opts button span{display:block;font-size:13px;color:var(--mute)}
+.opts button.on{border-color:var(--go);background:color-mix(in srgb,var(--go) 14%,var(--card))}.opts button.on b::before{content:"✓ "}
+.evd{font-size:13px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px}.evd b{color:var(--ink);font-weight:700}
+.steps{margin:0;padding-left:20px;font-size:14px}.steps li{margin:2px 0}
+.phone{display:grid;grid-template-columns:72px 1fr 1fr;gap:6px;align-items:center;font-size:14px;font-weight:700}
+.phone button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.phone button.ok{background:var(--go);border-color:var(--go);color:#fff}.phone button.bad{background:var(--no);border-color:var(--no);color:#fff}
 </style>
 </head><body>
 
@@ -93,12 +104,24 @@ a{color:var(--pri)}
   <div class="legend" id="legend"></div>
   <div id="dbmsg"></div>
   <div class="tabs" role="tablist">
-    <button role="tab" id="t-rul" aria-selected="true" onclick="tab('rul')">裁決清單</button>
+    <button role="tab" id="t-dec" aria-selected="true" onclick="tab('dec')">待決定<b class="nb" id="nb-dec"></b></button>
+    <button role="tab" id="t-dev" aria-selected="false" onclick="tab('dev')">真機</button>
+    <button role="tab" id="t-rul" aria-selected="false" onclick="tab('rul')">裁決</button>
     <button role="tab" id="t-prog" aria-selected="false" onclick="tab('prog')">進度</button>
-    <button role="tab" id="t-spec" aria-selected="false" onclick="tab('spec')">即時規格</button>
+    <button role="tab" id="t-spec" aria-selected="false" onclick="tab('spec')">規格</button>
   </div>
 
-  <section id="p-rul">
+  <section id="p-dec">
+    <p class="gnote">點一個答案就存好,可以隨時改。拿不定就點「待科部討論」。每題都附查到的文獻;文獻沒答案的,會直接寫沒有。</p>
+    <div id="decs"></div>
+  </section>
+
+  <section id="p-dev" hidden>
+    <p class="gnote">拿真手機照著做,做完點結果。Android 和 iPhone 分開記。有問題的,在備註寫一句看到什麼就好。</p>
+    <div id="devs"></div>
+  </section>
+
+  <section id="p-rul" hidden>
     <div class="fbar" id="fbar"></div>
     <div id="groups"></div>
   </section>
@@ -218,11 +241,11 @@ const ROUNDS=[
  ['1',['A1','A2','A5'],'詳情卡一屏、固定動作列、橫幅精簡'],
  ['2',['A3','A4','B6','B7','B8'],'訪視表分段、資訊頁緊湊、轉場與視覺統一'],
  ["3", ["R1", "R2", "R3", "R4", "R5", "R6", "H1", "D15"], "安全顯示修正:燈要亮、認得出人、不給相反的建議"],
- ["4", ["D16", "R8", "R9", "R10", "R11", "R12", "R13", "R14"], "資料正確:填了要算、漏填要說、記錯能作廢"],
+ ["4", ["R8", "R9", "R10", "R11", "R12", "R13", "R14"], "資料正確:填了要算、漏填要說、記錯能作廢"],
  ["5", ["R7", "C14", "R15", "T1", "T4", "T5", "T6", "T7"], "病人呼叫與提醒:有留痕、找得回、知道誰接手"],
  ["6", ["H2", "H3", "H4", "H5", "H6", "H7", "H8", "H10", "V1", "V2", "V3", "V4", "V5", "V6", "V7"], "首頁與按鍵:看得清、點得準"],
  ["7", ["C10", "C11", "W1", "W2", "W3", "W4", "W5", "W6"], "查房與交班流程"],
- ["🩺", ["R16", "T2", "T3", "T8", "C12", "C13", "D17"], "定義與門檻,需您或科部先定"],
+ ["8", ["R16", "T2", "T3", "T8", "D16", "D17", "D18", "D19", "C12", "C13"], "定義與門檻:示範值已上線,數字與規則見「待決定」"],
  ["晚點", ["V8", "B9", "H9"], "外觀大整理:按鈕、配色、深色模式、大螢幕"],
  ["文獻", ["D20", "P1", "P2"], "建立 verified/,解除 LP"]];
 const LOG0=[['v2.29','2026-10-13','首頁 NB 改四大區塊,術式配方移至詳情卡'],['v2.28','2026-10-13','示範病人 30 位 + 警示 / 逾期 / cNB 情境'],['v2.27','2026-10-13','安全事件未解除不熄燈、POSS 選填、科別加其他']];
@@ -231,9 +254,9 @@ const SPEC=[
  ['角色與權限',`<table><tr><th>角色</th><th>看得到</th><th>可以做</th></tr><tr><td>APS 醫師</td><td>全院</td><td>訪視、參數變更、登錄、結案、解除安全警示</td></tr><tr><td>APS 護理師</td><td>全院</td><td>訪視、幫浦抄錄、快速評估、登錄、結案、解除安全警示</td></tr><tr><td>病房護理師</td><td>本病房</td><td>快速評估、回報副作用與設備問題、改交班事項;不可解除</td></tr><tr><td>當科主治</td><td>本人病人</td><td>唯讀;看得到 APS 建議全文與交班摘要</td></tr></table>`],
  ['首頁儀表板',`<p>燈色 = 最新<b>休息痛 NRS</b>:紅 ≥7 / 黃 4–6 / 綠 ≤3<span class="lp">LP</span>;超過 6 h 未評估 → ⏱ 灰燈<span class="lp">LP</span>。燈號同時是多選篩選鈕。</p><p>卡片:床號(8H-122)/ 姓名(預設遮蔽)/ 年齡 M·F;術式、POD、評估時間、D:D;NRS 分數圓 + ▲▼━ 趨勢、活動痛小膠囊;一列主模組(PCA 類顯示 F/M + C/B/L/U;NB 類只顯示四大區塊 + 側別 + 時數)。</p><p>⚡ 需處理:🚨、紅燈、⏱、病人呼叫、設備未處理、待複評、藥袋將盡、幫浦暫停。🔔 提醒清單可找回並直接開病人。可搜尋床號 / 姓名 / 病歷號。左下角「查房 · 交班」。卡片膠囊三色:紫 = 安全事件、琥珀 = 副作用 / 設備 / 藥袋、灰 = 逾期 / 暫停。</p><p>排序:🚨(最久未解除在前)→ 紅(分數高在前)→ ⏱ → 黃 → 綠;不以床號排序。</p>`],
  ['詳情卡與 KPI',`<p>頂端固定床號姓名;往下是安全事件與接手人、風險 · 交班、待處理事項。底部固定「APS 訪視紀錄 / 快速評估 / ⋯(幫浦暫停、結案)」。「紀錄」可看逐筆、作廢自己記錯的。</p><p>趨勢圖:休息 NRS 實線、活動 NRS 虛線,M/C/S/E/F 五色事件標記,按壓次 / h 長條;時間窗 4 / 12 / 24(預設)/ 72 h / 全程。</p><table><tr><th></th><th>PCA 型</th><th>NB 型</th></tr><tr><td>預設 5 格</td><td>AQS、D:D、近 4 h 消耗 vs 上限、NRS 控制率、副作用負擔</td><td>AQS、阻斷時效、反彈痛、NRS 控制率、副作用負擔</td></tr><tr><td>進階</td><td colspan="2">24 h 消耗量、調整 / rescue、距上次評估、藥袋耗盡、反應時間、評估依從率、運動恢復</td></tr></table><p>AQS 0–100(影子模式):疼痛 35 / 功能 15 / 副作用 20 / 幫浦或阻斷 10 / 時效 10 / 病人 10;24 h 內有安全事件上限 50;不作警報。</p>`],
- ['事件分類',`<table><tr><td><b>M</b> 止痛調整</td><td>參數 / 配方變更、rescue、建議當科、NB 補打</td></tr><tr><td><b>C</b> 主訴 / 副作用</td><td>噁心、嘔吐、暈眩、搔癢、排尿、麻木(0–3)</td></tr><tr><td><b>S</b> 安全事件</td><td>RR 低、POSS 高 — 🔴 永不靜音</td></tr><tr><td><b>E</b> 設備 / 管路</td><td>阻塞、空氣、低餘量、換藥袋、滲漏</td></tr><tr><td><b>F</b> 訪視 / 聯繫</td><td>訪視、通知當科、解除警示</td></tr></table><p>事件只增不改(IsVoid 作廢);幫浦讀數存累計值 + 時間。</p>`],
- ['示範閾值(全部 LP)',`<table><tr><th>參數</th><th>示範值</th></tr><tr><td>RR 低 → S 事件</td><td>&lt; 10 次/分</td></tr><tr><td>SpO2 低</td><td>&lt; 92 %</td></tr><tr><td>POSS 高 → S 事件</td><td>≥ 3</td></tr><tr><td>NRS 紅 / 黃</td><td>≥ 7 / ≥ 4</td></tr><tr><td>NRS ≥7 持續推播</td><td>60 分</td></tr><tr><td>逾期未評估</td><td>6 h</td></tr><tr><td>Demand 高</td><td>≥ 3 次/h</td></tr><tr><td>給藥率低</td><td>&lt; 60 %</td></tr><tr><td>接近 4 h 上限</td><td>≥ 90 %</td></tr><tr><td>藥袋快耗盡</td><td>&lt; 4 h</td></tr><tr><td>NRS 控制率低</td><td>&lt; 50 %</td></tr><tr><td>阻斷時效短</td><td>&lt; 8 h</td></tr><tr><td>反應時間慢</td><td>&gt; 40 分</td></tr><tr><td>評估依從率低</td><td>&lt; 70 %</td></tr></table>`],
- ['表單',`<p><b>APS 訪視紀錄</b>(v2.31 分三段:① 評估 / ② 幫浦抄錄 / ③ 副作用 · 處置;送出鈕固定底部;肌力 − / + 點選):NRS 休息 / 活動 / 咳嗽痛、FAS、POSS、RR、SpO2、肌力、滿意度;副作用 0–3;幫浦抄錄(Total、Demand、Delivery、餘量、C/B/L/U);設備;處置與聯繫。RR &lt; 10 或 POSS ≥ 3<span class="lp">LP</span> 自動寫 S 事件並 🔴 推播。</p><p><b>解除安全警示</b>:限 APS 醫師 / 護理;必填處置 + RR、SpO2 複評(POSS 選填)+ 確認勾選;新增 F 事件,原事件不改;未解除不熄燈。</p><p><b>病人問卷</b>(QR,正式版 Forms):休息痛、活動痛、主要部位 → 側別 → 細部、其他部位、性質、不適、按了還痛、需要醫護、填寫者;頂部警語「家屬勿代按」。</p>`],
+ ['事件分類',`<table><tr><td><b>M</b> 止痛調整</td><td>參數 / 配方變更、rescue、建議當科、NB 補打</td></tr><tr><td><b>C</b> 主訴 / 副作用</td><td>噁心、嘔吐、暈眩、搔癢、排尿、麻木(0–3)</td></tr><tr><td><b>S</b> 安全事件</td><td>RR 低、POSS 高、SpO2 低、PCEA 雙腿無力、疑 LAST 徵兆 — 🔴 永不靜音</td></tr><tr><td><b>E</b> 設備 / 管路</td><td>阻塞、空氣、低餘量、換藥袋、滲漏</td></tr><tr><td><b>F</b> 訪視 / 聯繫</td><td>訪視、通知當科、解除警示</td></tr></table><p>事件只增不改(IsVoid 作廢);幫浦讀數存累計值 + 時間。</p>`],
+ ['示範閾值(全部 LP)',`<table><tr><th>參數</th><th>示範值</th></tr><tr><td>RR 低 → S 事件</td><td>&lt; 10 次/分</td></tr><tr><td>SpO2 低 → S 事件</td><td>&lt; 92 %</td></tr><tr><td>POSS 高 → S 事件</td><td>≥ 3</td></tr><tr><td>PCEA 雙腿無力 → S 事件</td><td>兩腿 Bromage 3,或兩腿 MRC &lt; 4</td></tr><tr><td>單次阻斷預期消退</td><td>ISB 12–23、ACB 6–17、PopB 16–28、TAP 10–26、ESP 6–16 h;其餘待填</td></tr><tr><td>NRS 紅 / 黃</td><td>≥ 7 / ≥ 4</td></tr><tr><td>疼痛推播</td><td>單次休息痛 ≥ 7(規則待決定)</td></tr><tr><td>逾期未評估</td><td>6 h</td></tr><tr><td>Demand 高</td><td>≥ 3 次/h</td></tr><tr><td>給藥率低</td><td>&lt; 60 %</td></tr><tr><td>接近 4 h 上限</td><td>≥ 90 %</td></tr><tr><td>藥袋快耗盡</td><td>&lt; 4 h</td></tr><tr><td>NRS 控制率低</td><td>&lt; 50 %</td></tr><tr><td>阻斷時效短</td><td>&lt; 8 h</td></tr><tr><td>反應時間慢</td><td>&gt; 40 分</td></tr><tr><td>評估依從率低</td><td>&lt; 70 %</td></tr></table>`],
+ ['表單',`<p><b>APS 訪視紀錄</b>(v2.31 分三段:① 評估 / ② 幫浦抄錄 / ③ 副作用 · 處置;送出鈕固定底部;肌力 − / + 點選):NRS 休息 / 活動 / 咳嗽痛、FAS、POSS、RR、SpO2、肌力、滿意度;副作用 0–3;幫浦抄錄(Total、Demand、Delivery、餘量、C/B/L/U);設備;處置與聯繫。RR &lt; 10、POSS ≥ 3 或 SpO2 &lt; 92<span class="lp">LP</span> 自動寫 S 事件並 🔴 推播。PCEA 用 Bromage 0–3(各腿一次),神經阻斷用 MRC。</p><p><b>解除安全警示</b>:限 APS 醫師 / 護理;必填處置 + RR、SpO2 複評(POSS 選填)+ 確認勾選;新增 F 事件,原事件不改;未解除不熄燈。</p><p><b>病人問卷</b>(QR,正式版 Forms):休息痛、活動痛、主要部位 → 側別 → 細部、其他部位、性質、不適、按了還痛、需要醫護、填寫者;頂部警語「家屬勿代按」。</p>`],
  ['安全欄杆',`<ul><li>N-D12:配方濃度未確認前只顯示 mL 與次數,不算 mg / mcg / MME</li><li>App 不自動計算或建議劑量</li><li>🔴 安全事件永不靜音</li><li>決策輔助一律「建議,需臨床判斷」+ 影子模式</li><li>色彩 + 圖示 + 位置三重編碼;觸控 ≥44 px</li></ul>`],
  ['查房與交班',`<p><b>今日查房</b>:🚨 → 紅燈 → 逾期 → 久未訪視;評估送出自動打勾,訪後又有變化會回到待訪;送出後給「下一位」。</p><p><b>交班摘要</b>:一位只列一次,放在最急的一類,附風險與交班事項、今日新收與結案;可複製或發到 Teams(姓名遮蔽)。</p>`],
  ['移植到 Power Apps',`<p>逐頁對照、清單欄位、Forms、流程、Teams、HIS 12 題、授權:repo <code>docs/PORTING-POWERAPPS.zh-TW.md</code></p><ul><li>病人問卷改 Forms:卡通人體圖、一鍵點圖需 Power Pages(Phase 2)</li><li>App 身體圖改「清單選部位 + 圖片顯示」</li><li>列級權限需 Dataverse(Phase 2)</li></ul>`]];
@@ -270,7 +293,7 @@ function card(i){const [id,,t,now,prop,clin,rec,sev,cap]=i;const r=R[id]||{};con
 function stamp(){const d=new Date();const p=n=>String(n).padStart(2,'0');return `${d.getMonth()+1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`}
 async function save(id,patch){const r=Object.assign({},R[id]||{},patch,{at:stamp()});
  if(r.verdict==='不做'&&!r.status)r.status='';
- R[id]=r;drawPipe();drawItems();
+ R[id]=r;drawPipe();drawItems();drawDec();
  if(!dbRef){$('s-'+id).textContent='僅本機顯示(資料庫未連線)';return}
  try{await dbRef.collection('rulings').doc(id).set(r)}catch(e){if(e&&e.code==='invalid_argument'){canWrite=false;drawItems();msg('您目前是唯讀身分,無法儲存裁決。','warn')}else{const el=$('s-'+id);if(el)el.textContent='儲存失敗,請稍後再試'}}}
 window.vote=(id,v)=>{const cur=(R[id]||{}).verdict;save(id,{verdict:cur===v?'':v,note:$('n-'+id).value})};
@@ -279,15 +302,35 @@ window.bulk=async(b,ids)=>{if(!b.classList.contains('arm')){b.classList.add('arm
  clearTimeout(armT);for(const id of ids.split(',')){if(statusOf(id)==='pending')await save(id,{verdict:'做',note:($('n-'+id)||{}).value||''})}};
 window.note=id=>{const v=$('n-'+id).value;if(v===((R[id]||{}).note||''))return;save(id,{note:v})};
 
+/* 待你決定:[編號, 分組, 題目, 說明, [[答案, 會怎樣]…], 文獻(查核過才寫;沒有就說沒有), 💡 只給非臨床題] ——答案存 rulings/<編號>.verdict */
+const LATER=['待科部討論','先維持示範版現在的做法'];
+const QS=[["Q-T3", "臨床規則(要你或科部定)", "疼痛未控,什麼時候推播?", "示範版現在:誰評的都一樣,休息痛單次 ≥7 就推;同一床合併成一則;同次訪視已有處置就不推。", [["單次 ≥7 就推", "最早知道,但提醒最多"], ["連續 2 次 ≥7 才推", "提醒較少,但會晚一次評估才知道"], ["處置後 30 分鐘仍 ≥7 才推", "只推「處理了沒效」的;要多記一次複評"]], "沒有學會指引給出固定分數或時間。各地表單不一致:澳洲某院是連續 2 次休息痛 >7,NSW 是單次 7–10,英國某院是 30 分鐘內壓不下來就聯絡疼痛團隊(以上都只看到摘錄)。重複提醒越多,醫護越容易忽略(已讀原文摘要)。", ""], ["Q-T5", "臨床規則(要你或科部定)", "🚨 沒人按「我來處理」,多久通知下一位?", "示範版現在只顯示過了多久,不會自動升級。", [["10 分鐘", ""], ["15 分鐘", ""], ["30 分鐘", ""]], "沒有疼痛服務專用的標準。其他領域:檢驗危急值 10 分鐘沒確認就轉人工;外科病房研究 15 分鐘再提醒、30 分鐘通知資深護理師。病況變差超過 15 分鐘才呼叫,ICU 入住與死亡較多。沒有研究比較哪個時限最好。", ""], ["Q-T8", "臨床規則(要你或科部定)", "提醒分四級(危急 / 盡快 / 到期 / 通知),分法可以嗎?", "危急 = 🚨 類;盡快 = 疼痛未控、病人呼叫、設備、副作用 3 級;到期 = 逾期、藥袋、待複評;通知 = 登錄、結案。只有危急不能關。", [["分法可以", "時限之後再填"], ["要調整", "請在備註寫哪一項要換級"]], "分級後,最嚴重警示的接受率較高(100% 比 34%,藥物警示研究)。", ""], ["Q-T2B", "臨床規則(要你或科部定)", "PCEA 病人腿無力到什麼程度要亮 🚨?", "Bromage 0 = 抬腿伸直,3 = 完全不能動。示範版現在:兩腿都 3,或兩腿肌力都 <4。", [["兩腿都 3 才亮", "提醒最少,但發現得晚"], ["任一腿 ≥2 就亮", "只能動腳踝就亮"], ["胸椎導管:有無力就亮;腰椎:任一腿 ≥2", "要多記導管位置"]], "腿無力常見但多半輕:123 位硬膜外病人有 36.5% 無力,其中 Bromage 1 級 40 人、2 級 5 人、3 級 0 人。放腰椎較多、胸椎較少。英國 NAP3 認為胸椎導管出現腿無力一律要評估(只看到摘錄)。", ""], ["Q-LEG", "臨床規則(要你或科部定)", "解除「雙腿無力」警示時,兩腿 Bromage 要不要必填?", "解除規則已定案(N26):處置、RR、SpO2 必填。v2.38 在雙腿無力的解除視窗多放一列 Bromage,先設為選填。", [["必填", "沒量腿就不能解除"], ["必填,而且「待複評」要等到再量一次腿才消失", "最嚴"], ["維持選填", ""]], "這題沒有查到可用的文獻,屬於流程設計。", ""], ["Q-EPI", "臨床規則(要你或科部定)", "PCEA 停藥後腿還是沒力,要不要加計時提醒?", "目前沒有這個功能。用途是早點想到硬膜外血腫或膿瘍。", [["要,停藥後 2 小時沒改善就提醒", ""], ["要,停藥後 4 小時沒改善就提醒", ""], ["先不做", ""]], "英國 2025 指引:停藥後很重的無力連續 2 小時沒改善,就請麻醉科評估;NAP3(2009)是 4 小時內要看到恢復(兩者都只看到摘錄,定案前要核對原文)。有症狀的血腫或膿瘍約 1:2857。", ""], ["Q-R15", "臨床規則(要你或科部定)", "PCEA 病人的問卷,要不要也問耳鳴、金屬味、嘴麻?", "現在只問神經阻斷病人。", [["要問", "PCEA 改發「神經阻斷版」問卷"], ["不問", "PCEA 用「PCA 版」問卷"]], "局麻藥毒性也會發生在硬膜外(佔已發表個案 15%)和連續輸注(13%)。但早期症狀只約 18% 出現,病人說沒有,不能排除。沒找到指引要求定時問病房病人。", ""], ["Q-W5", "臨床規則(要你或科部定)", "POSS 用哪一種寫法?", "示範版用 0–4。原版是 S、1、2、3、4:S 是睡著但好叫醒,沒有 0。", [["改成原版 S、1–4", "和文獻、外院一致"], ["維持 0–4", "要在畫面註明是院內版"]], "原版沒有 0 級(試驗登錄可查)。澳洲用另一套 0–3 分,同樣寫「2」,POSS 是可接受、澳洲那套是警訊,所以畫面一定要寫量表名稱。中文版沒有找到經驗證的。", ""], ["Q-SL", "臨床規則(要你或科部定)", "病人在問卷勾「想睡」,要不要進 ⚡ 需處理?", "現在會顯示標籤、通知病房,但不算進 ⚡。", [["要進 ⚡", "請醫護去評 POSS"], ["維持只顯示標籤", ""]], "術後自述想睡很常見(骨科研究每組至少 25%)。但另一份回顧中,62% 的呼吸抑制事件,事前紀錄有嗜睡。沒有研究能說自述想睡的準確度。", ""], ["Q-SPO2", "臨床規則(要你或科部定)", "SpO2 本來就偏低的病人(例如 COPD),🚨 門檻要不要分開?", "示範版所有人都用 <92%。這類病人平常可能就 88–92%,會一直亮。", [["可以個別設定目標", "登錄時由 APS 填,沒填用一般值"], ["全部同一個門檻", ""]], "沒有經驗證的單一門檻;16 篇研究用 85–95%,中位數 92%,結論是只看 SpO2 不夠可靠。有給氧時,SpO2 正常也不能排除呼吸抑制。", ""], ["Q-RTM", "臨床規則(要你或科部定)", "病人回報重度痛,多久內做了什麼,才不算「逾時未回應」?", "示範版現在:90 分鐘內有處置、聯繫,或醫護重評已低於 7 分,都算有回應。", [["照現在的算法", ""], ["只有處置或聯繫才算", "只重評不算"]], "沒有查到公認的定義。", ""], ["Q-NB", "臨床規則(要你或科部定)", "單次阻斷的「預期消退時段」要怎麼顯示?", "v2.38 新加的時間軸,先放文獻範圍並標「示範值」;查不到的寫「待填」。", [["用文獻範圍", "範圍很寬,會註明每人差很多"], ["每種阻斷由科內填時數", "較符合本院配方"], ["只顯示已過幾小時", "不寫預期時段"]], "沒有可靠的固定時數。沒加 dexamethasone 約:ISB 12–15、膕窩坐骨 16–18、ACB 6–13、TAP 10–12、ESP 6–9 小時;加了平均多 6–8 小時。鎖骨上、股神經、PVB、QL 各研究互相矛盾,目前寫「待填」。", ""], ["Q-P1", "臨床規則(要你或科部定)", "紙本配方是現在用的嗎?", "Fentanyl 20 mcg/mL、Morphine 1 mg/mL(各含 DHBP 5 mg)。你確認以前,App 只顯示 mL 和次數。", [["是現行配方", "之後才會討論要不要顯示 mg / mcg"], ["有改過", "請在備註寫新的;PCEA 配方也請一起寫"]], "", ""], ["Q-P2", "臨床規則(要你或科部定)", "示範門檻先沿用,還是現在就改?", "RR <10、SpO2 <92、POSS ≥3、紅燈 7–10、黃燈 4–6、逾期 6 小時、藥袋剩 4 小時…… 完整清單在「規格」頁。", [["先沿用試用", "全部保留 LP 標記,科部簽核前不用於臨床"], ["有幾個要改", "請在備註寫「哪個 → 多少」"]], "", ""], ["Q-W3", "管理與範圍", "當科醫師可以在 App 回覆 APS 的建議嗎?", "現在當科看得到建議全文,不能回。", [["可以按「已開立 / 不採用」", "APS 看得到結果,少打電話"], ["只能看", ""]], "", "可以。只記錄回覆,不影響燈號。"], ["Q-P5", "管理與範圍", "當科醫師看得到哪些病人?", "現在只看得到自己主治的。", [["只看自己主治的", "個資最保守"], ["看得到同科全部", "方便值班;要資訊室做到真正的資料權限"]], "", "先只看自己的;值班需求等正式版再開。"], ["Q-P8", "管理與範圍", "家屬可以代填病人問卷嗎?", "現在可以,會標「家屬」,而且不會消除逾期。", [["可以,標「家屬」", ""], ["不可以,只能本人", ""]], "", "可以。昏睡或失智的病人需要。"], ["Q-P11", "管理與範圍", "競賽結果是?", "11/22 結束,repo 還沒記錄。", [["有得獎", "請在備註寫獎項"], ["沒有得獎", ""], ["還沒公布", ""]], "", ""], ["Q-P10", "技術", "第二階段授權要不要編預算?", "Power Pages(圖形問卷)、Dataverse(每列權限)、Power BI(報表)都要另外付費。", [["先不買", "用現有 Microsoft 365 授權做第一版"], ["先請資訊室報價", ""], ["直接編預算", ""]], "", "先不買,同時請資訊室報價。"], ["Q-RT", "技術", "之後用哪條路線做 .msapp?", "A 要在你的電腦跑,而且要資訊室准許。", [["A 在 Studio 裡由 Claude 直接做", "最快看到結果"], ["B 走 GitHub 換手", "不用裝外掛,步驟較多"], ["先問資訊室再決定", ""]], "", "先問資訊室准不准用 A,不准就走 B。"]];
+function drawDec(){let g='';const open=QS.filter(q=>!(R[q[0]]||{}).verdict).length;$('nb-dec').textContent=open||'';
+ $('decs').innerHTML=QS.map(q=>{const [id,grp,t,why,opts,ev,rec]=q,r=R[id]||{};const h=grp!==g?`<h2>${esc(grp)}</h2>`:'';g=grp;
+  return `${h}<div class="card" id="q-${id}" style="margin-bottom:10px"><div class="top"><span class="tt">${esc(t)}</span><span class="st" style="background:${r.verdict?'#1e8e5a':'#8a94ab'}">${r.verdict?'已答':'待答'}</span></div><div class="desc">${esc(why)}</div>
+  <div class="opts" role="group" aria-label="${esc(t)}">${[...opts,LATER].map((o,i)=>`<button class="${r.verdict===o[0]?'on':''}" aria-pressed="${r.verdict===o[0]}" ${canWrite?'':'disabled'} onclick="ans('${id}',${i})"><b>${esc(o[0])}</b>${o[1]?`<span>${esc(o[1])}</span>`:''}</button>`).join('')}</div>
+  ${rec?`<div class="evd">💡 ${esc(rec)}</div>`:''}${ev?`<div class="evd"><b>文獻:</b>${esc(ev)}</div>`:''}
+  <textarea id="n-${id}" aria-label="備註" placeholder="備註(選填)" ${canWrite?'':'disabled'} onblur="note('${id}')">${esc(r.note||'')}</textarea><div class="saved" id="s-${id}">${r.at?'已存 '+esc(r.at):''}</div></div>`}).join('')}
+window.ans=(id,i)=>{const q=QS.find(x=>x[0]===id),v=[...q[4],LATER][i][0],cur=(R[id]||{}).verdict;save(id,{verdict:cur===v?'':v,note:$('n-'+id).value})};
+/* 真機測試:[編號, 分組, 題目, 步驟, 應該看到] ——結果存 tests/<編號> {android,iphone,note,at} */
+const DV=[["A1", "A. 示範版(約 15 分鐘,兩支手機各一次)", "加到主畫面", ["用 Chrome(Android)或 Safari(iPhone)打開公開網址", "選單或分享鈕 → 加到主畫面", "從主畫面圖示打開"], "全螢幕,沒有網址列;圖示名稱是「疼痛戰情室」"], ["A2", "A. 示範版(約 15 分鐘,兩支手機各一次)", "首頁捲動", ["從最上面快速滑到最後一張,再滑回來"], "不卡、不跳;床號、姓名、數字都沒被切掉"], ["A3", "A. 示範版(約 15 分鐘,兩支手機各一次)", "🚨 閃動", ["看最上面紫框的卡片 10 秒", "到手機設定開「減少動態效果」,回來再看"], "平常深淺交替、床號一直看得清;開了減少動態就不閃"], ["A4", "A. 示範版(約 15 分鐘,兩支手機各一次)", "點趨勢圖", ["點一張卡 → 切 4h、12h、24h", "點圖上的事件標籤"], "一次就點中;跳出那一筆的內容"], ["A5", "A. 示範版(約 15 分鐘,兩支手機各一次)", "快速評估", ["點卡片右上鉛筆", "用拇指點疼痛 5,再改 8 → 送出"], "不會點到隔壁;首頁分數變 8"], ["A6", "A. 示範版(約 15 分鐘,兩支手機各一次)", "鍵盤", ["打開「APS 訪視紀錄」", "點 RR、SpO2、Total mL"], "跳出數字鍵盤;正在填的格子沒被鍵盤擋住"], ["A7", "A. 示範版(約 15 分鐘,兩支手機各一次)", "返回", ["打開詳情,按返回鍵(iPhone 從左邊滑)", "表單填一半,再按一次返回"], "詳情會關掉、不會離開 App;表單會先問還沒送出"], ["A8", "A. 示範版(約 15 分鐘,兩支手機各一次)", "鎖屏再開", ["停在首頁,鎖屏 2 分鐘", "解鎖"], "畫面還在,時間自己更新"], ["A9", "A. 示範版(約 15 分鐘,兩支手機各一次)", "沒有網路", ["開飛航模式", "從主畫面重新打開"], "仍然打得開"], ["A10", "A. 示範版(約 15 分鐘,兩支手機各一次)", "放大字體", ["系統字體調到最大一級", "看首頁和訪視表單"], "字會變大或維持原樣都可以,但不能疊在一起"], ["A11", "A. 示範版(約 15 分鐘,兩支手機各一次)", "病人問卷", ["首頁「病人掃碼視角」", "請沒看過的人自己填一次"], "不用解釋就填得完;1 分鐘內"], ["B1", "B. Power Apps(約半天,要有院內帳號)", "30 張卡捲動", ["照 repo docs/DEVICE-TEST 建測試 App", "快速捲動清單"], "不卡、不會先白再出現"], ["B2", "B. Power Apps(約半天,要有院內帳號)", "趨勢圖:自繪和 SVG 各一張", ["看線和字清不清楚", "點事件標記", "「Optimize for devices」開、關各一次"], "兩種手機都看得到、點得準"], ["B3", "B. Power Apps(約半天,要有院內帳號)", "兩色閃動", ["看 1 分鐘", "切到別的 App 再回來;鎖屏再回來"], "節奏穩定;回來會繼續"], ["B4", "B. Power Apps(約半天,要有院內帳號)", "返回鍵", ["在第二頁按返回"], "記下實際發生什麼就好"], ["B5", "B. Power Apps(約半天,要有院內帳號)", "Teams 卡片連結", ["App 沒開時點一次", "App 開著時再點一次"], "都直接到指定的病人"], ["B6", "B. Power Apps(約半天,要有院內帳號)", "Teams 提醒", ["鎖屏時送一則", "安靜時段再送一則", "記下從送出到響隔幾秒"], "會響;記下秒數"], ["B7", "B. Power Apps(約半天,要有院內帳號)", "Forms 問卷", ["掃 QR 打開", "看床號代碼有沒有先帶好", "選不同答案看分支"], "代碼已帶好;分支正確"], ["B8", "B. Power Apps(約半天,要有院內帳號)", "兩人同時改", ["兩支手機開同一位", "同時送出"], "兩筆都在;沒有一筆消失"], ["B9", "B. Power Apps(約半天,要有院內帳號)", "斷線送出", ["關 Wi-Fi 和行動網路", "按送出"], "有清楚的失敗訊息,填的內容還在"]];let TS={};
+function drawDev(){let g='';$('devs').innerHTML=DV.map(d=>{const [id,grp,t,st,ex]=d,r=TS[id]||{};const h=grp!==g?`<h2>${esc(grp)}</h2>`:'';g=grp;
+  const row=(k,l)=>`<div class="phone"><span>${l}</span>${[['ok','正常'],['bad','有問題']].map(([v,x])=>`<button class="${r[k]===v?v:''}" aria-pressed="${r[k]===v}" ${canWrite?'':'disabled'} onclick="tst('${id}','${k}','${v}')">${x}</button>`).join('')}</div>`;
+  return `${h}<div class="card" style="margin-bottom:10px"><div class="top"><span class="id">${id}</span><span class="tt">${esc(t)}</span></div><ol class="steps">${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol><div class="evd"><b>應該看到:</b>${esc(ex)}</div>${row('android','Android')}${row('iphone','iPhone')}<textarea id="tn-${id}" aria-label="備註" placeholder="看到什麼(選填)" ${canWrite?'':'disabled'} onblur="tnote('${id}')">${esc(r.note||'')}</textarea><div class="saved" id="ts-${id}">${r.at?'已存 '+esc(r.at):''}</div></div>`}).join('')}
+async function tsave(id,p){const r=Object.assign({},TS[id]||{},p,{at:stamp()});TS[id]=r;drawDev();if(!dbRef){$('ts-'+id).textContent='僅本機顯示(資料庫未連線)';return}
+ try{await dbRef.collection('tests').doc(id).set(r)}catch(e){const el=$('ts-'+id);if(el)el.textContent='儲存失敗,請稍後再試'}}
+window.tst=(id,k,v)=>tsave(id,{[k]:(TS[id]||{})[k]===v?'':v,note:$('tn-'+id).value});
+window.tnote=id=>{const v=$('tn-'+id).value;if(v!==((TS[id]||{}).note||''))tsave(id,{note:v})};
+
 function drawRounds(){$('rounds').innerHTML=ROUNDS.map(([n,ids,t])=>`<div class="round"><div class="n">${n}</div><div><div>${t}</div><div class="chips">${ids.map(id=>{const s=statusOf(id);return `<span class="chip" style="background:${ST[s][1]}" title="${ST[s][0]}">${id} · ${ST[s][0]}</span>`}).join('')}</div></div></div>`).join('')}
 function drawLog(){const all=[...LOG,...LOG0];$('log').innerHTML=all.map(l=>`<div class="log"><span class="v">${esc(l[0])}</span><span>${esc(l[2])}</span><span class="d">${esc(l[1])}</span></div>`).join('');
  if(LOG.length)$('ver').textContent=LOG[0][0]}
 function drawSpec(){$('spec').innerHTML=SPEC.map(([t,h],i)=>`<details ${i<3?'open':''}><summary>${t}</summary><div class="scroll">${h}</div></details>`).join('')}
 function msg(t,k){$('dbmsg').innerHTML=t?`<div class="banner ${k||''}">${esc(t)}</div>`:''}
 
-window.tab=t=>{['rul','prog','spec'].forEach(k=>{$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});if(t==='prog'){drawRounds();drawLog()}};
+window.tab=t=>{['dec','dev','rul','prog','spec'].forEach(k=>{$('p-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)});if(t==='prog'){drawRounds();drawLog()}};
 
-drawPipe();drawFilters();drawItems();drawSpec();drawLog();
+drawPipe();drawFilters();drawItems();drawSpec();drawLog();drawDec();drawDev();
 
 (async()=>{const timer=setTimeout(()=>msg('裁決資料暫時連不上,畫面上的選擇可能尚未同步。','warn'),10000);
  let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
@@ -297,9 +340,10 @@ drawPipe();drawFilters();drawItems();drawSpec();drawLog();
  db.collection('rulings').onSnapshot(s=>{if(!s.metadata.fromCache){clearTimeout(timer);if(canWrite)msg('')}
   const n={};s.docs.forEach(d=>{n[d.id]=d.data()});
   const focus=document.activeElement&&document.activeElement.id;const keep=focus&&focus.startsWith('n-')?[focus,document.activeElement.value]:null;
-  R=n;drawPipe();drawItems();if(!$('p-prog').hidden)drawRounds();
+  R=n;drawPipe();drawItems();drawDec();if(!$('p-prog').hidden)drawRounds();
   if(keep&&$(keep[0])){$(keep[0]).value=keep[1];$(keep[0]).focus()}},
   e=>{clearTimeout(timer);msg('裁決資料讀取中斷,請重新開啟頁面。','warn')});
+ db.collection('tests').onSnapshot(s=>{TS={};s.docs.forEach(d=>{TS[d.id]=d.data()});if(!(document.activeElement&&document.activeElement.id.startsWith('tn-')))drawDev()},()=>{});
  db.collection('log').onSnapshot(s=>{LOG=s.docs.map(d=>d.data()).filter(x=>x&&x.ver).sort((a,b)=>String(b.date+b.ver).localeCompare(String(a.date+a.ver),undefined,{numeric:true})).map(x=>[x.ver,x.date,x.text]);drawLog()},()=>{});
 })();
 }

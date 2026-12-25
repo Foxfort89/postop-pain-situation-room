@@ -183,7 +183,7 @@
   "alerts": [                                                          // 💡 全部 [LP];路由 D13
     { "name": "呼吸抑制/過度鎮靜",   "condition": "RR<[LP] 或 SpO2<[LP] 或 POSS≥[LP] 或 naloxone", "level": "🔴", "channel": "APS 值班+病房站", "mutable": false },
     { "name": "LAST 徵兆",           "condition": "S 事件 LAST 或病人自述耳鳴/金屬味/口周麻",      "level": "🔴", "channel": "APS 值班+病房站", "mutable": false },
-    { "name": "PCEA 高位阻滯/運動阻滯", "condition": "Level ≥[LP] 或 MP 下降",                     "level": "🔴", "channel": "APS 值班+病房站", "mutable": false },
+    { "name": "PCEA 高位阻滯/運動阻滯", "condition": "Level ≥[LP] 或兩腿 Bromage=3 或兩腿 MRC<[LP](門檻待定,第 38 輪)","level": "🔴", "channel": "APS 值班+病房站", "mutable": false },
     { "name": "疼痛未控",            "condition": "NRS≥7 持續 >[LP] min 或連續 2 次 ≥7",          "level": "🟠", "channel": "APS", "mutable": true },
     { "name": "需要人員",            "condition": "病人端勾選",                                   "level": "🟠", "channel": "APS+病房站", "mutable": true },
     { "name": "自述想睡/呼吸困難",   "condition": "病人端勾選 → 要求護理立即評估 POSS/RR",          "level": "🟠", "channel": "病房站+APS", "mutable": false },
